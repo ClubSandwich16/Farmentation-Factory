@@ -1,0 +1,37 @@
+# Farmentation Factory
+
+A 2D farm-to-factory automation game: grow crops, then belt, pipe, truck and train
+them through mills, fermenters and refineries. Built in Godot 4.7.
+
+## Play the current build
+
+1. Open Godot 4.7, choose **Import**, and pick this folder's `project.godot`.
+2. Press **Play** (F5 / Cmd+B on Mac).
+
+Controls so far:
+
+| Action | Input |
+| --- | --- |
+| Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
+| Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
+
+## Run the tests
+
+```
+godot --headless --import
+godot --headless -s addons/gut/gut_cmdln.gd
+```
+
+Or in the editor: open the **GUT** panel at the bottom and press **Run All**.
+
+## Layout
+
+| Folder | What's in it |
+| --- | --- |
+| `src/sim/` | Game rules and data, no rendering |
+| `src/view/` | Nodes that draw the simulation and handle input |
+| `scenes/` | Godot scenes |
+| `tests/unit/` | GUT unit tests |
+| `addons/gut/` | Test framework (third party, MIT) |
+
+Design doc and roadmap: https://claude.ai/artifact/9eBCV1u9Tf5NMvLVHXe6Jb
