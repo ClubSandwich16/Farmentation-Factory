@@ -43,11 +43,16 @@ one-night tasks grouped by milestone (M0 … M7).
 
 ## Nightly workflow
 
-1. Fix open review comments on earlier `nightly/*` branches first.
-2. Otherwise take the first unchecked task in the doc's Roadmap.
-3. Work on a branch `nightly/YYYY-MM-DD-short-task-name` off `main`.
-4. Tests and the smoke run must pass. Small, reviewable commits.
-5. Update `CHANGELOG.md` with a short entry, and write `REVIEW.md` at the repo root
-   on the branch: what changed, how to try it in Godot (keys, what to look for),
-   anything uncertain.
-6. Push the branch. Never push to `main` directly; Blake merges.
+- All nightly work goes on the **`dev`** branch. `main` only moves when Blake merges
+  `dev` into it (usually at the end of a milestone). Never push to `main`.
+- Blake's feedback arrives as **comments on the design doc** (any section). Open
+  comments addressed to Claude come first: fix what they ask, reply in the thread,
+  and resolve only if Blake asked you to.
+- Otherwise take the first unchecked task in the doc's Roadmap; tick it off in the
+  doc when it is done and pushed. Split a task that is too big for one night and
+  add the remainder as a new unchecked line right under it.
+- Tests and the smoke run must pass before pushing. If they can't be made to pass,
+  push nothing broken: leave the work on a `wip/YYYY-MM-DD` branch and say so.
+- Add a dated `CHANGELOG.md` entry, and rewrite `REVIEW.md` at the repo root: what
+  changed tonight, how to try it in Godot (keys, what to look for), and anything
+  uncertain or worth Blake's decision.
