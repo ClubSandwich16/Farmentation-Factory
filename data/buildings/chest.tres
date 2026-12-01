@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_32m10"]
+
+[resource]
+script = ExtResource("1_32m10")
+id = &"chest"
+display_name = "Wooden chest"
+rotatable = false
+color = Color(0.62, 0.45, 0.28, 1)
+look = &"crate"
