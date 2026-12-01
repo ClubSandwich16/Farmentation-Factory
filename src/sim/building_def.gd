@@ -70,6 +70,10 @@ func swing_ticks() -> int:
 @export var cart_speed: float = 2.0
 
 
+## A contract board: takes items the active contract still needs.
+@export var contract_board: bool = false
+
+
 ## True if this building is an underpass (a belt that goes underground).
 func is_underpass() -> bool:
 	return underground_reach > 0

@@ -253,6 +253,21 @@ doing live (progress bar, status, input/output contents). For machines, pick the
 for item sources, the **item**; for seed drills, the **crop**. Esc or ✕ closes it. (This replaces
 "click to cycle".)
 
+## Also today: the first contract board (M2 is done)
+
+**Try it:** the top centre now shows the active contract, e.g. *Contract 1/5: First harvest ·
+Wheat 0/20*. Build a **Contract board** (Storage tab), click it, and press **Hand over from
+pockets** once you've harvested enough wheat, or run a belt and inserter into it. Finishing
+one pops up a message and puts the reward (more seeds) in your pockets, then the next appears:
+flour, bran (a use for that co-product!), corn meal, then bread. The board only accepts what the
+contract still needs, so it never clogs.
+
+The five contracts and rewards are placeholders in `data/contracts/`. A good place for your own
+story and numbers.
+
+**M2 Farm and first factory is complete.** You can now go seed → field → harvester → belt →
+grinder → oven → contract. A good point to merge `dev` into `main`.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it

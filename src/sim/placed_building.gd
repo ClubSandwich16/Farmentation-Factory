@@ -16,6 +16,8 @@ var machine: MachineState
 ## A per-building choice: for an item source, the id of the item it makes.
 ## (Machines will use it for their recipe.)
 var setting: StringName = &""
+## Contract boards: item id -> how many the active contract still needs.
+var wanted: Dictionary[StringName, int] = {}
 ## What an inserter holds in its hand, or null.
 var hand: ItemDef
 ## Inserter phase: see InserterSystem (0 waiting to pick ... 3 swinging back).

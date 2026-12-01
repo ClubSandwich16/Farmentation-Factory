@@ -17,6 +17,9 @@ static func accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 			if a.item == item:
 				return b.machine.input.count(item) < a.amount * 2 and b.machine.input.space_for(item) > 0
 		return false
+	if b.def.contract_board:
+		# Only what the contract still needs, counting what's already waiting.
+		return b.inventory.count(item) < b.wanted.get(item.id, 0) and b.inventory.space_for(item) > 0
 	if b.def.field_tool == &"seed_drill":
 		# Only seeds of the crop it plants.
 		return item.id == b.setting and b.inventory.space_for(item) > 0

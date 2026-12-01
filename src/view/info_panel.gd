@@ -12,6 +12,7 @@ var _status: Label
 var _bar: ProgressBar
 var _choices: GridContainer
 var _choice_label: Label
+var _action: Button
 
 
 ## Builds the panel for `world`. Starts hidden.
@@ -50,6 +51,11 @@ func setup(world: World) -> void:
 	_choices = GridContainer.new()
 	_choices.columns = 2
 	box.add_child(_choices)
+	_action = Button.new()
+	_action.focus_mode = Control.FOCUS_NONE
+	_action.text = "Hand over from pockets"
+	_action.pressed.connect(func() -> void: _world.contracts.deliver_from(_world.pockets))
+	box.add_child(_action)
 	hide()
 
 
@@ -146,6 +152,7 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
+	_action.visible = b.def.contract_board
 	if b.machine:
 		var r := _world.machines.recipe_for(b)
 		lines.append(r.describe() if r else "No recipe")
@@ -161,6 +168,22 @@ func _refresh() -> void:
 		lines.append("")
 		lines.append("Input:  " + BuildingInfo._contents(b.machine.input))
 		lines.append("Output: " + BuildingInfo._contents(b.machine.output))
+	elif b.def.contract_board:
+		var c := _world.contracts.active()
+		if c == null:
+			lines.append("All contracts done.")
+		else:
+			lines.append("Contract %d of %d: %s" % [_world.contracts.done + 1, _world.data.contracts.size(), c.title])
+			lines.append(c.description)
+			lines.append("")
+			for a in c.requirements:
+				lines.append("  %s: %d / %d" % [a.item.display_name, a.amount - _world.contracts.still_needed(a.item), a.amount])
+			var rew := PackedStringArray()
+			for r in c.rewards:
+				rew.append(r.describe())
+			lines.append("Reward: " + ", ".join(rew))
+			lines.append("")
+			lines.append("Feed it with inserters, or hand items over below.")
 	elif b.def.field_tool != &"":
 		lines.append("Works %d field tile(s) in front (up to %d)" % [_world.field_tools.row(b).size(), b.def.row_length])
 		lines.append("Cart: " + ["parked", "out in the row", "coming back"][b.phase])

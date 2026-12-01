@@ -22,6 +22,7 @@ Controls so far:
 | Plant seeds on fields | P (again, or R, switches wheat / corn), then click or drag |
 | Harvest ripe crops | Click or drag over them with nothing in hand |
 | Soil overlay (off / fertility / moisture) | O |
+| Contracts | Goal shown top centre; build a Contract board (Storage tab) and click it to hand items over, or feed it with inserters |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |

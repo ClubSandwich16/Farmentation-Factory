@@ -23,6 +23,8 @@ var inserters: InserterSystem
 var machines: MachineSystem
 ## Runs seed drills and harvesters.
 var field_tools: FieldToolSystem
+## Delivery contracts (early goals).
+var contracts: ContractSystem
 ## Tilled farm fields and their soil.
 var fields := FieldGrid.new()
 ## Crops growing on the fields.
@@ -53,6 +55,8 @@ func _init(p_data: GameData = null) -> void:
 	add_system(field_tools)
 	for a in data.starting_items:
 		pockets.insert(a.item, a.amount)
+	contracts = ContractSystem.new(data, buildings, pockets)
+	add_system(contracts)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

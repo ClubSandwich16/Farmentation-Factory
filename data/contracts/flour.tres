@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_i5bqm"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_enq8e"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_22g37"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="4_rn4w1"]
+
+[sub_resource type="Resource" id="Resource_d0022"]
+script = ExtResource("1_i5bqm")
+item = ExtResource("2_enq8e")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_fo5qt"]
+script = ExtResource("1_i5bqm")
+item = ExtResource("3_22g37")
+amount = 20
+
+[resource]
+script = ExtResource("4_rn4w1")
+id = &"flour"
+title = "Flour for the village"
+description = "Grind wheat into flour. Mind the bran."
+requirements = Array[ExtResource("1_i5bqm")]([SubResource("Resource_d0022")])
+rewards = Array[ExtResource("1_i5bqm")]([SubResource("Resource_fo5qt")])

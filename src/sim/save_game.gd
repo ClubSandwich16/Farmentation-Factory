@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 8
+const FORMAT_VERSION := 9
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -62,6 +62,7 @@ static func to_dict(world: World) -> Dictionary:
 		"fields": _fields_to_data(world.fields),
 		"crops": _crops_to_data(world.crops),
 		"pockets": world.pockets.to_data(),
+		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
 
@@ -177,6 +178,15 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			if b.hand == null and b.phase in [1, 2]:
 				b.phase = 3  # Lost its item: swing back empty.
 	lost_stacks += lost_stacks_pockets
+	var con: Variant = d.get("contracts")
+	world.contracts.done = 0
+	world.contracts.delivered.clear()
+	if con is Dictionary:
+		world.contracts.done = clampi(_as_int(con.get("done"), 0), 0, world.data.contracts.size())
+		var dl: Variant = con.get("delivered")
+		if dl is Dictionary:
+			for k: Variant in dl:
+				world.contracts.delivered[StringName(str(k))] = maxi(0, _as_int(dl[k], 0))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
@@ -243,6 +253,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		4:
 			# Format 5 added tilled fields. Format 4 worlds had none.
 			d["fields"] = []
+		8:
+			# Format 9 added contract progress. Older worlds start at the first contract.
+			d["contracts"] = {"done": 0, "delivered": {}}
 		7:
 			# Format 8 lets "arm" also hold a field cart's trip (phase, position).
 			pass

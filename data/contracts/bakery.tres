@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_h7w07"]
+[ext_resource type="Resource" path="res://data/items/bread.tres" id="2_1v4vm"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_ygrs3"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="4_u0lc2"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_wjt1n"]
+
+[sub_resource type="Resource" id="Resource_e5d8e"]
+script = ExtResource("1_h7w07")
+item = ExtResource("2_1v4vm")
+amount = 15
+
+[sub_resource type="Resource" id="Resource_gfwhb"]
+script = ExtResource("1_h7w07")
+item = ExtResource("3_ygrs3")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_pmnn8"]
+script = ExtResource("1_h7w07")
+item = ExtResource("4_u0lc2")
+amount = 20
+
+[resource]
+script = ExtResource("5_wjt1n")
+id = &"bakery"
+title = "Bakery order"
+description = "The inn needs bread for the harvest festival."
+requirements = Array[ExtResource("1_h7w07")]([SubResource("Resource_e5d8e")])
+rewards = Array[ExtResource("1_h7w07")]([SubResource("Resource_gfwhb"), SubResource("Resource_pmnn8")])

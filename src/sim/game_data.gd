@@ -14,6 +14,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var buildings: Array[BuildingDef] = []
 ## Crops the player can plant, in planter order.
 @export var crops: Array[CropDef] = []
+## Delivery contracts, worked through in this order.
+@export var contracts: Array[ContractDef] = []
 ## What the player starts with in their pockets: [ItemAmount, ...].
 @export var starting_items: Array[ItemAmount] = []
 
@@ -116,6 +118,11 @@ func problems() -> PackedStringArray:
 			out.append("Crop %s has no growth time." % c.id)
 		if c.stage_colors.size() != CropSystem.STAGES:
 			out.append("Crop %s needs %d stage colours." % [c.id, CropSystem.STAGES])
+	_check_ids_title(contracts, out)
+	for c in contracts:
+		for a in c.requirements + c.rewards:
+			if a == null or a.item == null or item(a.item.id) != a.item:
+				out.append("Contract %s uses an item that isn't in the items list." % c.id)
 	for a in starting_items:
 		if a == null or a.item == null or item(a.item.id) != a.item:
 			out.append("A starting item isn't in the items list.")
@@ -123,6 +130,15 @@ func problems() -> PackedStringArray:
 		if i.stack_size < 1:
 			out.append("Item %s has a stack size below 1." % i.id)
 	return out
+
+
+static func _check_ids_title(defs: Array, out: PackedStringArray) -> void:
+	var seen := {}
+	for d in defs:
+		if d == null or d.id == &"" or seen.has(d.id) or d.title.is_empty():
+			out.append("A contract has a missing or repeated id, or no title.")
+		elif d != null:
+			seen[d.id] = true
 
 
 static func _check_ids(defs: Array, kind: String, out: PackedStringArray) -> void:

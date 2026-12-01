@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ey3tw"]
+[ext_resource type="Resource" path="res://data/items/corn_meal.tres" id="2_u7k2l"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_48dux"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="4_4x5uj"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_6hida"]
+
+[sub_resource type="Resource" id="Resource_eaj5k"]
+script = ExtResource("1_ey3tw")
+item = ExtResource("2_u7k2l")
+amount = 30
+
+[sub_resource type="Resource" id="Resource_hhd6s"]
+script = ExtResource("1_ey3tw")
+item = ExtResource("3_48dux")
+amount = 20
+
+[sub_resource type="Resource" id="Resource_w18bi"]
+script = ExtResource("1_ey3tw")
+item = ExtResource("4_4x5uj")
+amount = 10
+
+[resource]
+script = ExtResource("5_6hida")
+id = &"corn_meal"
+title = "Corn meal"
+description = "Mill corn for porridge season."
+requirements = Array[ExtResource("1_ey3tw")]([SubResource("Resource_eaj5k")])
+rewards = Array[ExtResource("1_ey3tw")]([SubResource("Resource_hhd6s"), SubResource("Resource_w18bi")])

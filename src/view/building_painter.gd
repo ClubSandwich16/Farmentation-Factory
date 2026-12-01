@@ -97,6 +97,12 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			for k in 3:
 				var p := c + fwd * short * (0.05 + k * 0.12)
 				ci.draw_line(p - sd2, p + sd2, dark, 2.0)
+		&"board":
+			# Notes pinned to a wooden board.
+			for k in 3:
+				var note := Rect2(body.position + Vector2(6 + k * (body.size.x - 12) / 3.0, 5), Vector2((body.size.x - 12) / 3.0 - 3, body.size.y - 10))
+				ci.draw_rect(note, Color(0.95, 0.92, 0.82, tint.a))
+				ci.draw_circle(note.position + Vector2(note.size.x * 0.5, 2), 1.5, Color(0.8, 0.2, 0.2, tint.a))
 		&"inserter":
 			# Just the base; the arm is drawn by InserterView because it moves.
 			pass

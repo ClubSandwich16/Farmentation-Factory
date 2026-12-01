@@ -79,6 +79,11 @@
   Tab / Shift+Tab, keys 1–9 within a tab), buildings have a menu category in their data. Pockets show
   as an inventory bar of slots. Clicking a building opens a details panel on the right with live
   status, contents and progress, where you choose a machine's recipe, a source's item or a drill's crop.
+- Contracts (M2): five delivery contracts as data (`data/contracts/`), done in order: wheat, flour,
+  bran, corn meal, bread. The active one shows top centre. Deliver through a Contract board (fed by
+  inserters; it only takes what's still needed) or hand items over from your pockets in its panel.
+  Rewards go into your pockets. Save format 9 stores progress. 6 new tests.
+- M2 Farm and first factory complete.
 
 ## 2026-11-30
 

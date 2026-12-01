@@ -1,4 +1,4 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -23,6 +23,7 @@
 [ext_resource type="Script" path="res://src/view/machine_view.gd" id="21_machines"]
 [ext_resource type="Script" path="res://src/view/field_tool_view.gd" id="22_carts"]
 [ext_resource type="Script" path="res://src/view/info_panel.gd" id="23_panel"]
+[ext_resource type="Script" path="res://src/view/goal_hud.gd" id="24_goal"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -128,9 +129,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -300.0
-offset_top = 48.0
+offset_top = 44.0
 offset_right = 300.0
-offset_bottom = 76.0
+offset_bottom = 72.0
 grow_horizontal = 2
 mouse_filter = 2
 horizontal_alignment = 1
@@ -145,3 +146,19 @@ script = ExtResource("19_pockets")
 [node name="InfoPanel" type="PanelContainer" parent="UI"]
 visible = false
 script = ExtResource("23_panel")
+
+[node name="GoalHud" type="Label" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 12.0
+offset_right = 400.0
+offset_bottom = 36.0
+grow_horizontal = 2
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 0.95, 0.8, 0.95)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 16
+script = ExtResource("24_goal")

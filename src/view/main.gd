@@ -20,6 +20,7 @@ extends Node2D
 @onready var _machine_view: MachineView = $Machines
 @onready var _cart_view: FieldToolView = $Carts
 @onready var _panel: InfoPanel = $UI/InfoPanel
+@onready var _goal: GoalHud = $UI/GoalHud
 
 ## The running game world (simulation state).
 var world: World
@@ -45,6 +46,8 @@ func _ready() -> void:
 	_cart_view.setup(world)
 	_panel.setup(world)
 	_info.panel = _panel
+	_goal.setup(world)
+	world.contracts.completed.connect(_on_contract_completed)
 	_build.building_clicked.connect(_panel.open)
 	_build.selection_changed.connect(func(_d: BuildingDef) -> void: _panel.close_panel())
 	_info.soil = _soil
@@ -63,6 +66,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("stress_test"):
 		stress_test()
 		get_viewport().set_input_as_handled()
+
+
+func _on_contract_completed(c: ContractDef) -> void:
+	var rew := PackedStringArray()
+	for r in c.rewards:
+		rew.append(r.describe())
+	_toast.say("Contract done: %s!  Reward: %s" % [c.title, ", ".join(rew)])
 
 
 ## Saves the world to the quick-save slot and says so.
