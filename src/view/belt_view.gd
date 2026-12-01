@@ -48,7 +48,7 @@ func _draw() -> void:
 		var d := phase
 		while d < total:
 			var p := (line.world_position(BeltLine.LEFT, d) + line.world_position(BeltLine.RIGHT, d)) * 0.5
-			BuildingPainter.draw_chevron(self, p, line.facing, CHEVRON, 8.0)
+			BuildingPainter.draw_chevron_dir(self, p, line.direction_at(d), CHEVRON, 8.0)
 			d += u / 2.0
 		for lane_idx in 2:
 			var lane := line.lanes[lane_idx]

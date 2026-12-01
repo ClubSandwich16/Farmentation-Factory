@@ -211,3 +211,144 @@ func test_same_result_whatever_the_tick_batching():
 		_run(w, 97)
 		results.append(str(w.belts.all_items().map(func(e): return [e[0], e[1], e[2], e[3].id])))
 	assert_eq(results[0], results[1])
+
+
+# --- Corners, joins and side-loading -------------------------------------------
+
+func _items_on(w: World, tile: Vector2i) -> int:
+	var n := 0
+	for e in w.belts.all_items():
+		if e[0] == tile:
+			n += 1
+	return n
+
+
+func test_belt_fed_from_one_side_becomes_a_curve():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 3, Facing.EAST)   # (0..2, 0) east
+	_lay(w, Vector2i(3, 0), 3, Facing.NORTH)  # (3, 0) turns north
+	var spot := w.belts.spot_at(Vector2i(3, 0))
+	assert_eq(spot.index, 0)
+	assert_true(spot.line.is_curve())
+	assert_eq(spot.line.curve_from, Facing.EAST)
+	var feeder := w.belts.spot_at(Vector2i(0, 0)).line
+	assert_eq(feeder.next, spot.line)
+	assert_eq(feeder.next_lane, -1, "a curve keeps lanes")
+
+
+func test_items_go_round_a_corner_keeping_their_lane():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 2, Facing.EAST)
+	_lay(w, Vector2i(2, 0), 4, Facing.SOUTH)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, wheat)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.RIGHT, flour)
+	_run(w, 600)
+	var items := w.belts.all_items()
+	assert_eq(items.size(), 2)
+	for e in items:
+		assert_eq(e[0], Vector2i(2, 3), "reached the end of the south run (south is +y)")
+		assert_eq(e[3], wheat if e[1] == BeltLine.LEFT else flour)
+
+
+func test_a_belt_running_into_the_side_of_a_line_side_loads():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 5, Facing.EAST)    # Main line along y=0.
+	_lay(w, Vector2i(2, 2), 2, Facing.NORTH)   # (2,2),(2,1) run north into (2,0) from below.
+	var feeder := w.belts.spot_at(Vector2i(2, 2)).line
+	var main := w.belts.spot_at(Vector2i(0, 0)).line
+	assert_false(main.is_curve())
+	assert_eq(feeder.next, main)
+	# Coming from below (south) into an east belt = its right-hand lane.
+	assert_eq(feeder.next_lane, BeltLine.RIGHT)
+	w.belts.add_item(Vector2i(2, 2), BeltLine.LEFT, wheat)
+	w.belts.add_item(Vector2i(2, 2), BeltLine.RIGHT, flour, 60)
+	_run(w, 600)
+	assert_eq(main.lanes[BeltLine.RIGHT].count(), 2, "both feeder lanes merge onto one lane")
+	assert_eq(main.lanes[BeltLine.LEFT].count(), 0)
+	assert_eq(_items_on(w, Vector2i(4, 0)), 2)
+
+
+func test_two_side_feeders_make_a_straight_start_with_side_loading():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 3, Facing.EAST)
+	w.buildings.place(_belt_def(), Vector2i(0, -1), Facing.SOUTH)
+	w.buildings.place(_belt_def(), Vector2i(0, 1), Facing.NORTH)
+	var main := w.belts.spot_at(Vector2i(0, 0)).line
+	assert_false(main.is_curve())
+	assert_eq(w.belts.spot_at(Vector2i(0, -1)).line.next_lane, BeltLine.LEFT)
+	assert_eq(w.belts.spot_at(Vector2i(0, 1)).line.next_lane, BeltLine.RIGHT)
+
+
+func test_head_on_belts_do_not_connect():
+	var w := World.new(data)
+	w.buildings.place(_belt_def(), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(_belt_def(), Vector2i(1, 0), Facing.WEST)
+	for line in w.belts.lines():
+		assert_null(line.next)
+
+
+func test_belts_stay_packed_across_a_corner():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 4, Facing.EAST)
+	_lay(w, Vector2i(4, 0), 6, Facing.SOUTH)
+	# Keep feeding the left lane at the start for a while.
+	for t in 900:
+		w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, wheat, 32)
+		w.step()
+	# 10 tiles x 4 items per tile, all full once the end has backed up.
+	var south := w.belts.spot_at(Vector2i(4, 0)).line
+	var east := w.belts.spot_at(Vector2i(0, 0)).line
+	assert_eq(south.lanes[BeltLine.LEFT].count(), 6 * 4)
+	assert_gte(east.lanes[BeltLine.LEFT].count(), 4 * 4 - 1)
+
+
+func test_a_closed_loop_keeps_items_circulating():
+	var w := World.new(data)
+	# A 3x3 ring, clockwise: top row east, right column south, bottom west, left north.
+	_lay(w, Vector2i(0, 0), 2, Facing.EAST)
+	_lay(w, Vector2i(2, 0), 2, Facing.SOUTH)
+	_lay(w, Vector2i(2, 2), 2, Facing.WEST)
+	_lay(w, Vector2i(0, 2), 2, Facing.NORTH)
+	assert_eq(w.belts.lines().size(), 4)
+	for line in w.belts.lines():
+		assert_not_null(line.next, "every side of the ring feeds the next")
+		assert_true(line.is_curve())
+	w.belts.add_item(Vector2i(0, 0), BeltLine.RIGHT, wheat, 40)
+	var seen := {}
+	for t in 600:
+		w.step()
+		seen[w.belts.all_items()[0][0]] = true
+	assert_eq(w.belts.item_count(), 1)
+	assert_eq(seen.size(), 8, "visited every tile of the ring")
+
+
+func test_curve_geometry_inner_lane_is_tighter():
+	var w := World.new(data)
+	w.buildings.place(_belt_def(), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(_belt_def(), Vector2i(1, 0), Facing.NORTH)  # Left turn.
+	var curve := w.belts.spot_at(Vector2i(1, 0)).line
+	var ts := float(TileGrid.TILE_SIZE)
+	# Entry is on the curve tile's west edge, exit on its north edge.
+	var left_in := curve.world_position(BeltLine.LEFT, 0)
+	var left_out := curve.world_position(BeltLine.LEFT, U)
+	assert_almost_eq(left_in, Vector2(ts, ts * 0.25), Vector2(0.01, 0.01))
+	assert_almost_eq(left_out, Vector2(ts * 1.25, 0), Vector2(0.01, 0.01))
+	assert_almost_eq(curve.direction_at(0), Vector2(1, 0), Vector2(0.01, 0.01))
+	assert_almost_eq(curve.direction_at(U), Vector2(0, -1), Vector2(0.01, 0.01))
+
+
+func test_removing_the_downstream_belt_keeps_waiting_items():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 2, Facing.EAST)
+	_lay(w, Vector2i(2, 0), 1, Facing.SOUTH)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, wheat)
+	w.buildings.place(_belt_def(), Vector2i(2, 1), Facing.WEST)  # Head-on: south end is blocked.
+	_run(w, 600)
+	w.buildings.remove_at(Vector2i(2, 1))
+	w.buildings.remove_at(Vector2i(2, 0))
+	assert_eq(w.belts.item_count(), 0, "the item was on the removed tile")
+	w.buildings.place(_belt_def(), Vector2i(2, 0), Facing.EAST)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, wheat)
+	_run(w, 30)
+	w.buildings.remove_at(Vector2i(2, 0))
+	assert_eq(w.belts.item_count(), 1)

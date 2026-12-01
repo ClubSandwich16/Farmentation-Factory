@@ -73,6 +73,8 @@ func clear_items() -> void:
 
 func tick(_world: World) -> void:
 	_refresh()
+	# _lines is ordered downstream-first, so space frees up before the
+	# line behind tries to hand an item over: belts stay packed across joins.
 	for line in _lines:
 		line.tick()
 
@@ -86,7 +88,11 @@ func _refresh() -> void:
 	for c: Array in carried:
 		var spot: Spot = _spots.get(c[0])
 		if spot:
-			spot.line.lanes[c[1]].insert(c[3], spot.index * BeltLane.UNITS_PER_TILE + c[2])
+			var lane := spot.line.lanes[c[1]]
+			var pos: int = spot.index * BeltLane.UNITS_PER_TILE + c[2]
+			# An item waiting at a hand-over that no longer exists backs off onto the belt.
+			if not lane._accept(c[3], pos):
+				lane._accept(c[3], mini(pos, lane.length - lane.end_margin))
 
 
 ## Like all_items() but for a given set of (possibly stale) lines.
@@ -110,30 +116,83 @@ func _rebuild_lines() -> void:
 	for b: PlacedBuilding in _grid.buildings.values():
 		if b.def.is_belt():
 			belts[b.origin] = b
-	# Sort start tiles so lines always come out in the same order (determinism).
+	# A line starts at every belt that nothing feeds straight from behind.
+	# Sorted so lines always come out in the same order (determinism).
 	var starts: Array[Vector2i] = []
 	for tile: Vector2i in belts:
-		if not _feeds_into(belts, tile - Facing.to_vector(belts[tile].facing), tile):
+		if not _feeds_straight(belts, tile - Facing.to_vector(belts[tile].facing), tile):
 			starts.append(tile)
 	starts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var built: Array[BeltLine] = []
 	for start in starts:
 		var b := belts[start]
 		var step := Facing.to_vector(b.facing)
 		var run: Array[Vector2i] = [start]
 		var t := start
-		while _feeds_into(belts, t, t + step):
+		while _feeds_straight(belts, t, t + step):
 			t += step
 			run.append(t)
 		var line := BeltLine.new(run, b.facing, b.def.belt_units_per_tick())
-		_lines.append(line)
+		var side_feeders := _side_feeders(belts, start)
+		if side_feeders.size() == 1:
+			line.curve_from = belts[side_feeders[0]].facing
+		built.append(line)
 		for i in run.size():
 			_spots[run[i]] = Spot.new(line, i)
+	# Link each line's end to whatever it feeds.
+	for line in built:
+		var end := line.tiles[line.tiles.size() - 1]
+		var target_tile := end + Facing.to_vector(line.facing)
+		var target: Spot = _spots.get(target_tile)
+		if target == null or not _feeds_into(belts, end, target_tile):
+			line.link(null, -1, 0)
+		elif target.index == 0 and (target.line.facing == line.facing or target.line.curve_from == line.facing):
+			line.link(target.line, -1, 0)  # Straight join (belt type changes) or into a curve.
+		else:
+			# Side-loading: everything goes onto the target's lane nearest this belt.
+			var tf := Vector2(Facing.to_vector(target.line.facing))
+			var target_left := Vector2i(Vector2(tf.y, -tf.x))
+			var lane := BeltLine.LEFT if end == target_tile + target_left else BeltLine.RIGHT
+			line.link(target.line, lane, target.index * BeltLane.UNITS_PER_TILE + (BeltLane.UNITS_PER_TILE >> 1))
+	_lines = _downstream_first(built)
 
 
-## True if the belt at `from` carries straight on into the belt at `to`.
+## Orders lines so each comes before the line that feeds it (where loops allow).
+static func _downstream_first(lines: Array[BeltLine]) -> Array[BeltLine]:
+	var out: Array[BeltLine] = []
+	var seen := {}
+	for line in lines:
+		var chain: Array[BeltLine] = []
+		var l := line
+		while l and not seen.has(l):
+			seen[l] = true
+			chain.append(l)
+			l = l.next
+		chain.reverse()
+		out.append_array(chain)
+	return out
+
+
+## True if the belt at `from` points into the tile `to` and `to` holds a belt
+## that isn't facing straight back at it.
 static func _feeds_into(belts: Dictionary[Vector2i, PlacedBuilding], from: Vector2i, to: Vector2i) -> bool:
 	if not belts.has(from) or not belts.has(to):
 		return false
 	var a := belts[from]
-	var b := belts[to]
-	return a.facing == b.facing and a.def == b.def and from + Facing.to_vector(a.facing) == to
+	return from + Facing.to_vector(a.facing) == to and belts[to].facing != Facing.turn(a.facing, 2)
+
+
+## True if the belt at `from` carries straight on into a same-type belt at `to`.
+static func _feeds_straight(belts: Dictionary[Vector2i, PlacedBuilding], from: Vector2i, to: Vector2i) -> bool:
+	return _feeds_into(belts, from, to) and belts[from].facing == belts[to].facing and belts[from].def == belts[to].def
+
+
+## Tiles of belts that feed `tile` from its left or right side.
+static func _side_feeders(belts: Dictionary[Vector2i, PlacedBuilding], tile: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var f := belts[tile].facing
+	for side in [Facing.turn(f, 1), Facing.turn(f, -1)]:
+		var from: Vector2i = tile + Facing.to_vector(side)
+		if _feeds_into(belts, from, tile):
+			out.append(from)
+	return out

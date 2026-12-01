@@ -112,9 +112,40 @@ static func draw_belt(ci: CanvasItem, rect: Rect2, facing: int, color: Color) ->
 		ci.draw_line(Vector2(c.x, bed.position.y), Vector2(c.x, bed.end.y), Color(1, 1, 1, 0.08 * color.a), 1.0)
 
 
+## A curved belt tile: items come in travelling `curve_from` and leave
+## travelling `facing`, turning around the tile's inside corner.
+static func draw_belt_curve(ci: CanvasItem, rect: Rect2, facing: int, curve_from: int, color: Color) -> void:
+	var ts := rect.size.x
+	var fwd := Vector2(Facing.to_vector(facing))
+	var come := Vector2(Facing.to_vector(curve_from))
+	var corner := rect.get_center() + (fwd - come) * ts * 0.5
+	var arc := func(r: float, a: float) -> Vector2: return corner + (-fwd * cos(a) + come * sin(a)) * r
+	var steps := 10
+	var poly := PackedVector2Array()
+	for i in steps + 1:
+		poly.append(arc.call(ts - 2.0, PI * 0.5 * i / steps))
+	for i in range(steps, -1, -1):
+		poly.append(arc.call(2.0, PI * 0.5 * i / steps))
+	ci.draw_colored_polygon(poly, color)
+	var rail := color.lightened(0.35)
+	for r in [3.0, ts - 3.0]:
+		var pts := PackedVector2Array()
+		for i in steps + 1:
+			pts.append(arc.call(r, PI * 0.5 * i / steps))
+		ci.draw_polyline(pts, rail, 2.0)
+	var mid := PackedVector2Array()
+	for i in steps + 1:
+		mid.append(arc.call(ts * 0.5, PI * 0.5 * i / steps))
+	ci.draw_polyline(mid, Color(1, 1, 1, 0.08 * color.a), 1.0)
+
+
 ## A ">" shaped mark at `at` pointing toward `facing`, `size` px across.
 static func draw_chevron(ci: CanvasItem, at: Vector2, facing: int, color: Color, size: float) -> void:
-	var fwd := Vector2(Facing.to_vector(facing))
+	draw_chevron_dir(ci, at, Vector2(Facing.to_vector(facing)), color, size)
+
+
+## A ">" shaped mark at `at` pointing along `fwd` (a unit vector).
+static func draw_chevron_dir(ci: CanvasItem, at: Vector2, fwd: Vector2, color: Color, size: float) -> void:
 	var side := Vector2(-fwd.y, fwd.x)
 	var tip := at + fwd * size * 0.35
 	var back := at - fwd * size * 0.35

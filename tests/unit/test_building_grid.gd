@@ -97,3 +97,20 @@ func test_changed_signal_fires_on_place_and_remove():
 	grid.place(chest, Vector2i(0, 0), Facing.NORTH)  # Blocked: no signal.
 	grid.remove_at(Vector2i(0, 0))
 	assert_signal_emit_count(grid, "changed", 2)
+
+
+func test_set_facing_turns_in_place_when_it_fits():
+	var b := grid.place(bench, Vector2i(0, 0), Facing.NORTH)  # Covers (0,0),(1,0).
+	assert_true(grid.set_facing(b, Facing.EAST))  # Now (0,0),(0,1).
+	assert_null(grid.building_at(Vector2i(1, 0)))
+	assert_eq(grid.building_at(Vector2i(0, 1)), b)
+	var c := grid.place(chest, Vector2i(5, 5), Facing.NORTH)
+	assert_false(grid.set_facing(c, Facing.EAST), "chests don't rotate")
+
+
+func test_set_facing_refuses_when_blocked():
+	var b := grid.place(bench, Vector2i(0, 0), Facing.EAST)  # (0,0),(0,1)
+	grid.place(chest, Vector2i(1, 0), Facing.NORTH)
+	assert_false(grid.set_facing(b, Facing.NORTH))
+	assert_eq(b.facing, Facing.EAST)
+	assert_eq(grid.building_at(Vector2i(0, 1)), b)

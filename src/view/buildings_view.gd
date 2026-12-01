@@ -4,11 +4,14 @@ extends Node2D
 ## when the BuildingGrid says something changed; the camera handles panning.
 
 var _grid: BuildingGrid
+var _belts: BeltSystem
 
 
-## Starts drawing `grid` and redraws whenever it changes.
-func setup(grid: BuildingGrid) -> void:
+## Starts drawing `grid` and redraws whenever it changes. `belts` tells it
+## which belt tiles are curves.
+func setup(grid: BuildingGrid, belts: BeltSystem) -> void:
 	_grid = grid
+	_belts = belts
 	_grid.changed.connect(queue_redraw)
 	queue_redraw()
 
@@ -19,4 +22,9 @@ func _draw() -> void:
 	var ts := float(TileGrid.TILE_SIZE)
 	for b: PlacedBuilding in _grid.buildings.values():
 		var rect := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
+		if b.def.is_belt():
+			var spot := _belts.spot_at(b.origin)
+			if spot and spot.index == 0 and spot.line.is_curve():
+				BuildingPainter.draw_belt_curve(self, rect, b.facing, spot.line.curve_from, b.def.color)
+				continue
 		BuildingPainter.draw(self, b.def, rect, b.facing)

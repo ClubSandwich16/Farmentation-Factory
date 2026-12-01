@@ -19,6 +19,11 @@ var length: int
 var items: Array[ItemDef] = []
 var gaps := PackedInt32Array()
 
+## How close the front item may get to the lane's end. END_MARGIN for a lane
+## that ends in nothing; 0 for a lane that hands items on to another lane, so
+## items wait right at the hand-over point.
+var end_margin := END_MARGIN
+
 ## Items in front of this index are packed against the end and can't move,
 ## so ticks skip them. Reset whenever items are added or removed.
 var _first_movable := 0
@@ -47,7 +52,15 @@ func positions() -> PackedInt32Array:
 ## Puts `item` at `pos` units from the lane start if there's room.
 ## Returns false if it would overlap a neighbour or hang off an end.
 func insert(item: ItemDef, pos: int) -> bool:
-	if pos < END_MARGIN or pos > length - END_MARGIN:
+	if pos < END_MARGIN:
+		return false
+	return _accept(item, pos)
+
+
+## Like insert(), but allows the very start of the lane: used when an item
+## arrives from the lane before it.
+func _accept(item: ItemDef, pos: int) -> bool:
+	if pos < 0 or pos > length - end_margin:
 		return false
 	var p := positions()
 	# Find the slot: p is in descending order (front first).
@@ -68,19 +81,32 @@ func insert(item: ItemDef, pos: int) -> bool:
 
 
 ## Moves everything that isn't blocked forward by `move` units.
-func tick(move: int) -> void:
+## With a `target`, the front item is handed to it on reaching this lane's
+## end: at the start of `target` (plus any overshoot) when `target_pos` is
+## negative, or at exactly `target_pos` (side-loading). At most one item
+## crosses per tick; if the target has no room, the item waits at the end.
+func tick(move: int, target: BeltLane = null, target_pos: int = -1) -> void:
+	if target and not items.is_empty() and gaps[0] <= move:
+		var at := move - gaps[0] if target_pos < 0 else target_pos
+		if target._accept(items[0], at):
+			var handed := gaps[0]
+			items.remove_at(0)
+			gaps.remove_at(0)
+			if not gaps.is_empty():
+				gaps[0] += handed
+			_first_movable = 0
 	var left := move
 	var i := _first_movable
 	while i < gaps.size() and left > 0:
-		var slack := gaps[i] - (END_MARGIN if i == 0 else ITEM_SPACING)
+		var slack := gaps[i] - (end_margin if i == 0 else ITEM_SPACING)
 		if slack > 0:
 			var d := mini(left, slack)
 			gaps[i] -= d
 			left -= d
-			if gaps[i] - (END_MARGIN if i == 0 else ITEM_SPACING) > 0:
+			if gaps[i] - (end_margin if i == 0 else ITEM_SPACING) > 0:
 				break
 		if i == _first_movable:
-			# This gap is closed for good, so later ticks can start behind it.
+			# This gap is closed until something leaves, so later ticks can start behind it.
 			_first_movable = i + 1
 		i += 1
 

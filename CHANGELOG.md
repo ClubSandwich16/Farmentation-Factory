@@ -25,6 +25,11 @@
   lines rebuild when belts change and keep their items. Scrolling chevrons, items drawn as coloured
   dots. Hold I over a belt to drop test items. 18 belt tests.
 - Save format 2: items on belts are saved. Format 1 saves migrate automatically (3 new tests).
+- Belt corners and joins: a belt fed from one side becomes a curve (items follow the arc and keep
+  their lane); a belt running into the side of a straight belt side-loads onto the near lane;
+  closed loops circulate. Lines hand items on downstream-first so belts stay packed across joins.
+- Drag-to-build belts: dragging lays belts facing the drag direction and turns the corner
+  belt when the drag changes direction, so an L-shaped drag builds a corner. 11 new tests.
 
 ## 2026-11-30
 

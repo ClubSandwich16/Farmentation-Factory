@@ -70,6 +70,25 @@ func restore(def: BuildingDef, origin: Vector2i, facing: int, uid: int) -> Place
 	return b
 
 
+## Turns a placed building to face `facing`, if its new footprint fits.
+func set_facing(b: PlacedBuilding, facing: int) -> bool:
+	if not b.def.rotatable or not buildings.has(b.uid):
+		return false
+	if b.facing == facing:
+		return true
+	for tile in footprint_tiles(b.origin, b.def.footprint(facing)):
+		var other: PlacedBuilding = _occupied.get(tile)
+		if other != null and other != b:
+			return false
+	for tile in b.tiles():
+		_occupied.erase(tile)
+	b.facing = facing
+	for tile in b.tiles():
+		_occupied[tile] = b
+	changed.emit()
+	return true
+
+
 ## Removes every building.
 func clear() -> void:
 	buildings.clear()

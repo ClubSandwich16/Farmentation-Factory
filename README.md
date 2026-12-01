@@ -16,7 +16,7 @@ Controls so far:
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
 | Pick a building | 1–5, or click it in the bar at the bottom (press again to put it away) |
 | Rotate | R (Shift+R turns the other way) |
-| Place | Left click, or hold and drag to place a row |
+| Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
 | Leave build mode | Q or Esc |
 | Pause / resume | Space |

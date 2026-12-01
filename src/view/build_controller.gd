@@ -25,6 +25,8 @@ var _world: World
 var _cursor_tile := Vector2i.ZERO
 var _painting := false
 var _last_painted := Vector2i(1 << 30, 1 << 30)
+## The belt placed most recently in this drag, so it can turn to follow the drag.
+var _drag_belt: PlacedBuilding = null
 var _right_press_pos: Variant = null
 
 
@@ -97,6 +99,7 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		if mb.pressed and selected:
 			_painting = true
 			_last_painted = Vector2i(1 << 30, 1 << 30)
+			_drag_belt = null
 			_try_place()
 			get_viewport().set_input_as_handled()
 		elif not mb.pressed:
@@ -115,8 +118,43 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 func _try_place() -> void:
 	if selected == null or _cursor_tile == _last_painted:
 		return
+	if selected.is_belt() and _painting and _last_painted.x < (1 << 29):
+		_drag_belts_to(_cursor_tile)
+		return
 	_last_painted = _cursor_tile
-	_world.buildings.place(selected, ghost_origin(), _ghost_facing())
+	var b := _world.buildings.place(selected, ghost_origin(), _ghost_facing())
+	if selected.is_belt():
+		_drag_belt = b
+
+
+## Lays belts tile by tile from the last painted tile to `target`, each facing
+## the way the drag moves, and turns the previous belt to match, so dragging
+## an L shape builds a corner. Keeps to the current direction's axis first.
+func _drag_belts_to(target: Vector2i) -> void:
+	var at := _last_painted
+	while at != target:
+		var d := target - at
+		var along_x := Facing.to_vector(facing).x != 0
+		var step: Vector2i
+		if (along_x and d.x != 0) or d.y == 0:
+			step = Vector2i(signi(d.x), 0)
+		else:
+			step = Vector2i(0, signi(d.y))
+		var dir := _facing_of(step)
+		facing = dir
+		if _drag_belt and _drag_belt.origin == at:
+			_world.buildings.set_facing(_drag_belt, dir)
+		at += step
+		var placed := _world.buildings.place(selected, at, dir)
+		_drag_belt = placed
+	_last_painted = target
+
+
+static func _facing_of(step: Vector2i) -> int:
+	for f in 4:
+		if Facing.to_vector(f) == step:
+			return f
+	return Facing.NORTH
 
 
 func _draw() -> void:

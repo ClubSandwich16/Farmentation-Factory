@@ -86,13 +86,28 @@ independent, and extending a belt that has items parked at its end lets them car
 Removing a belt splits the line, and the items that were on that one tile are lost.
 Later they'll go back to your inventory once you have one.
 
-**Not yet:** corners, side-loading and underpasses are the next task, so for now a belt only
-feeds a belt in front of it facing the same way. Items drawn as plain coloured dots
+**Not yet:** underpasses (next task). Items drawn as plain coloured dots
 until the art pass. Item movement updates 60 times a second; on a 120 Hz display it may
 look a touch less smooth than the chevrons. Tell me if you notice it.
 
 **Saves:** format 2 now stores items on belts. Format 1 saves (from earlier today) load
 fine, as the first real test of the migration path.
+
+## Also today: belt corners, side-loading and drag-to-build
+
+**Try it:** with the belt selected (**5**), **click and drag** an L shape: the belts face
+the way you drag and the corner turns by itself. Drag a closed square for a loop. Then
+drag a short belt that runs *into the side* of another belt. Drop items with **I**
+and watch:
+
+- **Corners:** items follow the curve and keep their lane. The inside lane takes the tight turn.
+- **Side-loading:** everything from the side belt merges onto the *near* lane of the belt it
+  hits, both of its lanes onto that one lane, as in Factorio.
+- **Loops:** items go round forever.
+- Two belts pointing straight at each other don't connect.
+
+Dragging decides the direction, so **R** only matters for single clicks. A belt fed
+from *both* sides stays straight and takes both as side-loads.
 
 **Your call**
 
@@ -100,6 +115,7 @@ fine, as the first real test of the migration path.
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Drag sets belt direction** (Factorio-style). If you'd rather R always win, that's a one-line change.
 - **Space to pause** is a common builder-game choice; Factorio doesn't pause by default. Easy to rebind.
 - **No autosave yet,** and quitting doesn't ask to save. Should it autosave every few minutes, or on quit?
 - **Saves are JSON text** for now, easy to read and debug. Once belts hold thousands of items, I'd switch to compressed binary behind the same format version.
