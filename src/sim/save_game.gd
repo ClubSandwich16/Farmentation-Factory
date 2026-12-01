@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -34,12 +34,17 @@ static func to_dict(world: World) -> Dictionary:
 			"y": b.origin.y,
 			"facing": b.facing,
 		})
+	var belt_items: Array = []
+	for e: Array in world.belts.all_items():
+		var tile: Vector2i = e[0]
+		belt_items.append({"x": tile.x, "y": tile.y, "lane": e[1], "offset": e[2], "item": String(e[3].id)})
 	return {
 		"game": GAME_ID,
 		"format": FORMAT_VERSION,
 		"tick": world.tick,
 		"next_uid": world.buildings.next_uid(),
 		"buildings": list,
+		"belt_items": belt_items,
 	}
 
 
@@ -88,11 +93,29 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			continue
 		entries.append([def, origin, facing, uid])
 
+	var raw_items: Variant = d.get("belt_items", [])
+	if not raw_items is Array:
+		report.error = "The save's belt item list is damaged."
+		return report
+
 	world.buildings.clear()
+	world.belts.clear_items()
 	for e: Array in entries:
 		world.buildings.restore(e[0], e[1], e[2], e[3])
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
+	var lost := 0
+	for raw: Variant in raw_items:
+		if not raw is Dictionary:
+			lost += 1
+			continue
+		var it: Dictionary = raw
+		var item := world.data.item(StringName(str(it.get("item", ""))))
+		var tile := Vector2i(_as_int(it.get("x"), 0), _as_int(it.get("y"), 0))
+		if item == null or not world.belts.add_item(tile, clampi(_as_int(it.get("lane"), 0), 0, 1), item, _as_int(it.get("offset"), 128)):
+			lost += 1
+	if lost > 0:
+		report.warnings.append("%d item(s) on belts couldn't be put back." % lost)
 	report.ok = true
 	return report
 
@@ -128,10 +151,11 @@ static func load_file(world: World, path: String = QUICKSAVE_PATH) -> LoadReport
 
 
 ## Upgrades a save dictionary from `from_version` to `from_version + 1`.
-## Format 1 is the first, so there is nothing to upgrade yet. Example for later:
-##   if from_version == 1: for b in d.buildings: b["rotation"] = b.facing
 static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 	match from_version:
+		1:
+			# Format 2 added items on belts. Format 1 saves had none.
+			d["belt_items"] = []
 		_:
 			push_error("No migration from save format %d" % from_version)
 	return d

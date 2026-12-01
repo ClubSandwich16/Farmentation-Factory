@@ -30,7 +30,13 @@ func _process(_delta: float) -> void:
 		return
 	var lines := PackedStringArray([b.def.display_name])
 	var recipes := _world.data.recipes_for(b.def)
-	if recipes.is_empty():
+	if b.def.is_belt():
+		var spot := _world.belts.spot_at(b.origin)
+		lines.append("%s tiles/s · facing %s" % [str(b.def.belt_speed), Facing.NAMES[b.facing]])
+		if spot:
+			lines.append("Line of %d belts carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
+		lines.append("Hold I over a belt to drop test items")
+	elif recipes.is_empty():
 		lines.append("Storage. Holds items (coming with M1).")
 	else:
 		lines.append("Can make:")

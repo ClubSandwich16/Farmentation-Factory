@@ -12,7 +12,13 @@ static var _box := StyleBoxFlat.new()
 
 ## Draws `def` filling `rect` (world px), facing `facing`.
 ## `tint` multiplies every colour; its alpha fades the whole building.
-static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tint := Color.WHITE) -> void:
+## `ghost` adds direction marks that a placed building gets from other views.
+static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tint := Color.WHITE, ghost := false) -> void:
+	if def.is_belt():
+		draw_belt(ci, rect, facing, def.color * tint)
+		if ghost:
+			draw_chevron(ci, rect.get_center(), facing, Color(1, 1, 1, 0.7 * tint.a), 7.0)
+		return
 	var body := rect.grow(-INSET)
 	var base := def.color * tint
 	var dark := def.color.darkened(0.35) * tint
@@ -82,3 +88,34 @@ static func _draw_facing_arrow(ci: CanvasItem, body: Rect2, facing: int, color: 
 	var tip := body.get_center() + fwd * (absf(fwd.x) * half.x + absf(fwd.y) * half.y - 3.0)
 	var back := tip - fwd * 6.0
 	ci.draw_colored_polygon(PackedVector2Array([tip, back + side * 5.0, back - side * 5.0]), color)
+
+
+## A belt tile: dark bed running edge to edge along the travel direction,
+## lighter side rails, and a faint line between the two lanes.
+static func draw_belt(ci: CanvasItem, rect: Rect2, facing: int, color: Color) -> void:
+	var along_x := Facing.to_vector(facing).x != 0
+	var side_inset := 2.0
+	var bed := rect.grow_individual(
+			0.0 if along_x else -side_inset, -side_inset if along_x else 0.0,
+			0.0 if along_x else -side_inset, -side_inset if along_x else 0.0)
+	ci.draw_rect(bed, color)
+	var rail := color.lightened(0.35)
+	var c := rect.get_center()
+	var w := 2.0
+	if along_x:
+		ci.draw_rect(Rect2(bed.position.x, bed.position.y, bed.size.x, w), rail)
+		ci.draw_rect(Rect2(bed.position.x, bed.end.y - w, bed.size.x, w), rail)
+		ci.draw_line(Vector2(bed.position.x, c.y), Vector2(bed.end.x, c.y), Color(1, 1, 1, 0.08 * color.a), 1.0)
+	else:
+		ci.draw_rect(Rect2(bed.position.x, bed.position.y, w, bed.size.y), rail)
+		ci.draw_rect(Rect2(bed.end.x - w, bed.position.y, w, bed.size.y), rail)
+		ci.draw_line(Vector2(c.x, bed.position.y), Vector2(c.x, bed.end.y), Color(1, 1, 1, 0.08 * color.a), 1.0)
+
+
+## A ">" shaped mark at `at` pointing toward `facing`, `size` px across.
+static func draw_chevron(ci: CanvasItem, at: Vector2, facing: int, color: Color, size: float) -> void:
+	var fwd := Vector2(Facing.to_vector(facing))
+	var side := Vector2(-fwd.y, fwd.x)
+	var tip := at + fwd * size * 0.35
+	var back := at - fwd * size * 0.35
+	ci.draw_polyline(PackedVector2Array([back + side * size * 0.5, tip, back - side * size * 0.5]), color, 1.5)

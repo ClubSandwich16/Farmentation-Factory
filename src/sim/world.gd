@@ -13,6 +13,8 @@ signal ticked(tick: int)
 var data: GameData
 ## Which buildings stand where.
 var buildings := BuildingGrid.new()
+## Moves items along belts.
+var belts: BeltSystem
 ## Ticks run since the world began.
 var tick := 0
 
@@ -21,6 +23,8 @@ var _systems: Array[SimSystem] = []
 
 func _init(p_data: GameData = null) -> void:
 	data = p_data if p_data else GameData.load_default()
+	belts = BeltSystem.new(buildings)
+	add_system(belts)
 
 
 ## Registers a system to run every tick, after those already added.

@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://data/buildings/hand_mill.tres" id="4_028tp"]
 [ext_resource type="Resource" path="res://data/buildings/kiln.tres" id="5_t72jb"]
 [ext_resource type="Script" path="res://src/sim/item_def.gd" id="6_4dg1r"]
+[ext_resource type="Resource" path="res://data/buildings/belt.tres" id="6_4ls4r"]
 [ext_resource type="Resource" path="res://data/items/wheat.tres" id="7_1qin8"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="8_5vau3"]
 [ext_resource type="Resource" path="res://data/items/flour.tres" id="9_nx75h"]
@@ -29,4 +30,4 @@
 script = ExtResource("24_8ri8c")
 items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7")])
 recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl")])
-buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb")])
+buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb"), ExtResource("6_4ls4r")])

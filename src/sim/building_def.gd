@@ -20,6 +20,18 @@ extends Resource
 @export var look: StringName = &"box"
 ## Which recipe categories it can run, e.g. [&"milling"]. Empty = no crafting.
 @export var crafting_categories: Array[StringName] = []
+## Belt speed in tiles per second; above 0 makes this building a belt.
+@export var belt_speed: float = 0.0
+
+
+## True if this building is a belt.
+func is_belt() -> bool:
+	return belt_speed > 0.0
+
+
+## Belt speed in BeltLane units per simulation tick (at least 1 for belts).
+func belt_units_per_tick() -> int:
+	return maxi(1, roundi(belt_speed * BeltLane.UNITS_PER_TILE / SimClock.TICK_RATE)) if is_belt() else 0
 
 
 ## Footprint in tiles after rotating (east and west swap width and height).

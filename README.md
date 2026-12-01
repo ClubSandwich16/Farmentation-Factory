@@ -14,13 +14,14 @@ Controls so far:
 | --- | --- |
 | Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | 1–4, or click it in the bar at the bottom (press again to put it away) |
+| Pick a building | 1–5, or click it in the bar at the bottom (press again to put it away) |
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row |
 | Remove | Right click a building (right-drag still pans) |
 | Leave build mode | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
+| Drop test items on a belt | Hold I over a belt (testing aid until chests and sources exist) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 
 ## Run the tests

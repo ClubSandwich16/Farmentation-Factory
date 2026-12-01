@@ -132,3 +132,51 @@ func test_damaged_json_file_is_refused():
 func test_missing_file():
 	var report := SaveGame.load_file(World.new(data), "user://test_saves/nope.json")
 	assert_false(report.ok)
+
+
+func test_belt_items_round_trip():
+	var w := World.new(data)
+	for x in 4:
+		w.buildings.place(data.building(&"belt"), Vector2i(x, 0), Facing.EAST)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, data.item(&"wheat"))
+	w.belts.add_item(Vector2i(1, 0), BeltLine.RIGHT, data.item(&"flour"), 40)
+	for i in 30:
+		w.step()
+	var w2 := World.new(data)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w))))
+	assert_true(report.ok, report.error)
+	assert_eq(report.warnings.size(), 0)
+	assert_eq(str(w2.belts.all_items()), str(w.belts.all_items()))
+	# And they keep moving identically afterwards.
+	for i in 50:
+		w.step()
+		w2.step()
+	assert_eq(str(w2.belts.all_items()), str(w.belts.all_items()))
+
+
+func test_format_1_save_migrates():
+	var v1 := {
+		"game": SaveGame.GAME_ID,
+		"format": 1,
+		"tick": 10,
+		"next_uid": 3,
+		"buildings": [{"uid": 2, "id": "belt", "x": 0, "y": 0, "facing": 1}],
+	}
+	var w := World.new(data)
+	var report := SaveGame.load_into(w, v1)
+	assert_true(report.ok, report.error)
+	assert_eq(report.loaded_from_version, 1)
+	assert_eq(w.buildings.count(), 1)
+	assert_eq(w.belts.item_count(), 0)
+	assert_eq(SaveGame.to_dict(w)["format"], SaveGame.FORMAT_VERSION)
+
+
+func test_unknown_belt_item_is_skipped_with_warning():
+	var w := World.new(data)
+	w.buildings.place(data.building(&"belt"), Vector2i(0, 0), Facing.EAST)
+	var d := SaveGame.to_dict(w)
+	d["belt_items"] = [{"x": 0, "y": 0, "lane": 0, "offset": 128, "item": "moon_rock"}]
+	var w2 := World.new(data)
+	var report := SaveGame.load_into(w2, d)
+	assert_true(report.ok)
+	assert_eq(report.warnings.size(), 1)

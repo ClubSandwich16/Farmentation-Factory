@@ -135,5 +135,5 @@ func _draw() -> void:
 	var origin := ghost_origin()
 	var ok := _world.buildings.can_place(selected, origin, f)
 	var rect := Rect2(TileGrid.tile_to_world(origin), Vector2(selected.footprint(f)) * ts)
-	BuildingPainter.draw(self, selected, rect, f, GHOST_OK if ok else GHOST_BLOCKED)
+	BuildingPainter.draw(self, selected, rect, f, GHOST_OK if ok else GHOST_BLOCKED, true)
 	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)

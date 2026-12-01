@@ -19,6 +19,12 @@
   checks a save fully before applying it, skips unknown or overlapping buildings with a warning,
   and refuses saves from newer builds. Cmd/Ctrl+S or F5 saves, Cmd/Ctrl+O or F9 loads. 12 new tests.
 - M0 Foundations complete.
+- Belts (M1): straight belts (key 5) carry items on two lanes at 1.875 tiles/s. Items are stored
+  as gaps along each lane in whole units (256 per tile, 4 items per lane per tile), so a tick only
+  touches the first gap that can still close. Consecutive belts facing the same way form one line;
+  lines rebuild when belts change and keep their items. Scrolling chevrons, items drawn as coloured
+  dots. Hold I over a belt to drop test items. 18 belt tests.
+- Save format 2: items on belts are saved. Format 1 saves migrate automatically (3 new tests).
 
 ## 2026-11-30
 

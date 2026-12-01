@@ -8,6 +8,8 @@ extends Node2D
 @onready var _runner: SimRunner = $SimRunner
 @onready var _info: BuildingInfo = $UI/BuildingInfo
 @onready var _toast: Toast = $UI/Toast
+@onready var _belt_view: BeltView = $Belts
+@onready var _test_items: TestItemTool = $TestItemTool
 
 ## The running game world (simulation state).
 var world: World
@@ -20,6 +22,8 @@ func _ready() -> void:
 	_toolbar.setup(world.data)
 	_runner.setup(world)
 	_info.setup(world)
+	_belt_view.setup(world, _runner)
+	_test_items.setup(world)
 
 
 func _unhandled_input(event: InputEvent) -> void:

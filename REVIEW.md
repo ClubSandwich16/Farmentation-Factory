@@ -73,6 +73,27 @@ Saves from a newer build are refused with a clear message. The camera position i
 
 **M0 Foundations is complete,** so this is a natural point to merge `dev` into `main` if you're happy.
 
+## Also today: straight belts (first M1 task)
+
+**Try it:** press **5** (Belt), press **R** until the ghost's chevron points the way you
+want, then **click and drag** to lay a straight run. Press **Q**, then **hold I** over the
+belt to drop test items (it cycles through all 11 items). The mouse's side of the belt
+picks the lane. Watch them ride to the end and pile up four per lane per tile. Hover a belt to
+see how many belts are in its line and how many items it carries. Pause with Space: everything freezes.
+
+**What to look for:** items keep exact spacing when they bunch up, the two lanes stay
+independent, and extending a belt that has items parked at its end lets them carry on.
+Removing a belt splits the line, and the items that were on that one tile are lost.
+Later they'll go back to your inventory once you have one.
+
+**Not yet:** corners, side-loading and underpasses are the next task, so for now a belt only
+feeds a belt in front of it facing the same way. Items drawn as plain coloured dots
+until the art pass. Item movement updates 60 times a second; on a 120 Hz display it may
+look a touch less smooth than the chevrons. Tell me if you notice it.
+
+**Saves:** format 2 now stores items on belts. Format 1 saves (from earlier today) load
+fine, as the first real test of the migration path.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
