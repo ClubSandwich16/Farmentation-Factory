@@ -41,6 +41,15 @@
   back. It reuses the ground view's baked chunk textures and bakes missing ones a few per frame.
   3 new tests.
 - M3 World complete.
+- Fluids (M4): pipes, a storage tank (2x2), water pumps, pumps and sprinklers, in a new Fluids
+  menu tab (sprinkler under Farming). Connected pipes and tanks form a network that holds one fluid at
+  one shared level. Water pumps stand on a shore with their back to water and pump 60 water/s. Pumps
+  move up to 200/s one way between two networks. Networks pass at most 1200/s, less when very long
+  (half at 200 buildings), so long lines want pumps. Sprinklers use 4 water/s and keep fields within
+  3 tiles moist (up to 85%). Pipes draw their joints to match their connections; fluid colour shows in
+  pipes and tanks; pumps spin and sprinklers spray when working. Hover or click for level, flow in/out
+  and throughput. Fluids are data (`data/fluids/`, `FluidDef`). Save format 13 stores each pipe's and
+  tank's share. 12 new tests.
 
 ## 2026-12-01
 

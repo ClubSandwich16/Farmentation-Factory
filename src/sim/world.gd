@@ -25,6 +25,8 @@ var machines: MachineSystem
 var field_tools: FieldToolSystem
 ## Delivery contracts (early goals).
 var contracts: ContractSystem
+## Pipes, tanks, pumps and sprinklers.
+var fluids: FluidSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -60,6 +62,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(fields)
 	crops = CropSystem.new(fields)
 	add_system(crops)
+	fluids = FluidSystem.new(buildings, terrain, fields)
+	add_system(fluids)
 	field_tools = FieldToolSystem.new(buildings, fields, crops, belts, data)
 	add_system(field_tools)
 	for a in data.starting_items:
@@ -79,6 +83,8 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 	for tile in BuildingGrid.footprint_tiles(origin, def.footprint(facing if def.rotatable else Facing.NORTH)):
 		if fields.has(tile) or not terrain.can_build(tile):
 			return false
+	if def.fluid_role == &"water_pump" and terrain.ground_at(origin - Facing.to_vector(facing)) != Terrain.Ground.WATER:
+		return false  # Water pumps stand on the shore with their back to the water.
 	return true
 
 

@@ -104,3 +104,36 @@ open the big map.
 
 - The map only shows land the game has generated around you; there's no fog of war or
   "explored" memory. Factorio shows only what you've explored. Want that?
+
+## 5. Pipes, pumps and tanks (first M4 task)
+
+**What changed:** fluids. A new **Fluids** tab has the *Water pump*, *Pipe*, *Pump* and
+*Storage tank*; the *Sprinkler* is under Farming.
+
+**Try it, a watered field:**
+
+1. Walk to a lake or river (the minimap helps; M for the big map).
+2. Fluids → **Water pump**. Press **R** until its arrow points *away* from the water and put it
+   on the shore with the water right behind it (the ghost is red anywhere else).
+3. Drag a line of **Pipes** from its front. They join up by themselves and turn blue as water
+   flows in. Put a **Storage tank** (2x2) on the line and watch the blue disc grow as it fills.
+4. Till a patch of field near the end of the pipe, then Farming → **Sprinkler** at the end of
+   the pipe. The ghost shows the 7x7 area it waters. When water arrives it sprays, and hovering
+   the fields shows their moisture climbing (to 85% at most).
+5. Hover or click any pipe: level, flow in and out per second, and how much the network can pass.
+
+**How fluids work (simplified from Factorio 2.0):** everything connected is one network with one
+level, like linked tanks. Water pumps add 60/s. A **Pump** (1x1, arrow = direction) moves up to
+200/s from the network behind it to the one in front, never backwards, so it's how you push water
+up a long line or keep a tank from draining back. A network passes at most 1,200/s and less as it
+gets longer (half at 200 pipes), the reason to put pumps on long lines. Removing a pipe loses the
+water in it; joining a full and an empty line evens them out.
+
+**Your call**
+
+- **Fluid numbers are placeholders** (pump 60/s, tank 2,500, sprinkler 4/s). They'll need
+  tuning once the wet mill uses water by the tonne. You'll know real steep-water rates.
+- **No pipes under things yet** (Factorio's pipe-to-ground). Worth adding with the wet mill so
+  pipes can cross belts. Say if you want it soon.
+- **One fluid per network.** There's only water so far; when two fluids could meet, should the
+  game refuse the connection (Factorio) or let the bigger one win (what it does now)?

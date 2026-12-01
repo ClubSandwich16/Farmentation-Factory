@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene load_steps=30 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -28,6 +28,7 @@
 [ext_resource type="Script" path="res://src/view/player_view.gd" id="26_player"]
 [ext_resource type="Script" path="res://src/view/crafting_panel.gd" id="27_crafting"]
 [ext_resource type="Script" path="res://src/view/minimap.gd" id="28_minimap"]
+[ext_resource type="Script" path="res://src/view/fluid_view.gd" id="29_fluids"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -52,6 +53,9 @@ script = ExtResource("17_soil")
 
 [node name="Buildings" type="Node2D" parent="."]
 script = ExtResource("5_buildings")
+
+[node name="FluidView" type="Node2D" parent="."]
+script = ExtResource("29_fluids")
 
 [node name="Belts" type="Node2D" parent="."]
 script = ExtResource("12_belts")

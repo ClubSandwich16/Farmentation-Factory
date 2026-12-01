@@ -31,6 +31,9 @@ func _draw() -> void:
 			if spot and spot.index == 0 and spot.line.is_curve():
 				BuildingPainter.draw_belt_curve(self, rect, b.facing, spot.line.curve_from, b.def.color)
 				continue
+		if b.def.fluid_role == &"pipe":
+			BuildingPainter.draw_pipe(self, rect, _world.fluids.connection_mask(b), b.def.color)
+			continue
 		BuildingPainter.draw(self, b.def, rect, b.facing)
 		if b.def.item_source:
 			var item := _world.sources.item_for(b)

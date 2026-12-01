@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"sprinkler"
+display_name = "Sprinkler"
+size = Vector2i(1, 1)
+rotatable = false
+color = Color(0.48, 0.62, 0.72, 1)
+category = &"farming"
+look = &"sprinkler"
+fluid_role = &"sprinkler"
+fluid_capacity = 20.0
+fluid_rate = 4.0
+irrigation_radius = 3

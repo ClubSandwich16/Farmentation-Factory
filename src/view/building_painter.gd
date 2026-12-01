@@ -25,6 +25,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.splitter:
 		draw_splitter(ci, rect, facing, def.color * tint)
 		return
+	if def.fluid_role == &"pipe":
+		# Placed pipes are drawn with their real connections by BuildingsView.
+		draw_pipe(ci, rect, 0b1111 if ghost else 0, def.color * tint)
+		return
+	if ghost and def.irrigation_radius > 0:
+		var reach := rect.grow(def.irrigation_radius * TileGrid.TILE_SIZE)
+		ci.draw_rect(reach, Color(0.4, 0.7, 1.0, 0.12 * tint.a))
+		ci.draw_rect(reach, Color(0.5, 0.8, 1.0, 0.6 * tint.a), false, 2.0)
 	if def.is_belt():
 		draw_belt(ci, rect, facing, def.color * tint)
 		if ghost:
@@ -115,6 +123,32 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			# Fire mouth on the front.
 			var mouth := c + fwd * short * 0.24
 			ci.draw_circle(mouth, short * 0.11, Color(0.95, 0.55, 0.2) * tint)
+		&"tank":
+			# A round tank seen from above, with a rim and a hatch.
+			ci.draw_circle(c, short * 0.42, light)
+			ci.draw_arc(c, short * 0.42, 0, TAU, 40, dark, 2.5)
+			ci.draw_arc(c, short * 0.3, 0, TAU, 40, dark.lightened(0.2), 1.5)
+			ci.draw_circle(c + Vector2(short * 0.2, -short * 0.2), short * 0.06, dark)
+		&"pump":
+			# Motor housing behind, impeller in the middle, flow arrow ahead.
+			ci.draw_circle(c, short * 0.26, light)
+			for k in 3:
+				var d := Vector2.RIGHT.rotated(TAU * k / 3.0)
+				ci.draw_line(c, c + d * short * 0.22, dark, 2.0)
+			draw_chevron(ci, c + fwd * short * 0.3, facing, dark, 4.0)
+		&"water_pump":
+			# Intake grate on the back (water side), outlet on the front.
+			var back_edge := c - fwd * short * 0.3
+			var sd := Vector2(-fwd.y, fwd.x) * short * 0.3
+			for k in 3:
+				var o := back_edge + fwd * k * 3.0
+				ci.draw_line(o - sd, o + sd, dark, 1.5)
+			ci.draw_circle(c + fwd * short * 0.1, short * 0.16, light)
+		&"sprinkler":
+			# A post with a spinning head.
+			ci.draw_circle(c, short * 0.22, light)
+			ci.draw_line(c - Vector2(short * 0.3, 0), c + Vector2(short * 0.3, 0), dark, 2.0)
+			ci.draw_circle(c, short * 0.08, dark)
 		_:
 			pass
 
@@ -288,3 +322,27 @@ static func draw_splitter(ci: CanvasItem, rect: Rect2, facing: int, color: Color
 	_box.border_color = Color(0.45, 0.33, 0.10, color.a)
 	ci.draw_style_box(_box, bar)
 	draw_chevron(ci, rect.get_center(), facing, Color(0.25, 0.18, 0.05, color.a), 7.0)
+
+
+## A pipe tile: a joint in the middle and a thick band to each connected
+## side (`mask` has a bit per Facing). With no connections, a short stub.
+static func draw_pipe(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> void:
+	var c := rect.get_center()
+	var half := rect.size.x * 0.5
+	var w := rect.size.x * 0.34
+	var dark := color.darkened(0.35)
+	for f in 4:
+		if mask & (1 << f):
+			var d := Vector2(Facing.to_vector(f))
+			ci.draw_line(c + Vector2(2, 3), c + d * half + Vector2(2, 3), SHADOW, w)
+	for f in 4:
+		if mask & (1 << f):
+			var d := Vector2(Facing.to_vector(f))
+			ci.draw_line(c, c + d * half, dark, w + 3.0)
+			ci.draw_line(c, c + d * half, color, w)
+			# A flange where pipes meet.
+			var side := Vector2(-d.y, d.x)
+			ci.draw_line(c + d * (half - 2) - side * (w * 0.5 + 2), c + d * (half - 2) + side * (w * 0.5 + 2), dark, 3.0)
+	ci.draw_circle(c + Vector2(2, 3), w * 0.75, SHADOW)
+	ci.draw_circle(c, w * 0.75, dark)
+	ci.draw_circle(c, w * 0.75 - 1.5, color)

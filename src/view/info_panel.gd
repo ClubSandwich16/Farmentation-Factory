@@ -188,6 +188,12 @@ func _refresh() -> void:
 		lines.append("Works %d field tile(s) in front (up to %d)" % [_world.field_tools.row(b).size(), b.def.row_length])
 		lines.append("Cart: " + ["parked", "out in the row", "coming back"][b.phase])
 		lines.append(("Seeds: " if b.def.field_tool == &"seed_drill" else "Hopper: ") + BuildingInfo._contents(b.inventory))
+	elif b.def.is_fluid():
+		lines.append_array(FluidInfo.lines_for(_world, b))
+		var net := _world.fluids.network_of(b)
+		if net:
+			_bar.visible = true
+			_bar.value = net.fill()
 	elif b.def.is_inserter():
 		lines.append("Holding: %s" % (b.hand.display_name if b.hand else "nothing"))
 		_bar.visible = true

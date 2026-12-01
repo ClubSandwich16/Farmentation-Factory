@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"pump"
+display_name = "Pump"
+size = Vector2i(1, 1)
+rotatable = true
+color = Color(0.42, 0.55, 0.68, 1)
+category = &"fluids"
+look = &"pump"
+fluid_role = &"pump"
+fluid_capacity = 0.0
+fluid_rate = 200.0
+

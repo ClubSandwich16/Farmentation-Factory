@@ -16,6 +16,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var crops: Array[CropDef] = []
 ## Delivery contracts, worked through in this order.
 @export var contracts: Array[ContractDef] = []
+## Fluids that flow in pipes (water so far).
+@export var fluids: Array[FluidDef] = []
 ## Natural resource deposits on the land (trees, stone, clay).
 @export var deposits: Array[DepositDef] = []
 ## What the player starts with in their pockets: [ItemAmount, ...].
@@ -51,6 +53,14 @@ func building(id: StringName) -> BuildingDef:
 	return null
 
 
+## The fluid with this id, or null.
+func fluid(id: StringName) -> FluidDef:
+	for d in fluids:
+		if d.id == id:
+			return d
+	return null
+
+
 ## The deposit definition for a Terrain.Deposit kind, or null.
 func deposit(kind: int) -> DepositDef:
 	for d in deposits:
@@ -68,7 +78,7 @@ func crop(id: StringName) -> CropDef:
 
 
 ## Building menu tabs, in order: [category id, title].
-const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"storage", "Storage"]]
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"fluids", "Fluids"], [&"storage", "Storage"]]
 
 
 ## Buildings in one menu category, in data order.
@@ -142,6 +152,12 @@ func problems() -> PackedStringArray:
 		for a in c.requirements + c.rewards:
 			if a == null or a.item == null or item(a.item.id) != a.item:
 				out.append("Contract %s uses an item that isn't in the items list." % c.id)
+	_check_ids(fluids, "fluid", out)
+	for b in buildings:
+		if b.fluid_output and fluid(b.fluid_output.id) != b.fluid_output:
+			out.append("Building %s makes a fluid that isn't in the fluids list." % b.id)
+		if b.fluid_role in [&"pump", &"water_pump", &"sprinkler"] and b.fluid_rate <= 0.0:
+			out.append("Building %s moves or uses fluid but has no fluid rate." % b.id)
 	_check_ids(deposits, "deposit", out)
 	for kind in Terrain.Deposit.values():
 		if kind != Terrain.Deposit.NONE and deposit(kind) == null:

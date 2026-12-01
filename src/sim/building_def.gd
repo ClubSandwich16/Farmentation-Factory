@@ -87,3 +87,22 @@ func belt_units_per_tick() -> int:
 ## Footprint in tiles after rotating (east and west swap width and height).
 func footprint(rotation: int) -> Vector2i:
 	return Facing.rotate_size(size, rotation)
+
+
+## Fluid handling: &"" (none), &"pipe", &"tank", &"water_pump" (draws water
+## from the water behind it), &"pump" (moves fluid one way, back to front)
+## or &"sprinkler" (uses water to irrigate fields around it).
+@export var fluid_role: StringName = &""
+## How much fluid the building holds as part of a pipe network (0 = none).
+@export var fluid_capacity: float = 0.0
+## Units per second: what a pump moves or a sprinkler uses.
+@export var fluid_rate: float = 0.0
+## What a water pump produces.
+@export var fluid_output: FluidDef
+## Sprinklers: how many tiles out from the sprinkler they water.
+@export var irrigation_radius: int = 0
+
+
+## True if this building is part of fluid handling at all.
+func is_fluid() -> bool:
+	return fluid_role != &""

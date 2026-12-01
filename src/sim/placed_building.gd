@@ -24,6 +24,10 @@ var hand: ItemDef
 var phase := 0
 ## Ticks into the current swing.
 var progress := 0
+## Fluid buildings: the fluid and amount this building contributed when its
+## network was last rebuilt (see FluidSystem). Saved with the building.
+var fluid: FluidDef
+var fluid_amount := 0.0
 
 
 func _init(p_uid: int, p_def: BuildingDef, p_origin: Vector2i, p_facing: int) -> void:

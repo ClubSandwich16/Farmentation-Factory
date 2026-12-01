@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 12
+const FORMAT_VERSION := 13
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -45,6 +45,10 @@ static func to_dict(world: World) -> Dictionary:
 				"crafting": b.machine.crafting,
 				"progress": b.machine.progress,
 			}
+		if b.def.fluid_capacity > 0.0:
+			var share := world.fluids.share_of(b)
+			if share[0] != null and share[1] > 0.0:
+				entry["fluid"] = [String(share[0].id), snappedf(share[1], 0.001)]
 		if (b.def.is_inserter() or b.def.field_tool != &"") and (b.phase != 0 or b.hand != null):
 			entry["arm"] = [b.phase, b.progress, String(b.hand.id) if b.hand else ""]
 		list.append(entry)
@@ -147,6 +151,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	_load_player(world, d.get("player"))
 	world.gathering.stop()
 	world.buildings.clear()
+	world.fluids.clear()
 	world.belts.clear_items()
 	world.fields.clear()
 	for raw: Variant in raw_fields:
@@ -184,6 +189,11 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			b.machine.recipe = world.machines.recipe_for(b)
 			b.machine.crafting = md.get("crafting") == true and b.machine.recipe != null
 			b.machine.progress = maxi(0, _as_int(md.get("progress"), 0)) if b.machine.crafting else 0
+		var fl: Variant = raw_e.get("fluid")
+		if b.def.fluid_capacity > 0.0 and fl is Array and (fl as Array).size() == 2:
+			var fdef := world.data.fluid(StringName(str(fl[0])))
+			if fdef and (fl[1] is float or fl[1] is int):
+				world.fluids.restore_share(b, fdef, float(fl[1]))
 		var arm: Variant = raw_e.get("arm")
 		if b.def.field_tool != &"" and arm is Array and (arm as Array).size() == 3:
 			b.phase = clampi(_as_int(arm[0], 0), 0, 2)
@@ -284,6 +294,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		12:
+			# Format 13 added optional "fluid" [id, amount] on pipes and tanks.
+			pass
 		11:
 			# Format 12 added the player character (position, hand-craft queue).
 			# Older worlds put the farmer at the start.
