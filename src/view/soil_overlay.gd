@@ -22,6 +22,7 @@ var _cache := {}  # [mode, chunk] -> Texture2D
 ## Starts showing soil for `fields` (and the natural soil around them).
 func setup(fields: FieldGrid) -> void:
 	_fields = fields
+	fields.terrain.reseeded.connect(_on_reseeded)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
 
@@ -63,6 +64,11 @@ func _draw() -> void:
 			draw_rect(Rect2(TileGrid.tile_to_world(tile), Vector2(ts, ts)), color_for(v))
 
 
+func _on_reseeded() -> void:
+	_cache.clear()
+	queue_redraw()
+
+
 func _chunk_texture(chunk: Vector2i) -> Texture2D:
 	var key := [mode, chunk]
 	if _cache.has(key):
@@ -75,7 +81,7 @@ func _chunk_texture(chunk: Vector2i) -> Texture2D:
 	for y in cs:
 		for x in cs:
 			var t := first + Vector2i(x, y)
-			var v := Soil.natural_fertility(t) if mode == Mode.FERTILITY else Soil.natural_moisture(t)
+			var v := _fields.terrain.natural_fertility(t) if mode == Mode.FERTILITY else _fields.terrain.natural_moisture(t)
 			img.set_pixel(x, y, color_for(v))
 	var tex := ImageTexture.create_from_image(img)
 	_cache[key] = tex

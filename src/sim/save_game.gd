@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 9
+const FORMAT_VERSION := 10
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -55,6 +55,7 @@ static func to_dict(world: World) -> Dictionary:
 	return {
 		"game": GAME_ID,
 		"format": FORMAT_VERSION,
+		"seed": world.terrain.world_seed,
 		"tick": world.tick,
 		"next_uid": world.buildings.next_uid(),
 		"buildings": list,
@@ -129,6 +130,9 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		return report
 
 	var lost_stacks_pockets := 0
+	var land_seed := _as_int(d.get("seed"), 0)
+	if land_seed != world.terrain.world_seed:
+		world.terrain.reseed(land_seed)
 	world.buildings.clear()
 	world.belts.clear_items()
 	world.fields.clear()
@@ -267,6 +271,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		9:
+			# Format 10 added the world seed (generated terrain). Older worlds were
+			# made before terrain existed; they get seed 0's land.
+			d["seed"] = 0
 		_:
 			push_error("No migration from save format %d" % from_version)
 	return d

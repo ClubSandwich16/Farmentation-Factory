@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-01 (evening session)
+
+- Generated land (M3): every world now has a seed, and the ground is made from it chunk by chunk
+  (32x32 tiles, generated the first time anything looks at it and cached, never stored). Each tile
+  has a height, a ground type (grass, meadow, dry grass, rock) and its natural soil. Hills are
+  hill-shaded; meadows sit in wet lowlands, dry grass on high or dry ground, rock outcrops on
+  hilltops. Rock can be built on but not tilled. The start area (about 16 tiles round the origin)
+  is always open, gentle ground. Lowlands are richer and wetter than hilltops.
+- Each new game gets a random seed (shown in the debug corner); saves store it. Save format 10;
+  format 9 saves load with seed 0. Hovering ground with the soil overlay on names the ground type.
+- `Soil` (static noise) is replaced by `Terrain`, owned by the World. `tools/terrain_preview.gd`
+  renders a map of any seed to a PNG. 11 new tests.
+
 ## 2026-12-01
 
 - Build mode: building bar at the bottom, number keys 1–4, ghost preview that turns red

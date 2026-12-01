@@ -51,6 +51,7 @@ func test_crops_rest_in_winter_and_grow_faster_in_summer():
 
 
 func test_summer_dries_fields_and_spring_wets_them():
+	var w := World.new()
 	var t := Vector2i(5, 5)
-	assert_gt(FieldGrid.target_moisture(t, Calendar.Season.SPRING), Soil.natural_moisture(t))
-	assert_lt(FieldGrid.target_moisture(t, Calendar.Season.SUMMER), Soil.natural_moisture(t))
+	assert_gt(w.fields.target_moisture(t, Calendar.Season.SPRING), w.terrain.natural_moisture(t))
+	assert_lt(w.fields.target_moisture(t, Calendar.Season.SUMMER), w.terrain.natural_moisture(t))

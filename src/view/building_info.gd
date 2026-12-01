@@ -114,11 +114,12 @@ func _show_soil() -> void:
 	if controller.selected != null or controller.planter != null or not (is_field or (soil and soil.mode != SoilOverlay.Mode.OFF)):
 		hide()
 		return
-	var lines := PackedStringArray(["Field" if is_field else "Ground"])
+	var ground := _world.terrain.ground_at(tile)
+	var lines := PackedStringArray(["Field" if is_field else Terrain.ground_name(ground)])
 	lines.append("Fertility %d%%" % roundi(_world.fields.fertility(tile) * 100))
 	lines.append("Moisture %d%%" % roundi(_world.fields.moisture(tile) * 100))
 	if not is_field:
-		lines.append("Till it with the hoe (H) to farm here")
+		lines.append("Too rocky to farm" if ground == Terrain.Ground.ROCK else "Till it with the hoe (H) to farm here")
 	var crop := _world.crops.crop_at(tile)
 	if crop:
 		var g := _world.crops.growth_at(tile)

@@ -8,19 +8,21 @@ func before_all() -> void:
 
 
 func test_natural_soil_is_deterministic_and_in_range():
+	var land := Terrain.new(7)
 	for t in [Vector2i(0, 0), Vector2i(-50, 31), Vector2i(1000, -999)]:
-		var f := Soil.natural_fertility(t)
-		var m := Soil.natural_moisture(t)
+		var f := land.natural_fertility(t)
+		var m := land.natural_moisture(t)
 		assert_between(f, 0.2, 0.95)
 		assert_between(m, 0.15, 0.85)
-		assert_eq(f, Soil.natural_fertility(t))
+		assert_eq(f, Terrain.new(7).natural_fertility(t))
 
 
 func test_natural_soil_varies_across_the_map():
+	var land := Terrain.new(7)
 	var lo := 1.0
 	var hi := 0.0
 	for x in range(0, 400, 7):
-		var f := Soil.natural_fertility(Vector2i(x, x / 2))
+		var f := land.natural_fertility(Vector2i(x, x / 2))
 		lo = minf(lo, f)
 		hi = maxf(hi, f)
 	assert_gt(hi - lo, 0.25, "there are richer and poorer patches")
@@ -31,8 +33,8 @@ func test_till_starts_from_natural_soil():
 	var t := Vector2i(3, -4)
 	assert_true(w.till(t))
 	assert_false(w.till(t), "already a field")
-	assert_almost_eq(w.fields.fertility(t), Soil.natural_fertility(t), 0.0001)
-	assert_almost_eq(w.fields.moisture(t), Soil.natural_moisture(t), 0.0001)
+	assert_almost_eq(w.fields.fertility(t), w.terrain.natural_fertility(t), 0.0001)
+	assert_almost_eq(w.fields.moisture(t), w.terrain.natural_moisture(t), 0.0001)
 
 
 func test_cannot_till_under_a_building_or_build_on_a_field():
@@ -58,7 +60,7 @@ func test_moisture_drifts_back_to_natural():
 	var t := Vector2i(10, 10)
 	w.till(t)
 	w.fields.set_soil(t, 0.5, 1.0)  # Soaked.
-	var natural := FieldGrid.target_moisture(t, Calendar.Season.SPRING)
+	var natural := w.fields.target_moisture(t, Calendar.Season.SPRING)
 	for i in FieldGrid.UPDATE_EVERY * 200:
 		w.step()
 	assert_lt(w.fields.moisture(t), 1.0)

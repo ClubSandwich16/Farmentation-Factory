@@ -21,13 +21,16 @@ extends Node2D
 @onready var _cart_view: FieldToolView = $Carts
 @onready var _panel: InfoPanel = $UI/InfoPanel
 @onready var _goal: GoalHud = $UI/GoalHud
+@onready var _ground: GroundView = $Ground
 
 ## The running game world (simulation state).
 var world: World
 
 
 func _ready() -> void:
-	world = World.new()
+	# Every new game gets fresh land; a loaded save brings back its own seed.
+	world = World.new(null, randi() % 1_000_000)
+	_ground.setup(world.terrain)
 	_buildings_view.setup(world)
 	_build.setup(world)
 	_toolbar.setup(world.data)

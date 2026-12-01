@@ -17,12 +17,19 @@ const MOISTURE_RELAX := 0.01
 const SEASON_MOISTURE: Array[float] = [0.12, -0.15, 0.05, 0.0]
 
 
-## The moisture a field drifts toward in a season.
-static func target_moisture(tile: Vector2i, season: int) -> float:
-	return clampf(Soil.natural_moisture(tile) + SEASON_MOISTURE[season], 0.0, 1.0)
-
 ## Tile -> Vector2(fertility, moisture).
 var fields: Dictionary[Vector2i, Vector2] = {}
+## The land the fields are made on (natural soil comes from here).
+var terrain: Terrain
+
+
+func _init(p_terrain: Terrain = null) -> void:
+	terrain = p_terrain if p_terrain else Terrain.new()
+
+
+## The moisture a field drifts toward in a season.
+func target_moisture(tile: Vector2i, season: int) -> float:
+	return clampf(terrain.natural_moisture(tile) + SEASON_MOISTURE[season], 0.0, 1.0)
 
 
 ## True if `tile` is a field.
@@ -35,7 +42,7 @@ func has(tile: Vector2i) -> bool:
 func till(tile: Vector2i) -> bool:
 	if fields.has(tile):
 		return false
-	fields[tile] = Vector2(Soil.natural_fertility(tile), Soil.natural_moisture(tile))
+	fields[tile] = Vector2(terrain.natural_fertility(tile), terrain.natural_moisture(tile))
 	changed.emit()
 	return true
 
@@ -50,12 +57,12 @@ func untill(tile: Vector2i) -> bool:
 
 ## Fertility of a field tile (or the natural value elsewhere).
 func fertility(tile: Vector2i) -> float:
-	return fields[tile].x if fields.has(tile) else Soil.natural_fertility(tile)
+	return fields[tile].x if fields.has(tile) else terrain.natural_fertility(tile)
 
 
 ## Moisture of a field tile (or the natural value elsewhere).
 func moisture(tile: Vector2i) -> float:
-	return fields[tile].y if fields.has(tile) else Soil.natural_moisture(tile)
+	return fields[tile].y if fields.has(tile) else terrain.natural_moisture(tile)
 
 
 ## Sets a field's values (clamped to 0..1). For crops, irrigation and loading.

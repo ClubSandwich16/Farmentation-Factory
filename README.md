@@ -50,5 +50,6 @@ Or in the editor: open the **GUT** panel at the bottom and press **Run All**.
 | `scenes/` | Godot scenes |
 | `tests/unit/` | GUT unit tests |
 | `addons/gut/` | Test framework (third party, MIT) |
+| `tools/` | Developer aids, e.g. `terrain_preview.gd` renders a seed's land to a PNG |
 
 Design doc and roadmap: https://claude.ai/artifact/9eBCV1u9Tf5NMvLVHXe6Jb

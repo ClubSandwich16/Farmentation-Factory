@@ -25,8 +25,10 @@ var machines: MachineSystem
 var field_tools: FieldToolSystem
 ## Delivery contracts (early goals).
 var contracts: ContractSystem
+## The generated land: height, ground type and natural soil, from a seed.
+var terrain: Terrain
 ## Tilled farm fields and their soil.
-var fields := FieldGrid.new()
+var fields: FieldGrid
 ## Crops growing on the fields.
 var crops: CropSystem
 ## The farmer's pockets: seeds to plant and what they harvest by hand.
@@ -38,8 +40,11 @@ var tick := 0
 var _systems: Array[SimSystem] = []
 
 
-func _init(p_data: GameData = null) -> void:
+## Makes a world with `p_seed`'s land (the same seed always gives the same land).
+func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	data = p_data if p_data else GameData.load_default()
+	terrain = Terrain.new(p_seed)
+	fields = FieldGrid.new(terrain)
 	belts = BeltSystem.new(buildings)
 	add_system(belts)
 	sources = SourceSystem.new(buildings, belts, data)
@@ -77,9 +82,9 @@ func place(def: BuildingDef, origin: Vector2i, facing: int) -> PlacedBuilding:
 	return buildings.place(def, origin, facing)
 
 
-## Tills `tile` into a field if no building stands there.
+## Tills `tile` into a field if no building stands there and it isn't rock.
 func till(tile: Vector2i) -> bool:
-	if buildings.building_at(tile) != null:
+	if buildings.building_at(tile) != null or not terrain.can_till(tile):
 		return false
 	return fields.till(tile)
 
