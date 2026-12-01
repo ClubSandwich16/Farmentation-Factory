@@ -107,18 +107,40 @@ func _process(_delta: float) -> void:
 	show()
 
 
-## Card for a field (always) or plain ground (when the soil overlay is on).
+## Card for a field (always), a deposit (always), or plain ground (when the
+## soil overlay is on).
 func _show_soil() -> void:
 	var tile := TileGrid.world_to_tile(controller.get_global_mouse_position())
 	var is_field := _world.fields.has(tile)
-	if controller.selected != null or controller.planter != null or not (is_field or (soil and soil.mode != SoilOverlay.Mode.OFF)):
+	var dep := _world.data.deposit(_world.terrain.deposit_at(tile))
+	var overlay := soil != null and soil.mode != SoilOverlay.Mode.OFF
+	if controller.selected != null or controller.planter != null or not (is_field or dep or overlay):
 		hide()
 		return
 	var ground := _world.terrain.ground_at(tile)
-	var lines := PackedStringArray(["Field" if is_field else Terrain.ground_name(ground)])
+	var biome := Terrain.biome_name(_world.terrain.biome_at(tile))
+	var lines := PackedStringArray()
+	if dep:
+		lines.append("%s  ·  %s" % [dep.display_name, biome])
+		lines.append("%d %s left" % [_world.terrain.deposit_left(tile), dep.item.display_name.to_lower()])
+		if not controller.hoe:
+			lines.append("Hold the mouse on it to %s (into your pockets)" % dep.verb.to_lower())
+		if dep.kind == Terrain.Deposit.TREES:
+			lines.append("Clear the trees to build or farm here")
+		if not overlay:
+			_place_card(lines)
+			return
+	elif is_field:
+		lines.append("Field  ·  %s" % biome)
+	else:
+		lines.append("%s  ·  %s" % [Terrain.ground_name(ground), biome])
+	if ground == Terrain.Ground.WATER:
+		lines.append("Water: can't build or farm here")
+		_place_card(lines)
+		return
 	lines.append("Fertility %d%%" % roundi(_world.fields.fertility(tile) * 100))
 	lines.append("Moisture %d%%" % roundi(_world.fields.moisture(tile) * 100))
-	if not is_field:
+	if not is_field and not dep:
 		lines.append("Too rocky to farm" if ground == Terrain.Ground.ROCK else "Till it with the hoe (H) to farm here")
 	var crop := _world.crops.crop_at(tile)
 	if crop:
@@ -132,6 +154,10 @@ func _show_soil() -> void:
 			lines.append("Expected harvest: about %d" % yld)
 	elif is_field:
 		lines.append("Empty. Plant with P")
+	_place_card(lines)
+
+
+func _place_card(lines: PackedStringArray) -> void:
 	_label.text = "\n".join(lines)
 	reset_size()
 	var pos := get_viewport().get_mouse_position() + Vector2(18, 18)

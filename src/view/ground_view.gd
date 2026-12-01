@@ -25,10 +25,17 @@ var _terrain: Terrain
 func setup(terrain: Terrain) -> void:
 	_terrain = terrain
 	terrain.reseeded.connect(_on_reseeded)
+	terrain.deposit_changed.connect(_on_deposit_changed)
 
 
 func _on_reseeded() -> void:
 	_chunk_textures.clear()
+
+
+func _on_deposit_changed(tile: Vector2i) -> void:
+	# A used-up deposit no longer tints its tile.
+	if _terrain.deposit_at(tile) == Terrain.Deposit.NONE:
+		_chunk_textures.erase(TileGrid.tile_to_chunk(tile))
 
 
 func _ready() -> void:

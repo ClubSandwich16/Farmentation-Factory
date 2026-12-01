@@ -12,6 +12,18 @@
   format 9 saves load with seed 0. Hovering ground with the soil overlay on names the ground type.
 - `Soil` (static noise) is replaced by `Terrain`, owned by the World. `tools/terrain_preview.gd`
   renders a map of any seed to a PNG. 11 new tests.
+- Biomes, water and deposits (M3): six biomes (prairie, dry plains, forest, hills, wetlands, river
+  valley) in regions hundreds of tiles across. Winding rivers with sandy banks, lakes in low ground,
+  ponds and marsh in the wetlands. Ground types added: water, sand, forest floor, marsh. Lowlands and
+  river valleys have richer, wetter soil; sand is poor.
+- Deposits: trees (forests, a few lone trees), stone (hills and rock), clay (river banks, wetlands),
+  defined as data in `data/deposits/` (`DepositDef`). Each tile holds a few logs or 50–300 stone/clay.
+  Trees block building and tilling until chopped; nothing can be built or farmed on water.
+- Gathering by hand: with nothing in hand, hold the left mouse button on trees, stone or clay and an
+  item goes into your pockets every 0.5–0.8 game seconds (a ring shows progress). Drag to move on.
+  Stops when the deposit is used up or pockets are full. Hovering a deposit shows what and how much.
+- Save format 11 stores how much of each deposit was gathered (only that; the land comes from the
+  seed). Format 10 saves migrate. `tools/screenshot.gd` captures the game for a seed. 10 new tests.
 
 ## 2026-12-01
 

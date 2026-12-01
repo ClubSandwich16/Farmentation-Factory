@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 10
+const FORMAT_VERSION := 11
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -56,6 +56,7 @@ static func to_dict(world: World) -> Dictionary:
 		"game": GAME_ID,
 		"format": FORMAT_VERSION,
 		"seed": world.terrain.world_seed,
+		"mined": _mined_to_data(world.terrain),
 		"tick": world.tick,
 		"next_uid": world.buildings.next_uid(),
 		"buildings": list,
@@ -130,9 +131,19 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		return report
 
 	var lost_stacks_pockets := 0
+	var raw_mined: Variant = d.get("mined", [])
+	if not raw_mined is Array:
+		report.error = "The save's gathered-resources list is damaged."
+		return report
 	var land_seed := _as_int(d.get("seed"), 0)
 	if land_seed != world.terrain.world_seed:
 		world.terrain.reseed(land_seed)
+	var mined: Dictionary[Vector2i, int] = {}
+	for raw: Variant in raw_mined:
+		if raw is Array and (raw as Array).size() == 3 and _as_int(raw[2], 0) > 0:
+			mined[Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0))] = _as_int(raw[2], 0)
+	world.terrain.restore_mined(mined)
+	world.gathering.stop()
 	world.buildings.clear()
 	world.belts.clear_items()
 	world.fields.clear()
@@ -271,6 +282,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		10:
+			# Format 11 added "mined" (how much of each deposit was gathered).
+			d["mined"] = []
 		9:
 			# Format 10 added the world seed (generated terrain). Older worlds were
 			# made before terrain existed; they get seed 0's land.
@@ -288,6 +302,16 @@ static func _fields_to_data(fields: FieldGrid) -> Array:
 	for t: Vector2i in tiles:
 		var v: Vector2 = fields.fields[t]
 		out.append([t.x, t.y, snappedf(v.x, 0.0001), snappedf(v.y, 0.0001)])
+	return out
+
+
+## Gathered deposits as [[x, y, amount taken], ...], sorted for stable files.
+static func _mined_to_data(terrain: Terrain) -> Array:
+	var tiles := terrain.mined.keys()
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var out := []
+	for t: Vector2i in tiles:
+		out.append([t.x, t.y, terrain.mined[t]])
 	return out
 
 

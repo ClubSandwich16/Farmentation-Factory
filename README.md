@@ -21,6 +21,7 @@ Controls so far:
 | Hoe: till farm fields | H, then click or drag (right-click a field to untill it) |
 | Plant seeds on fields | P (again, or R, switches wheat / corn), then click or drag |
 | Harvest ripe crops | Click or drag over them with nothing in hand |
+| Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on) |
 | Soil overlay (off / fertility / moisture) | O |
 | Contracts | Goal shown top centre; build a Contract board (Storage tab) and click it to hand items over, or feed it with inserters |
 | Leave build mode / put the hoe away | Q or Esc |
@@ -46,10 +47,10 @@ Or in the editor: open the **GUT** panel at the bottom and press **Run All**.
 | --- | --- |
 | `src/sim/` | Game rules and data, no rendering |
 | `src/view/` | Nodes that draw the simulation and handle input |
-| `data/` | Game content as `.tres` resources (buildings so far) |
+| `data/` | Game content as `.tres` resources: items, recipes, buildings, crops, contracts, deposits |
 | `scenes/` | Godot scenes |
 | `tests/unit/` | GUT unit tests |
 | `addons/gut/` | Test framework (third party, MIT) |
-| `tools/` | Developer aids, e.g. `terrain_preview.gd` renders a seed's land to a PNG |
+| `tools/` | Developer aids: `terrain_preview.gd` renders a seed's land to a PNG, `screenshot.gd` captures the game |
 
 Design doc and roadmap: https://claude.ai/artifact/9eBCV1u9Tf5NMvLVHXe6Jb

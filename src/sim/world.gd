@@ -25,6 +25,8 @@ var machines: MachineSystem
 var field_tools: FieldToolSystem
 ## Delivery contracts (early goals).
 var contracts: ContractSystem
+## Gathering trees, stone and clay by hand.
+var gathering := GatherSystem.new()
 ## The generated land: height, ground type and natural soil, from a seed.
 var terrain: Terrain
 ## Tilled farm fields and their soil.
@@ -62,15 +64,16 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 		pockets.insert(a.item, a.amount)
 	contracts = ContractSystem.new(data, buildings, pockets)
 	add_system(contracts)
+	add_system(gathering)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of
-## buildings and of fields.
+## buildings and fields, and on land you can build on (not water or trees).
 func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 	if not buildings.can_place(def, origin, facing):
 		return false
 	for tile in BuildingGrid.footprint_tiles(origin, def.footprint(facing if def.rotatable else Facing.NORTH)):
-		if fields.has(tile):
+		if fields.has(tile) or not terrain.can_build(tile):
 			return false
 	return true
 

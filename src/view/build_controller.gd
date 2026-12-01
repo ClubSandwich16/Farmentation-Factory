@@ -6,7 +6,8 @@ extends Node2D
 ##
 ## Controls: 1-9 pick a building, H the hoe, R rotate (Shift+R back), left
 ## click/drag place (or till with the hoe), right click remove a building or
-## field (right drag still pans), Q or Esc put it away.
+## field (right drag still pans), Q or Esc put it away. With nothing in hand,
+## hold the left button on trees, stone or clay to gather them.
 
 ## Emitted when the chosen building changes; `def` is null when none.
 signal selection_changed(def: BuildingDef)
@@ -38,6 +39,8 @@ var hoe := false
 var planter: CropDef = null
 ## True while dragging to harvest ripe crops.
 var _harvesting := false
+## True while holding the mouse down to gather trees, stone or clay.
+var _gathering := false
 
 var _world: World
 var _cursor_tile := Vector2i.ZERO
@@ -126,6 +129,8 @@ func _process(_delta: float) -> void:
 		_cursor_tile = tile
 		if _harvesting:
 			_world.crops.harvest(_cursor_tile, _world.pockets)
+		if _gathering:
+			_world.gathering.start(_world, _cursor_tile)
 		if _painting:
 			if hoe:
 				_world.till(_cursor_tile)
@@ -186,6 +191,11 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_harvesting = true
 			_world.crops.harvest(_cursor_tile, _world.pockets)
 			get_viewport().set_input_as_handled()
+		elif mb.pressed and selected == null and _world.buildings.building_at(_cursor_tile) == null \
+				and _world.gathering.start(_world, _cursor_tile):
+			# Nothing in hand: hold on trees, stone or clay to gather it.
+			_gathering = true
+			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null:
 			_click_building()
 		elif mb.pressed and selected:
@@ -198,6 +208,9 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		elif not mb.pressed:
 			_painting = false
 			_harvesting = false
+			if _gathering:
+				_gathering = false
+				_world.gathering.stop()
 	elif mb.button_index == MOUSE_BUTTON_RIGHT:
 		# Not marked handled: the camera also needs right-button events to drag-pan.
 		if mb.pressed:
@@ -274,7 +287,7 @@ func _draw() -> void:
 		return
 	if hoe:
 		var r := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
-		var can := _world.buildings.building_at(_cursor_tile) == null
+		var can := _world.buildings.building_at(_cursor_tile) == null and _world.terrain.can_till(_cursor_tile)
 		draw_rect(r, HOE_OK if can else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
 		draw_rect(r, OUTLINE_OK if can else OUTLINE_BLOCKED, false, 2.0 / zoom)
 		return
@@ -284,6 +297,8 @@ func _draw() -> void:
 		if b:
 			var r := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
 			draw_rect(r, HOVER_OUTLINE, false, 2.0 / zoom)
+		if _world.gathering.target != null:
+			_draw_gather_progress(_world.gathering.target, _world.gathering.fraction(_world), zoom)
 		return
 	var f := _ghost_facing()
 	var origin := ghost_origin()
@@ -299,6 +314,14 @@ func _draw() -> void:
 	else:
 		BuildingPainter.draw(self, selected, rect, f, tint, true)
 	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)
+
+
+## A ring that fills as the next gathered item comes off the tile.
+func _draw_gather_progress(tile: Vector2i, fraction: float, zoom: float) -> void:
+	var c := TileGrid.tile_center(tile)
+	var r := TileGrid.TILE_SIZE * 0.55
+	draw_arc(c, r, 0.0, TAU, 32, Color(0, 0, 0, 0.35), 4.0 / zoom)
+	draw_arc(c, r, -PI / 2, -PI / 2 + TAU * fraction, 32, Color(1, 1, 1, 0.9), 4.0 / zoom)
 
 
 ## With an underpass in hand, shows where existing tunnels run.

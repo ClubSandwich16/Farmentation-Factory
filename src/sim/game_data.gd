@@ -16,6 +16,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var crops: Array[CropDef] = []
 ## Delivery contracts, worked through in this order.
 @export var contracts: Array[ContractDef] = []
+## Natural resource deposits on the land (trees, stone, clay).
+@export var deposits: Array[DepositDef] = []
 ## What the player starts with in their pockets: [ItemAmount, ...].
 @export var starting_items: Array[ItemAmount] = []
 
@@ -45,6 +47,14 @@ func recipe(id: StringName) -> RecipeDef:
 func building(id: StringName) -> BuildingDef:
 	for d in buildings:
 		if d.id == id:
+			return d
+	return null
+
+
+## The deposit definition for a Terrain.Deposit kind, or null.
+func deposit(kind: int) -> DepositDef:
+	for d in deposits:
+		if d.kind == kind:
 			return d
 	return null
 
@@ -123,6 +133,13 @@ func problems() -> PackedStringArray:
 		for a in c.requirements + c.rewards:
 			if a == null or a.item == null or item(a.item.id) != a.item:
 				out.append("Contract %s uses an item that isn't in the items list." % c.id)
+	_check_ids(deposits, "deposit", out)
+	for kind in Terrain.Deposit.values():
+		if kind != Terrain.Deposit.NONE and deposit(kind) == null:
+			out.append("Deposit kind %s has no definition in data/deposits." % Terrain.Deposit.keys()[kind])
+	for d in deposits:
+		if d.item == null or item(d.item.id) != d.item:
+			out.append("Deposit %s gives an item that isn't in the items list." % d.id)
 	for a in starting_items:
 		if a == null or a.item == null or item(a.item.id) != a.item:
 			out.append("A starting item isn't in the items list.")

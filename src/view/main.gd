@@ -22,6 +22,7 @@ extends Node2D
 @onready var _panel: InfoPanel = $UI/InfoPanel
 @onready var _goal: GoalHud = $UI/GoalHud
 @onready var _ground: GroundView = $Ground
+@onready var _deposits: DepositView = $Deposits
 
 ## The running game world (simulation state).
 var world: World
@@ -31,6 +32,8 @@ func _ready() -> void:
 	# Every new game gets fresh land; a loaded save brings back its own seed.
 	world = World.new(null, randi() % 1_000_000)
 	_ground.setup(world.terrain)
+	_deposits.setup(world.terrain)
+	world.gathering.stopped.connect(func(reason: String) -> void: _toast.say(reason, true))
 	_buildings_view.setup(world)
 	_build.setup(world)
 	_toolbar.setup(world.data)

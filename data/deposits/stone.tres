@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="DepositDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/deposit_def.gd" id="1_dep"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="2_item"]
+
+[resource]
+script = ExtResource("1_dep")
+id = &"stone"
+display_name = "Stone"
+kind = 2
+item = ExtResource("2_item")
+verb = "Quarry"
+gather_time = 0.8

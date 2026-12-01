@@ -13,6 +13,8 @@ func _init() -> void:
 	var size := chunks * cs
 	var img := Image.create(size, size, false, Image.FORMAT_RGB8)
 	var counts := {}
+	var biomes := {}
+	var deposits := {}
 	var half := chunks / 2
 	for cy in chunks:
 		for cx in chunks:
@@ -21,9 +23,18 @@ func _init() -> void:
 			var c := terrain.chunk(coord)
 			for g in c.ground:
 				counts[g] = counts.get(g, 0) + 1
+			for b in c.biome:
+				biomes[b] = biomes.get(b, 0) + 1
+			for dep in c.deposit:
+				deposits[dep] = deposits.get(dep, 0) + 1
 	# Mark the world origin.
 	img.set_pixel(half * cs, half * cs, Color.RED)
 	img.save_png(out)
+	var total := float(size * size)
 	for g in counts:
-		print("%s: %.1f%%" % [Terrain.ground_name(g), 100.0 * counts[g] / (size * size)])
+		print("ground %s: %.1f%%" % [Terrain.ground_name(g), 100.0 * counts[g] / total])
+	for b in biomes:
+		print("biome %s: %.1f%%" % [Terrain.biome_name(b), 100.0 * biomes[b] / total])
+	for dep in deposits:
+		print("deposit %d: %.1f%%" % [dep, 100.0 * deposits[dep] / total])
 	quit()

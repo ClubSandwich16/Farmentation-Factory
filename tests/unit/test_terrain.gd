@@ -58,15 +58,15 @@ func test_values_are_in_range():
 		assert_between(c.moisture[i], 0.15, 0.85)
 
 
-func test_land_has_every_ground_type_in_sensible_amounts():
+func test_land_is_mostly_grassland():
 	var counts := _ground_counts(Terrain.new(42), 4)
 	var total := 0
 	for g in counts:
 		total += counts[g]
-	for g in [Terrain.Ground.GRASS, Terrain.Ground.MEADOW, Terrain.Ground.DRY_GRASS, Terrain.Ground.ROCK]:
-		assert_true(counts.has(g), "%s appears" % Terrain.ground_name(g))
-	assert_gt(float(counts[Terrain.Ground.GRASS]) / total, 0.4, "mostly grass")
+	var grassy: int = counts.get(Terrain.Ground.GRASS, 0) + counts.get(Terrain.Ground.MEADOW, 0) + counts.get(Terrain.Ground.DRY_GRASS, 0)
+	assert_gt(float(grassy) / total, 0.4, "mostly grassland")
 	assert_lt(float(counts.get(Terrain.Ground.ROCK, 0)) / total, 0.2, "rock is the exception")
+	assert_lt(float(counts.get(Terrain.Ground.WATER, 0)) / total, 0.2, "water is the exception")
 
 
 func test_start_area_is_open_for_any_seed():
@@ -117,6 +117,7 @@ func test_world_seed_survives_save_and_load():
 	var w := World.new(data, 314159)
 	var d := SaveGame.to_dict(w)
 	assert_eq(d["seed"], 314159)
+	assert_eq(d["mined"], [])
 	var w2 := World.new(data, 1)
 	var report := SaveGame.load_into(w2, d)
 	assert_true(report.ok, report.error)
@@ -134,3 +135,145 @@ func test_format_9_saves_load_with_seed_zero():
 	assert_true(report.ok, report.error)
 	assert_eq(report.loaded_from_version, 9)
 	assert_eq(w.terrain.world_seed, 0)
+
+
+# --- Biomes, water and deposits ---
+
+## First tile (searching outward from `from`) where `pred` holds, or null.
+func _find(land: Terrain, pred: Callable, from: Vector2i = Vector2i.ZERO, reach: int = 600) -> Variant:
+	for r in range(0, reach, 3):
+		for k in range(-r, r + 1, 3):
+			for t in [from + Vector2i(k, -r), from + Vector2i(k, r), from + Vector2i(-r, k), from + Vector2i(r, k)]:
+				if pred.call(t):
+					return t
+	return null
+
+
+func test_every_biome_and_ground_appears():
+	var land := Terrain.new(42)
+	var biomes := {}
+	var grounds := {}
+	for cy in range(-8, 8):
+		for cx in range(-8, 8):
+			var c := land.chunk(Vector2i(cx, cy))
+			for b in c.biome:
+				biomes[b] = true
+			for g in c.ground:
+				grounds[g] = true
+	for b in Terrain.Biome.values():
+		assert_true(biomes.has(b), "%s appears" % Terrain.biome_name(b))
+	for g in Terrain.Ground.values():
+		assert_true(grounds.has(g), "%s appears" % Terrain.ground_name(g))
+
+
+func test_start_area_has_no_water_trees_or_deposits():
+	for s in [0, 1, 7, 42, 123456, 999999]:
+		var land := Terrain.new(s)
+		for y in range(-14, 15):
+			for x in range(-14, 15):
+				var t := Vector2i(x, y)
+				assert_ne(land.ground_at(t), Terrain.Ground.WATER, "seed %d tile %s" % [s, t])
+				assert_eq(land.deposit_at(t), Terrain.Deposit.NONE, "seed %d tile %s" % [s, t])
+
+
+func test_deposits_sit_in_their_biomes():
+	var land := Terrain.new(42)
+	var by_kind := {}
+	for cy in range(-6, 6):
+		for cx in range(-6, 6):
+			var c := land.chunk(Vector2i(cx, cy))
+			for i in c.deposit.size():
+				var key := [c.deposit[i], c.biome[i]]
+				by_kind[key] = by_kind.get(key, 0) + 1
+				if c.deposit[i] != Terrain.Deposit.NONE:
+					assert_gt(c.deposit_amount[i], 0)
+					assert_ne(c.ground[i], Terrain.Ground.WATER)
+	assert_gt(by_kind.get([Terrain.Deposit.TREES, Terrain.Biome.FOREST], 0), 200, "forests are full of trees")
+	assert_gt(by_kind.get([Terrain.Deposit.STONE, Terrain.Biome.HILLS], 0), 50, "stone in the hills")
+	assert_eq(by_kind.get([Terrain.Deposit.STONE, Terrain.Biome.PRAIRIE], 0), 0, "no stone on prairie")
+	var clay: int = by_kind.get([Terrain.Deposit.CLAY, Terrain.Biome.RIVER_VALLEY], 0) + by_kind.get([Terrain.Deposit.CLAY, Terrain.Biome.WETLANDS], 0)
+	assert_gt(clay, 20, "clay by rivers and in wetlands")
+
+
+func test_cannot_build_or_farm_on_water():
+	var w := World.new(data, 42)
+	var water: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.ground_at(t) == Terrain.Ground.WATER)
+	assert_not_null(water)
+	assert_false(w.terrain.can_build(water))
+	assert_null(w.place(data.building(&"chest"), water, Facing.NORTH))
+	assert_false(w.till(water))
+
+
+func test_trees_block_building_until_chopped():
+	var w := World.new(data, 42)
+	var tree: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.TREES)
+	assert_not_null(tree)
+	assert_null(w.place(data.building(&"chest"), tree, Facing.NORTH), "trees in the way")
+	assert_false(w.till(tree))
+	w.terrain.take(tree, 100)
+	assert_eq(w.terrain.deposit_at(tree), Terrain.Deposit.NONE, "cleared")
+	assert_not_null(w.place(data.building(&"chest"), tree, Facing.NORTH))
+
+
+func test_gathering_by_hand_fills_pockets_and_uses_up_the_deposit():
+	var w := World.new(data, 42)
+	var tree: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.TREES)
+	var logs := data.item(&"log")
+	var size := w.terrain.deposit_left(tree)
+	assert_true(w.gathering.start(w, tree))
+	var per := GatherSystem.ticks_for(data.deposit(Terrain.Deposit.TREES))
+	for i in per - 1:
+		w.step()
+	assert_eq(w.pockets.count(logs), 0, "not yet")
+	w.step()
+	assert_eq(w.pockets.count(logs), 1)
+	assert_eq(w.terrain.deposit_left(tree), size - 1)
+	for i in per * size:
+		w.step()
+	assert_eq(w.pockets.count(logs), size, "chopped the whole tree")
+	assert_eq(w.terrain.deposit_at(tree), Terrain.Deposit.NONE)
+	assert_null(w.gathering.target, "stopped by itself")
+
+
+func test_gathering_stops_when_pockets_are_full():
+	var w := World.new(data, 42)
+	var stone: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.STONE)
+	assert_not_null(stone)
+	var bread := data.item(&"bread")
+	w.pockets.insert(bread, bread.stack_size * 20)  # Fill every slot.
+	var left := w.terrain.deposit_left(stone)
+	watch_signals(w.gathering)
+	w.gathering.start(w, stone)
+	for i in GatherSystem.ticks_for(data.deposit(Terrain.Deposit.STONE)) + 2:
+		w.step()
+	assert_signal_emitted(w.gathering, "stopped")
+	assert_eq(w.terrain.deposit_left(stone), left, "nothing taken")
+
+
+func test_gathering_nothing_does_nothing():
+	var w := World.new(data, 42)
+	assert_false(w.gathering.start(w, Vector2i(0, 0)), "the start area is bare")
+	assert_null(w.gathering.target)
+
+
+func test_gathered_deposits_survive_save_and_load():
+	var w := World.new(data, 42)
+	var clay: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.CLAY)
+	assert_not_null(clay)
+	var left := w.terrain.deposit_left(clay)
+	w.terrain.take(clay, 3)
+	var json := JSON.stringify(SaveGame.to_dict(w))
+	var w2 := World.new(data, 5)
+	var report := SaveGame.load_into(w2, JSON.parse_string(json))
+	assert_true(report.ok, report.error)
+	assert_eq(w2.terrain.deposit_left(clay), left - 3)
+
+
+func test_format_10_saves_load_with_nothing_gathered():
+	var d := SaveGame.to_dict(World.new(data, 42))
+	d["format"] = 10
+	d.erase("mined")
+	var w := World.new(data, 1)
+	var report := SaveGame.load_into(w, d)
+	assert_true(report.ok, report.error)
+	assert_true(w.terrain.mined.is_empty())
