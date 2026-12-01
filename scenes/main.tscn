@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://src/view/crop_view.gd" id="18_crops"]
 [ext_resource type="Script" path="res://src/view/pockets_hud.gd" id="19_pockets"]
 [ext_resource type="Script" path="res://src/view/day_night.gd" id="20_daynight"]
+[ext_resource type="Script" path="res://src/view/machine_view.gd" id="21_machines"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -47,6 +48,9 @@ script = ExtResource("12_belts")
 
 [node name="Items" type="Node2D" parent="."]
 script = ExtResource("15_items")
+
+[node name="Machines" type="Node2D" parent="."]
+script = ExtResource("21_machines")
 
 [node name="Inserters" type="Node2D" parent="."]
 script = ExtResource("14_inserters")

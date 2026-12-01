@@ -1,0 +1,61 @@
+class_name Storage
+extends RefCounted
+## One place that knows how items go into and come out of buildings, so
+## inserters and sources treat chests and machines alike.
+##   Chests: anything goes in while there's room; anything comes out.
+##   Machines: only the current recipe's ingredients go in (up to two
+##   crafts' worth); only finished products come out.
+
+
+## True if `b` can take one `item` right now.
+static func accepts(b: PlacedBuilding, item: ItemDef) -> bool:
+	if b.machine:
+		var r := b.machine.recipe
+		if r == null:
+			return false
+		for a in r.inputs:
+			if a.item == item:
+				return b.machine.input.count(item) < a.amount * 2 and b.machine.input.space_for(item) > 0
+		return false
+	if b.inventory:
+		return b.inventory.space_for(item) > 0
+	return false
+
+
+## Puts one `item` into `b`. Returns true if it went in.
+static func put(b: PlacedBuilding, item: ItemDef) -> bool:
+	if not accepts(b, item):
+		return false
+	var inv := b.machine.input if b.machine else b.inventory
+	return inv.insert(item, 1) == 1
+
+
+## The item that would come out of `b` next, or null.
+static func next_out(b: PlacedBuilding) -> ItemDef:
+	if b.machine:
+		return b.machine.output.first_item()
+	if b.inventory:
+		return b.inventory.first_item()
+	return null
+
+
+## The first item that could come out of `b` and go into `into`, or null.
+static func next_out_for(b: PlacedBuilding, into: PlacedBuilding) -> ItemDef:
+	var inv := b.machine.output if b.machine else b.inventory
+	if inv == null:
+		return null
+	for pair: Array in inv.summary():
+		if accepts(into, pair[0]):
+			return pair[0]
+	return null
+
+
+## Takes one `item` out of `b`. Returns true if it came out.
+static func take(b: PlacedBuilding, item: ItemDef) -> bool:
+	var inv := b.machine.output if b.machine else b.inventory
+	return inv != null and inv.remove(item, 1) == 1
+
+
+## True if `b` stores items at all (chest or machine).
+static func holds_items(b: PlacedBuilding) -> bool:
+	return b.inventory != null or b.machine != null

@@ -14,7 +14,7 @@ Controls so far:
 | --- | --- |
 | Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | 1–9, or click it in the bar at the bottom (press again to put it away) |
+| Pick a building | 1–9, or click it in the bar at the bottom (press again to put it away); later buildings are click-only for now |
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
@@ -26,7 +26,7 @@ Controls so far:
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
-| Change what an item source makes | Click it (with no building selected) |
+| Change what an item source makes, or a machine's recipe | Click it (with nothing selected) |
 | Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 

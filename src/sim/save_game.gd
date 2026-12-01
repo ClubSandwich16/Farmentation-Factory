@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 6
+const FORMAT_VERSION := 7
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -38,6 +38,13 @@ static func to_dict(world: World) -> Dictionary:
 			entry["setting"] = String(b.setting)
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
+		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0):
+			entry["machine"] = {
+				"in": b.machine.input.to_data(),
+				"out": b.machine.output.to_data(),
+				"crafting": b.machine.crafting,
+				"progress": b.machine.progress,
+			}
 		if b.def.is_inserter() and (b.phase != 0 or b.hand != null):
 			entry["arm"] = [b.phase, b.progress, String(b.hand.id) if b.hand else ""]
 		list.append(entry)
@@ -149,6 +156,16 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		var inv: Variant = raw_e.get("inventory")
 		if b.inventory and inv is Array:
 			lost_stacks += _load_inventory(b.inventory, inv, world.data)
+		var mach: Variant = raw_e.get("machine")
+		if b.machine and mach is Dictionary:
+			var md: Dictionary = mach
+			if md.get("in") is Array:
+				lost_stacks += _load_inventory(b.machine.input, md["in"], world.data)
+			if md.get("out") is Array:
+				lost_stacks += _load_inventory(b.machine.output, md["out"], world.data)
+			b.machine.recipe = world.machines.recipe_for(b)
+			b.machine.crafting = md.get("crafting") == true and b.machine.recipe != null
+			b.machine.progress = maxi(0, _as_int(md.get("progress"), 0)) if b.machine.crafting else 0
 		var arm: Variant = raw_e.get("arm")
 		if b.def.is_inserter() and arm is Array and (arm as Array).size() == 3:
 			b.phase = clampi(_as_int(arm[0], 0), 0, 3)
@@ -223,6 +240,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		4:
 			# Format 5 added tilled fields. Format 4 worlds had none.
 			d["fields"] = []
+		6:
+			# Format 7 added optional "machine" (input, output, progress) on buildings.
+			pass
 		5:
 			# Format 6 added crops and the farmer's pockets. Format 5 worlds had
 			# no crops; give their farmer the starting seeds.

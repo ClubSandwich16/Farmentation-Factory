@@ -212,12 +212,28 @@ HUD stays readable), and brightens again around 06:00. A day is 4 minutes of gam
 so plant in spring. Fields drift wetter in spring and drier in summer (hover a field to see
 moisture change). Night is only visual for now.
 
+## Also today: machines that run recipes (M2)
+
+**Try it, a small bakery line:** item source (wheat) → belt → inserter → **Grinder** →
+inserter → **Oven** → inserter → chest. Grinder and Oven are at the right end of the build bar
+(click them; keys only go to 9 until the building menu task). Inserters point *into* the next
+building (arrow on the base). Speed up with **+**, then hover the grinder, oven and chest. Bread
+piles up in the chest. Each machine shows a little swatch of what it makes and a green
+progress bar while working. **Click a machine** (nothing in hand) to switch recipe, e.g.
+grinder from wheat to corn.
+
+**The co-product puzzle shows up already:** the grinder makes bran alongside flour. The oven
+doesn't want bran, so it builds up in the grinder until its output is full, and then the grinder
+stops. Add a second inserter from the grinder to a chest to carry bran away. That's the
+"backed-up co-products stall the line" idea from the design doc.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Co-products jam by design** right now (strict). The doc's open question "strict or forgiving" decides whether early machines should get a void/trash option.
 - **Day and season lengths** (4-minute days, 3-day seasons, a 48-minute year) are short so you can see them change. Longer for the real game? The doc says "a short in-game year".
 - **Pockets are a stand-in** for the player inventory (M3) and the inventory bar (M2 HUD task). Fine for now?
 - **Fields block buildings** (and the other way round). Factorio has nothing similar; say if you'd rather allow e.g. belts across fields.

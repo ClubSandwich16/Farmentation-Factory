@@ -205,9 +205,18 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_right_press_pos = null
 
 
-## Click with nothing in hand: item sources cycle to the next item.
+## Click with nothing in hand: item sources cycle to the next item and
+## machines to their next recipe.
 func _click_building() -> void:
 	var b := _world.buildings.building_at(_cursor_tile)
+	if b and b.machine:
+		# Machines cycle through the recipes they can run.
+		var options := _world.data.recipes_for(b.def)
+		if options.size() > 1:
+			var i := options.find(_world.machines.recipe_for(b))
+			_world.machines.set_recipe(b, options[(i + 1) % options.size()])
+			get_viewport().set_input_as_handled()
+		return
 	if b == null or not b.def.item_source or _world.data.items.is_empty():
 		return
 	var items := _world.data.items

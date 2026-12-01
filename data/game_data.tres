@@ -16,8 +16,10 @@
 [ext_resource type="Resource" path="res://data/buildings/splitter.tres" id="10_4dg1r"]
 [ext_resource type="Resource" path="res://data/items/corn_meal.tres" id="10_y2ecj"]
 [ext_resource type="Resource" path="res://data/items/bran.tres" id="11_hk146"]
+[ext_resource type="Resource" path="res://data/buildings/grinder.tres" id="11_sudy3"]
 [ext_resource type="Script" path="res://src/sim/crop_def.gd" id="11_y2ecj"]
 [ext_resource type="Resource" path="res://data/items/log.tres" id="12_ct2cd"]
+[ext_resource type="Resource" path="res://data/buildings/oven.tres" id="12_d2i17"]
 [ext_resource type="Resource" path="res://data/crops/wheat.tres" id="12_hk146"]
 [ext_resource type="Resource" path="res://data/crops/corn.tres" id="13_ct2cd"]
 [ext_resource type="Resource" path="res://data/items/plank.tres" id="13_pg0xh"]
@@ -32,7 +34,9 @@
 [ext_resource type="Resource" path="res://data/recipes/stone_tools.tres" id="22_0wlxu"]
 [ext_resource type="Resource" path="res://data/recipes/fire_bricks.tres" id="23_h7ofl"]
 [ext_resource type="Script" path="res://src/sim/game_data.gd" id="24_8ri8c"]
+[ext_resource type="Resource" path="res://data/items/bread.tres" id="28_wjy3c"]
 [ext_resource type="Script" path="res://src/sim/item_amount.gd" id="33_pg0xh"]
+[ext_resource type="Resource" path="res://data/recipes/bake_bread.tres" id="35_o0qo7"]
 
 [sub_resource type="Resource" id="Resource_sudy3"]
 script = ExtResource("33_pg0xh")
@@ -46,8 +50,8 @@ amount = 8
 
 [resource]
 script = ExtResource("24_8ri8c")
-items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7")])
-recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl")])
-buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb"), ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("8_028tp"), ExtResource("9_t72jb"), ExtResource("10_4dg1r")])
+items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7"), ExtResource("28_wjy3c")])
+recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl"), ExtResource("35_o0qo7")])
+buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb"), ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("8_028tp"), ExtResource("9_t72jb"), ExtResource("10_4dg1r"), ExtResource("11_sudy3"), ExtResource("12_d2i17")])
 crops = Array[ExtResource("11_y2ecj")]([ExtResource("12_hk146"), ExtResource("13_ct2cd")])
 starting_items = Array[ExtResource("33_pg0xh")]([SubResource("Resource_sudy3"), SubResource("Resource_d2i17")])

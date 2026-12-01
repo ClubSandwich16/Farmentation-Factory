@@ -1,0 +1,24 @@
+class_name MachineState
+extends RefCounted
+## What a crafting machine holds: input slots for ingredients, output slots
+## for products, and how far the current craft has got.
+
+const INPUT_SLOTS := 4
+const OUTPUT_SLOTS := 4
+
+var input := Inventory.new(INPUT_SLOTS)
+var output := Inventory.new(OUTPUT_SLOTS)
+## The recipe it runs (from the building's setting), or null.
+var recipe: RecipeDef
+## True while a craft is under way (ingredients already used).
+var crafting := false
+## Progress of the current craft, in units of 1/1000 tick so slow
+## machines (speed below 1) still count exactly.
+var progress := 0
+
+
+## Fraction 0..1 of the current craft done.
+func fraction(speed: float) -> float:
+	if not crafting or recipe == null:
+		return 0.0
+	return clampf(progress / (recipe.ticks() * 1000.0), 0.0, 1.0)

@@ -66,6 +66,11 @@
   tinted by time of day (HUD isn't). Crops grow 1.2x in summer, 0.7x in fall and rest in winter (set
   per crop); fields get wetter in spring and drier in summer. Top-right shows "Day 4 · Summer · 14:30".
   Worked out from the tick count, so no save change. 5 new tests.
+- Machines run recipes (M2): hand mill (0.5x), grinder (new, 1.5x), oven (new, bakes bread), plus the
+  workbench and kiln. A machine starts when it has all ingredients and room for all products. Inserters
+  feed only the current recipe's ingredients (two crafts' worth) and take products out, choosing what
+  the next building wants. Click a machine to change recipe. Progress bars and product swatches on
+  machines; hover for status and contents. Save format 7 stores machine contents and progress. 10 new tests.
 
 ## 2026-11-30
 

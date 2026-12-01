@@ -1,0 +1,40 @@
+class_name MachineView
+extends Node2D
+## Draws what changes on crafting machines every frame: a progress bar while
+## crafting and a swatch of the product it's set to make.
+
+const BAR_BG := Color(0, 0, 0, 0.45)
+const BAR_FG := Color(0.45, 0.9, 0.45)
+
+var _world: World
+
+
+## Starts drawing the machines of `world`.
+func setup(world: World) -> void:
+	_world = world
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _world == null:
+		return
+	var cam := get_viewport().get_camera_2d()
+	var size := get_viewport_rect().size / cam.zoom
+	var view := Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(TileGrid.TILE_SIZE * 3)
+	var ts := float(TileGrid.TILE_SIZE)
+	for b: PlacedBuilding in _world.buildings.buildings.values():
+		if b.machine == null:
+			continue
+		var rect := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
+		if not view.intersects(rect):
+			continue
+		var r := b.machine.recipe if b.machine.recipe else _world.machines.recipe_for(b)
+		if r and not r.outputs.is_empty():
+			BuildingPainter.draw_item_disc(self, rect.position + Vector2(8, 8), r.outputs[0].item.color, 4.0)
+		if b.machine.crafting:
+			var bar := Rect2(rect.position.x + 5, rect.end.y - 8, rect.size.x - 10, 4)
+			draw_rect(bar, BAR_BG)
+			draw_rect(Rect2(bar.position, Vector2(bar.size.x * b.machine.fraction(b.def.crafting_speed), bar.size.y)), BAR_FG)

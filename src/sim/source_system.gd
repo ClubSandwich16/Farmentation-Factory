@@ -51,5 +51,5 @@ func tick(_world: World) -> void:
 		if target.def.is_belt():
 			_belts.offer(b.origin, front, item, BeltLine.LEFT)
 			_belts.offer(b.origin, front, item, BeltLine.RIGHT)
-		elif target.inventory:
-			target.inventory.insert(item, 1)
+		else:
+			Storage.put(target, item)

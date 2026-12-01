@@ -10,3 +10,4 @@ size = Vector2i(2, 2)
 color = Color(0.58, 0.58, 0.55, 1)
 look = &"millstone"
 crafting_categories = Array[StringName]([&"milling"])
+crafting_speed = 0.5

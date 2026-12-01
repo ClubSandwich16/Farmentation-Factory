@@ -84,28 +84,25 @@ func _step(b: PlacedBuilding) -> void:
 ## Takes an item from behind, but only if the drop side could ever take it.
 func _pick(b: PlacedBuilding) -> ItemDef:
 	var front := _grid.building_at(b.front_tile())
-	if front == null or not (front.def.is_belt() or front.inventory):
+	if front == null or not (front.def.is_belt() or Storage.holds_items(front)):
 		return null
 	var back_tile := b.origin - Facing.to_vector(b.facing)
 	var back := _grid.building_at(back_tile)
 	if back == null:
 		return null
 	if back.def.is_belt():
-		if front.inventory:
-			# Only take what fits: peek first so nothing is lost.
+		if not front.def.is_belt():
+			# Only take what the target will accept: peek first so nothing is lost.
 			var peek := _belts.peek(back_tile)
-			if peek == null or front.inventory.space_for(peek) <= 0:
+			if peek == null or not Storage.accepts(front, peek):
 				return null
 		return _belts.take(back_tile)
-	if back.inventory:
-		var item := back.inventory.first_item()
-		if item == null:
-			return null
-		if front.inventory and front.inventory.space_for(item) <= 0:
-			return null
-		back.inventory.remove(item, 1)
-		return item
-	return null
+	# Onto a belt anything goes; into a building, the first item it wants.
+	var item := Storage.next_out(back) if front.def.is_belt() else Storage.next_out_for(back, front)
+	if item == null:
+		return null
+	Storage.take(back, item)
+	return item
 
 
 ## Puts the held item down in front. Returns true if it went.
@@ -116,6 +113,4 @@ func _drop(b: PlacedBuilding, item: ItemDef) -> bool:
 		return false
 	if front.def.is_belt():
 		return _belts.offer(b.origin, front_tile, item, BeltLine.RIGHT, true)
-	if front.inventory:
-		return front.inventory.insert(item, 1) == 1
-	return false
+	return Storage.put(front, item)

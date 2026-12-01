@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_7l2tv"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_wwqm5"]
+[ext_resource type="Resource" path="res://data/items/bread.tres" id="3_8uv7g"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="4_2dxnc"]
+
+[sub_resource type="Resource" id="Resource_gamaf"]
+script = ExtResource("1_7l2tv")
+item = ExtResource("2_wwqm5")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_fw315"]
+script = ExtResource("1_7l2tv")
+item = ExtResource("3_8uv7g")
+
+[resource]
+script = ExtResource("4_2dxnc")
+id = &"bake_bread"
+display_name = "Bake bread"
+category = &"baking"
+time = 3.0
+inputs = Array[ExtResource("1_7l2tv")]([SubResource("Resource_gamaf")])
+outputs = Array[ExtResource("1_7l2tv")]([SubResource("Resource_fw315")])

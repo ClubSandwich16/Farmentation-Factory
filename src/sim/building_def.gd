@@ -20,6 +20,8 @@ extends Resource
 @export var look: StringName = &"box"
 ## Which recipe categories it can run, e.g. [&"milling"]. Empty = no crafting.
 @export var crafting_categories: Array[StringName] = []
+## How fast it crafts: 1.0 runs recipes at their listed time, 0.5 takes twice as long.
+@export var crafting_speed: float = 1.0
 ## Belt speed in tiles per second; above 0 makes this building a belt.
 @export var belt_speed: float = 0.0
 ## For underpasses: the furthest an exit can be from its entrance, in tiles

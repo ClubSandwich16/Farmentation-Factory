@@ -61,6 +61,18 @@ func _process(_delta: float) -> void:
 			lines.append("  %s × %d" % [pair[0].display_name, pair[1]])
 		if summary.size() > 8:
 			lines.append("  …and %d more kinds" % (summary.size() - 8))
+	elif b.machine:
+		var r := _world.machines.recipe_for(b)
+		lines.append("Making: " + (r.describe() if r else "nothing"))
+		lines.append("Speed %sx%s" % [str(b.def.crafting_speed), "   ·   Click to change recipe" if recipes.size() > 1 else ""])
+		if b.machine.crafting:
+			lines.append("Working: %d%%" % roundi(b.machine.fraction(b.def.crafting_speed) * 100))
+		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
+			lines.append("Stopped: output full")
+		else:
+			lines.append("Waiting for ingredients")
+		lines.append("In: " + _contents(b.machine.input))
+		lines.append("Out: " + _contents(b.machine.output))
 	elif recipes.is_empty():
 		lines.append("Storage. Holds items (coming with M1).")
 	else:
@@ -114,3 +126,10 @@ func _show_soil() -> void:
 		pos.y = view.y - size.y - 4
 	position = pos
 	show()
+
+
+static func _contents(inv: Inventory) -> String:
+	var parts := PackedStringArray()
+	for pair: Array in inv.summary():
+		parts.append("%s × %d" % [pair[0].display_name, pair[1]])
+	return "empty" if parts.is_empty() else ", ".join(parts)

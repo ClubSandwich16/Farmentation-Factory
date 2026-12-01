@@ -78,6 +78,13 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_circle(c, short * 0.08, dark)
 			# Handle pointing the way the mill faces.
 			ci.draw_line(c, c + fwd * short * 0.42, dark, 3.0)
+		&"grinder":
+			# A steel drum with grinding teeth.
+			ci.draw_circle(c, short * 0.32, light)
+			for k in 8:
+				var dir := Vector2.RIGHT.rotated(TAU * k / 8.0)
+				ci.draw_line(c + dir * short * 0.18, c + dir * short * 0.32, dark, 2.0)
+			ci.draw_circle(c, short * 0.1, dark)
 		&"inserter":
 			# Just the base; the arm is drawn by InserterView because it moves.
 			pass

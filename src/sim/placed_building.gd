@@ -11,6 +11,8 @@ var origin: Vector2i
 var facing: int
 ## Storage, for buildings with inventory slots; otherwise null.
 var inventory: Inventory
+## Input, output and progress, for crafting machines; otherwise null.
+var machine: MachineState
 ## A per-building choice: for an item source, the id of the item it makes.
 ## (Machines will use it for their recipe.)
 var setting: StringName = &""
@@ -29,6 +31,8 @@ func _init(p_uid: int, p_def: BuildingDef, p_origin: Vector2i, p_facing: int) ->
 	facing = p_facing
 	if def.inventory_slots > 0:
 		inventory = Inventory.new(def.inventory_slots)
+	if not def.crafting_categories.is_empty():
+		machine = MachineState.new()
 
 
 ## Footprint size in tiles, after rotation.
