@@ -19,6 +19,8 @@ var belts: BeltSystem
 var sources: SourceSystem
 ## Runs inserters.
 var inserters: InserterSystem
+## Tilled farm fields and their soil.
+var fields := FieldGrid.new()
 ## Ticks run since the world began.
 var tick := 0
 
@@ -33,6 +35,32 @@ func _init(p_data: GameData = null) -> void:
 	add_system(sources)
 	inserters = InserterSystem.new(buildings, belts)
 	add_system(inserters)
+	add_system(fields)
+
+
+## True if `def` can be built at `origin`: the footprint must be free of
+## buildings and of fields.
+func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
+	if not buildings.can_place(def, origin, facing):
+		return false
+	for tile in BuildingGrid.footprint_tiles(origin, def.footprint(facing if def.rotatable else Facing.NORTH)):
+		if fields.has(tile):
+			return false
+	return true
+
+
+## Builds `def` if the space is free (see can_place). Returns it or null.
+func place(def: BuildingDef, origin: Vector2i, facing: int) -> PlacedBuilding:
+	if not can_place(def, origin, facing):
+		return null
+	return buildings.place(def, origin, facing)
+
+
+## Tills `tile` into a field if no building stands there.
+func till(tile: Vector2i) -> bool:
+	if buildings.building_at(tile) != null:
+		return false
+	return fields.till(tile)
 
 
 ## Registers a system to run every tick, after those already added.

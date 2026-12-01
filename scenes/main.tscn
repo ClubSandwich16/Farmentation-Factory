@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -15,6 +15,8 @@
 [ext_resource type="Script" path="res://src/view/test_item_tool.gd" id="13_testitem"]
 [ext_resource type="Script" path="res://src/view/inserter_view.gd" id="14_inserters"]
 [ext_resource type="Script" path="res://src/view/items_view.gd" id="15_items"]
+[ext_resource type="Script" path="res://src/view/field_view.gd" id="16_fields"]
+[ext_resource type="Script" path="res://src/view/soil_overlay.gd" id="17_soil"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -24,6 +26,12 @@ script = ExtResource("8_runner")
 
 [node name="Ground" type="Node2D" parent="."]
 script = ExtResource("1_ground")
+
+[node name="Fields" type="Node2D" parent="."]
+script = ExtResource("16_fields")
+
+[node name="SoilOverlay" type="Node2D" parent="."]
+script = ExtResource("17_soil")
 
 [node name="Buildings" type="Node2D" parent="."]
 script = ExtResource("5_buildings")

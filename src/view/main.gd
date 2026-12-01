@@ -12,6 +12,8 @@ extends Node2D
 @onready var _test_items: TestItemTool = $TestItemTool
 @onready var _inserter_view: InserterView = $Inserters
 @onready var _items_view: ItemsView = $Items
+@onready var _field_view: FieldView = $Fields
+@onready var _soil: SoilOverlay = $SoilOverlay
 
 ## The running game world (simulation state).
 var world: World
@@ -28,6 +30,9 @@ func _ready() -> void:
 	_test_items.setup(world)
 	_inserter_view.setup(world, _runner)
 	_items_view.setup(world)
+	_field_view.setup(world.fields)
+	_soil.setup(world.fields)
+	_info.soil = _soil
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -36,6 +41,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("game_load"):
 		quick_load()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("soil_overlay"):
+		_toast.say("Soil overlay: %s" % _soil.cycle())
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stress_test"):
 		stress_test()

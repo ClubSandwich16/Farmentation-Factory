@@ -4,17 +4,21 @@ extends Node2D
 ## BuildingGrid, and draws the ghost preview. The placement rules themselves
 ## live in the sim (BuildingGrid.can_place); this node only asks.
 ##
-## Controls: 1-9 pick a building, R rotate (Shift+R back), left click/drag
-## place, right click remove (right drag still pans), Q or Esc put it away.
+## Controls: 1-9 pick a building, H the hoe, R rotate (Shift+R back), left
+## click/drag place (or till with the hoe), right click remove a building or
+## field (right drag still pans), Q or Esc put it away.
 
 ## Emitted when the chosen building changes; `def` is null when none.
 signal selection_changed(def: BuildingDef)
+## Emitted when the hoe is picked up or put away.
+signal hoe_changed(active: bool)
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
 const OUTLINE_OK := Color(1, 1, 1, 0.85)
 const OUTLINE_BLOCKED := Color(1.0, 0.35, 0.3, 0.9)
 const HOVER_OUTLINE := Color(1, 1, 1, 0.6)
+const HOE_OK := Color(0.55, 0.38, 0.22, 0.6)
 const TUNNEL := Color(1.0, 0.85, 0.4, 0.45)
 const TUNNEL_PREVIEW := Color(0.6, 1.0, 0.6, 0.8)
 ## A right click that moves less than this (screen px) removes; more is a pan.
@@ -22,6 +26,8 @@ const CLICK_SLOP := 6.0
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
+## True while the hoe is in hand (tills fields instead of building).
+var hoe := false
 
 var _world: World
 var _cursor_tile := Vector2i.ZERO
@@ -36,6 +42,7 @@ var _right_press_pos: Variant = null
 func setup(world: World) -> void:
 	_world = world
 	_world.buildings.changed.connect(queue_redraw)
+	_world.fields.changed.connect(queue_redraw)
 
 
 ## Picks the building at toolbar slot `index` (0-based); picking the same one again puts it away.
@@ -50,9 +57,23 @@ func select_index(index: int) -> void:
 func select(def: BuildingDef) -> void:
 	if def == selected:
 		return
+	if def != null:
+		set_hoe(false)
 	selected = def
 	_painting = false
 	selection_changed.emit(selected)
+	queue_redraw()
+
+
+## Picks up (true) or puts away (false) the hoe.
+func set_hoe(active: bool) -> void:
+	if active == hoe:
+		return
+	if active:
+		select(null)
+	hoe = active
+	_painting = false
+	hoe_changed.emit(hoe)
 	queue_redraw()
 
 
@@ -70,7 +91,10 @@ func _process(_delta: float) -> void:
 	if tile != _cursor_tile:
 		_cursor_tile = tile
 		if _painting:
-			_try_place()
+			if hoe:
+				_world.till(_cursor_tile)
+			else:
+				_try_place()
 	# One ghost is cheap to draw, and outline widths follow the camera zoom.
 	queue_redraw()
 
@@ -89,8 +113,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		facing = Facing.turn(facing, steps)
 		queue_redraw()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("build_clear") and selected:
+	elif event.is_action_pressed("tool_hoe"):
+		set_hoe(not hoe)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("build_clear") and (selected or hoe):
 		select(null)
+		set_hoe(false)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		_on_mouse_button(event as InputEventMouseButton)
@@ -98,7 +126,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed and selected == null:
+		if mb.pressed and hoe:
+			_painting = true
+			_world.till(_cursor_tile)
+			get_viewport().set_input_as_handled()
+		elif mb.pressed and selected == null:
 			_click_building()
 		elif mb.pressed and selected:
 			# Underpasses go one click at a time; dragging would lay a row of them.
@@ -115,7 +147,8 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_right_press_pos = mb.position
 		elif _right_press_pos != null:
 			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
-				_world.buildings.remove_at(_cursor_tile)
+				if _world.buildings.remove_at(_cursor_tile) == null:
+					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
 
 
@@ -138,7 +171,7 @@ func _try_place() -> void:
 		_drag_belts_to(_cursor_tile)
 		return
 	_last_painted = _cursor_tile
-	var b := _world.buildings.place(selected, ghost_origin(), _ghost_facing())
+	var b := _world.place(selected, ghost_origin(), _ghost_facing())
 	if selected.is_belt():
 		_drag_belt = b
 
@@ -161,7 +194,7 @@ func _drag_belts_to(target: Vector2i) -> void:
 		if _drag_belt and _drag_belt.origin == at:
 			_world.buildings.set_facing(_drag_belt, dir)
 		at += step
-		var placed := _world.buildings.place(selected, at, dir)
+		var placed := _world.place(selected, at, dir)
 		_drag_belt = placed
 	_last_painted = target
 
@@ -178,6 +211,12 @@ func _draw() -> void:
 		return
 	var ts := float(TileGrid.TILE_SIZE)
 	var zoom := get_viewport().get_camera_2d().zoom.x
+	if hoe:
+		var r := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
+		var can := _world.buildings.building_at(_cursor_tile) == null
+		draw_rect(r, HOE_OK if can else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
+		draw_rect(r, OUTLINE_OK if can else OUTLINE_BLOCKED, false, 2.0 / zoom)
+		return
 	if selected == null:
 		# Outline the building under the cursor so it's clear what a right click removes.
 		var b := _world.buildings.building_at(_cursor_tile)
@@ -187,7 +226,7 @@ func _draw() -> void:
 		return
 	var f := _ghost_facing()
 	var origin := ghost_origin()
-	var ok := _world.buildings.can_place(selected, origin, f)
+	var ok := _world.can_place(selected, origin, f)
 	var rect := Rect2(TileGrid.tile_to_world(origin), Vector2(selected.footprint(f)) * ts)
 	var tint := GHOST_OK if ok else GHOST_BLOCKED
 	if selected.is_underpass():

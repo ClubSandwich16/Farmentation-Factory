@@ -1,0 +1,72 @@
+class_name FieldGrid
+extends SimSystem
+## Farm fields: tiles the player has tilled. Each field tile tracks soil
+## fertility and moisture (0..1). Crops (next task) will draw fertility down;
+## rain and irrigation (later) will push moisture up. For now moisture
+## drifts back toward the land's natural level, and fertility holds.
+
+## Emitted when fields are added or removed, or their values change visibly.
+signal changed
+
+## How often field values update, in ticks (values change slowly).
+const UPDATE_EVERY := 30
+## Fraction of the gap to the natural moisture closed per update.
+const MOISTURE_RELAX := 0.01
+
+## Tile -> Vector2(fertility, moisture).
+var fields: Dictionary[Vector2i, Vector2] = {}
+
+
+## True if `tile` is a field.
+func has(tile: Vector2i) -> bool:
+	return fields.has(tile)
+
+
+## Turns `tile` into a field starting from the land's natural soil.
+## Returns false if it already is one.
+func till(tile: Vector2i) -> bool:
+	if fields.has(tile):
+		return false
+	fields[tile] = Vector2(Soil.natural_fertility(tile), Soil.natural_moisture(tile))
+	changed.emit()
+	return true
+
+
+## Turns a field back into plain ground. Returns false if it wasn't one.
+func untill(tile: Vector2i) -> bool:
+	if not fields.erase(tile):
+		return false
+	changed.emit()
+	return true
+
+
+## Fertility of a field tile (or the natural value elsewhere).
+func fertility(tile: Vector2i) -> float:
+	return fields[tile].x if fields.has(tile) else Soil.natural_fertility(tile)
+
+
+## Moisture of a field tile (or the natural value elsewhere).
+func moisture(tile: Vector2i) -> float:
+	return fields[tile].y if fields.has(tile) else Soil.natural_moisture(tile)
+
+
+## Sets a field's values (clamped to 0..1). For crops, irrigation and loading.
+func set_soil(tile: Vector2i, p_fertility: float, p_moisture: float) -> void:
+	if fields.has(tile):
+		fields[tile] = Vector2(clampf(p_fertility, 0.0, 1.0), clampf(p_moisture, 0.0, 1.0))
+
+
+## Removes every field.
+func clear() -> void:
+	fields.clear()
+	changed.emit()
+
+
+func tick(world: World) -> void:
+	if world.tick % UPDATE_EVERY != 0 or fields.is_empty():
+		return
+	for tile: Vector2i in fields:
+		var f := fields[tile]
+		f.y += (Soil.natural_moisture(tile) - f.y) * MOISTURE_RELAX
+		fields[tile] = f
+	changed.emit()

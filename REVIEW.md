@@ -174,12 +174,25 @@ show chevrons, a small trade-off.
 
 **M1 Belts is complete,** another good point to merge `dev` into `main`.
 
+## Also today: field tiles with soil (first M2 task)
+
+**Try it:** press **H** (or the Hoe button) and **drag** across the grass: it turns into tilled
+brown fields (darker = wetter). Press **Q**, hover a field to see its **fertility** and
+**moisture**. Press **O** to colour the whole map by fertility (green = rich, sandy = poor), again
+for moisture (blue = wet), again to turn it off. With the overlay on, hovering plain grass shows
+its soil too. **Right-click** a field to turn it back into grass. You can't build on fields.
+
+**Numbers are first guesses:** natural fertility 20–95%, moisture 15–85%, in patches about
+30–40 tiles across. Moisture slowly returns to the land's natural level; rain and irrigation will
+push it around later. Fertility stays put until crops use it up (next task).
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Fields block buildings** (and the other way round). Factorio has nothing similar; say if you'd rather allow e.g. belts across fields.
 - **The item source is a testing tool.** I'd hide it from the normal build bar before the demo (a debug/creative menu instead). OK?
 - **Underpass pairing is automatic** from the layout. Factorio lets you flip an underpass between entrance and exit by hand. Say if you want that; it would need a save-format bump.
 - **Drag sets belt direction** (Factorio-style). If you'd rather R always win, that's a one-line change.

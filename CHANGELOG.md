@@ -52,6 +52,11 @@
   sim ms/tick and item-drawing ms. A benchmark test guards the belt sim (10k items < 4 ms/tick;
   0.3 ms measured here).
 - M1 Belts complete.
+- Farm fields (M2): the hoe (H) tills ground into field tiles that track soil fertility and moisture,
+  starting from the land's natural soil (smooth noise patches, deterministic). Moisture drifts back
+  to the natural level; fertility holds until crops arrive. Fields and buildings can't overlap.
+  O cycles a soil overlay (fertility / moisture) to find good land; hover a field to read its values.
+  Save format 5 stores fields (format 4 migrates). 9 new tests.
 
 ## 2026-11-30
 

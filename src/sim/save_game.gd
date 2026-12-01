@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 4
+const FORMAT_VERSION := 5
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -52,6 +52,7 @@ static func to_dict(world: World) -> Dictionary:
 		"next_uid": world.buildings.next_uid(),
 		"buildings": list,
 		"belt_items": belt_items,
+		"fields": _fields_to_data(world.fields),
 	}
 
 
@@ -100,6 +101,10 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			continue
 		entries.append([def, origin, facing, uid, e])
 
+	var raw_fields: Variant = d.get("fields", [])
+	if not raw_fields is Array:
+		report.error = "The save's field list is damaged."
+		return report
 	var raw_items: Variant = d.get("belt_items", [])
 	if not raw_items is Array:
 		report.error = "The save's belt item list is damaged."
@@ -107,6 +112,12 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 
 	world.buildings.clear()
 	world.belts.clear_items()
+	world.fields.clear()
+	for raw: Variant in raw_fields:
+		if raw is Array and (raw as Array).size() == 4:
+			var t := Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0))
+			world.fields.till(t)
+			world.fields.set_soil(t, float(raw[2]), float(raw[3]))
 	var lost_stacks := 0
 	for e: Array in entries:
 		var b := world.buildings.restore(e[0], e[1], e[2], e[3])
@@ -185,9 +196,23 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		3:
 			# Format 4 added optional "arm" (inserter phase, progress, held item).
 			pass
+		4:
+			# Format 5 added tilled fields. Format 4 worlds had none.
+			d["fields"] = []
 		_:
 			push_error("No migration from save format %d" % from_version)
 	return d
+
+
+## Fields as [[x, y, fertility, moisture], ...], sorted for stable files.
+static func _fields_to_data(fields: FieldGrid) -> Array:
+	var tiles := fields.fields.keys()
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var out := []
+	for t: Vector2i in tiles:
+		var v: Vector2 = fields.fields[t]
+		out.append([t.x, t.y, snappedf(v.x, 0.0001), snappedf(v.y, 0.0001)])
+	return out
 
 
 ## Fills `inv` from saved slot data. Returns how many stacks were dropped.

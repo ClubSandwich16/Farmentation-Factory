@@ -5,12 +5,14 @@ extends Control
 
 @export var controller: BuildController
 
-const HINT_IDLE := "1–%d  pick a building   ·   Right-click  remove"
+const HINT_IDLE := "1–%d  pick a building   ·   H  hoe   ·   O  soil overlay   ·   Right-click  remove"
+const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill   ·   O  soil overlay   ·   Q / Esc  done"
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
 
 var _buttons: Array[Button] = []
 var _defs: Array[BuildingDef] = []
 var _hint: Label
+var _hoe_button: Button
 
 
 ## Builds one button per building in `data`.
@@ -58,6 +60,16 @@ func setup(data: GameData) -> void:
 		_buttons.append(b)
 		_defs.append(def)
 
+	_hoe_button = Button.new()
+	_hoe_button.text = "H  Hoe"
+	_hoe_button.toggle_mode = true
+	_hoe_button.focus_mode = Control.FOCUS_NONE
+	_hoe_button.custom_minimum_size = Vector2(90, 40)
+	_hoe_button.tooltip_text = "Till ground into farm fields (click or drag)"
+	_hoe_button.icon = _swatch(Color(0.45, 0.31, 0.18))
+	_hoe_button.pressed.connect(func() -> void: controller.set_hoe(not controller.hoe))
+	row.add_child(_hoe_button)
+	controller.hoe_changed.connect(func(_on: bool) -> void: _on_selection_changed(controller.selected))
 	controller.selection_changed.connect(_on_selection_changed)
 	_on_selection_changed(controller.selected)
 
@@ -65,7 +77,10 @@ func setup(data: GameData) -> void:
 func _on_selection_changed(def: BuildingDef) -> void:
 	for i in _buttons.size():
 		_buttons[i].set_pressed_no_signal(_defs[i] == def)
-	if def:
+	_hoe_button.set_pressed_no_signal(controller.hoe)
+	if controller.hoe:
+		_hint.text = HINT_HOE
+	elif def:
 		_hint.text = HINT_BUILDING % def.display_name
 	else:
 		_hint.text = HINT_IDLE % _buttons.size()

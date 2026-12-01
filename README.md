@@ -18,7 +18,9 @@ Controls so far:
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
-| Leave build mode | Q or Esc |
+| Hoe: till farm fields | H, then click or drag (right-click a field to untill it) |
+| Soil overlay (off / fertility / moisture) | O |
+| Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |

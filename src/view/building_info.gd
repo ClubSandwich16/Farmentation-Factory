@@ -4,6 +4,8 @@ extends PanelContainer
 ## its name and the recipes it can run. Shown only outside build mode.
 
 @export var controller: BuildController
+## Set by main: when an overlay is on, plain ground shows its soil too.
+var soil: SoilOverlay
 
 var _world: World
 var _label: Label
@@ -26,7 +28,7 @@ func _process(_delta: float) -> void:
 	if controller.selected == null:
 		b = _world.buildings.building_at(TileGrid.world_to_tile(controller.get_global_mouse_position()))
 	if b == null:
-		hide()
+		_show_soil()
 		return
 	var lines := PackedStringArray([b.def.display_name])
 	var recipes := _world.data.recipes_for(b.def)
@@ -70,6 +72,30 @@ func _process(_delta: float) -> void:
 	var pos := get_viewport().get_mouse_position() + Vector2(18, 18)
 	var view := get_viewport_rect().size
 	# Keep the card on screen near the right and bottom edges.
+	if pos.x + size.x > view.x:
+		pos.x = view.x - size.x - 4
+	if pos.y + size.y > view.y:
+		pos.y = view.y - size.y - 4
+	position = pos
+	show()
+
+
+## Card for a field (always) or plain ground (when the soil overlay is on).
+func _show_soil() -> void:
+	var tile := TileGrid.world_to_tile(controller.get_global_mouse_position())
+	var is_field := _world.fields.has(tile)
+	if controller.selected != null or not (is_field or (soil and soil.mode != SoilOverlay.Mode.OFF)):
+		hide()
+		return
+	var lines := PackedStringArray(["Field" if is_field else "Ground"])
+	lines.append("Fertility %d%%" % roundi(_world.fields.fertility(tile) * 100))
+	lines.append("Moisture %d%%" % roundi(_world.fields.moisture(tile) * 100))
+	if not is_field:
+		lines.append("Till it with the hoe (H) to farm here")
+	_label.text = "\n".join(lines)
+	reset_size()
+	var pos := get_viewport().get_mouse_position() + Vector2(18, 18)
+	var view := get_viewport_rect().size
 	if pos.x + size.x > view.x:
 		pos.x = view.x - size.x - 4
 	if pos.y + size.y > view.y:
