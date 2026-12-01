@@ -1,0 +1,74 @@
+class_name BuildToolbar
+extends Control
+## Bottom-of-screen bar with one button per building, plus a one-line hint.
+## Clicking a button does the same as pressing its number key.
+
+@export var controller: BuildController
+
+const HINT_IDLE := "1–%d  pick a building   ·   Right-click  remove"
+const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
+
+var _buttons: Array[Button] = []
+var _defs: Array[BuildingDef] = []
+var _hint: Label
+
+
+## Builds one button per building in `catalog`.
+func setup(catalog: BuildingCatalog) -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var column := VBoxContainer.new()
+	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	column.offset_bottom = -14
+	column.add_theme_constant_override("separation", 8)
+	add_child(column)
+
+	_hint = Label.new()
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
+	_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.6))
+	_hint.add_theme_font_size_override("font_size", 14)
+	column.add_child(_hint)
+
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 6)
+	column.add_child(row)
+
+	for i in catalog.buildings.size():
+		var def := catalog.buildings[i]
+		var b := Button.new()
+		b.text = "%d  %s" % [i + 1, def.display_name]
+		b.toggle_mode = true
+		# No keyboard focus, so arrow keys keep panning the camera.
+		b.focus_mode = Control.FOCUS_NONE
+		b.custom_minimum_size = Vector2(120, 40)
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.icon = _swatch(def.color)
+		b.pressed.connect(controller.select_index.bind(i))
+		row.add_child(b)
+		_buttons.append(b)
+		_defs.append(def)
+
+	controller.selection_changed.connect(_on_selection_changed)
+	_on_selection_changed(controller.selected)
+
+
+func _on_selection_changed(def: BuildingDef) -> void:
+	for i in _buttons.size():
+		_buttons[i].set_pressed_no_signal(_defs[i] == def)
+	if def:
+		_hint.text = HINT_BUILDING % def.display_name
+	else:
+		_hint.text = HINT_IDLE % _buttons.size()
+
+
+## A small square of colour used as a button icon until real icons exist.
+static func _swatch(color: Color) -> Texture2D:
+	var img := Image.create(14, 14, false, Image.FORMAT_RGBA8)
+	img.fill(color)
+	return ImageTexture.create_from_image(img)

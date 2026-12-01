@@ -1,0 +1,139 @@
+class_name BuildController
+extends Node2D
+## Build mode: turns mouse and keys into place/remove requests on the
+## BuildingGrid, and draws the ghost preview. The placement rules themselves
+## live in the sim (BuildingGrid.can_place); this node only asks.
+##
+## Controls: 1-9 pick a building, R rotate (Shift+R back), left click/drag
+## place, right click remove (right drag still pans), Q or Esc put it away.
+
+## Emitted when the chosen building changes; `def` is null when none.
+signal selection_changed(def: BuildingDef)
+
+const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
+const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
+const OUTLINE_OK := Color(1, 1, 1, 0.85)
+const OUTLINE_BLOCKED := Color(1.0, 0.35, 0.3, 0.9)
+const HOVER_OUTLINE := Color(1, 1, 1, 0.6)
+## A right click that moves less than this (screen px) removes; more is a pan.
+const CLICK_SLOP := 6.0
+
+var selected: BuildingDef = null
+var facing := Facing.NORTH
+
+var _world: World
+var _cursor_tile := Vector2i.ZERO
+var _painting := false
+var _last_painted := Vector2i(1 << 30, 1 << 30)
+var _right_press_pos: Variant = null
+
+
+## Connects build mode to a world.
+func setup(world: World) -> void:
+	_world = world
+	_world.buildings.changed.connect(queue_redraw)
+
+
+## Picks the building at toolbar slot `index` (0-based); picking the same one again puts it away.
+func select_index(index: int) -> void:
+	if _world == null or index < 0 or index >= _world.catalog.buildings.size():
+		return
+	var def := _world.catalog.buildings[index]
+	select(null if def == selected else def)
+
+
+## Picks a building to place, or null to leave build mode.
+func select(def: BuildingDef) -> void:
+	if def == selected:
+		return
+	selected = def
+	_painting = false
+	selection_changed.emit(selected)
+	queue_redraw()
+
+
+## Top-left tile the ghost covers right now.
+func ghost_origin() -> Vector2i:
+	return BuildingGrid.origin_for_cursor(_cursor_tile, selected.footprint(_ghost_facing()))
+
+
+func _ghost_facing() -> int:
+	return facing if selected and selected.rotatable else Facing.NORTH
+
+
+func _process(_delta: float) -> void:
+	var tile := TileGrid.world_to_tile(get_global_mouse_position())
+	if tile != _cursor_tile:
+		_cursor_tile = tile
+		if _painting:
+			_try_place()
+	# One ghost is cheap to draw, and outline widths follow the camera zoom.
+	queue_redraw()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _world == null:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := event as InputEventKey
+		if key.keycode >= KEY_1 and key.keycode <= KEY_9:
+			select_index(key.keycode - KEY_1)
+			get_viewport().set_input_as_handled()
+			return
+	if event.is_action_pressed("build_rotate"):
+		var steps := -1 if (event as InputEventKey).shift_pressed else 1
+		facing = Facing.turn(facing, steps)
+		queue_redraw()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("build_clear") and selected:
+		select(null)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		_on_mouse_button(event as InputEventMouseButton)
+
+
+func _on_mouse_button(mb: InputEventMouseButton) -> void:
+	if mb.button_index == MOUSE_BUTTON_LEFT:
+		if mb.pressed and selected:
+			_painting = true
+			_last_painted = Vector2i(1 << 30, 1 << 30)
+			_try_place()
+			get_viewport().set_input_as_handled()
+		elif not mb.pressed:
+			_painting = false
+	elif mb.button_index == MOUSE_BUTTON_RIGHT:
+		# Not marked handled: the camera also needs right-button events to drag-pan.
+		if mb.pressed:
+			_right_press_pos = mb.position
+		elif _right_press_pos != null:
+			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
+				_world.buildings.remove_at(_cursor_tile)
+			_right_press_pos = null
+
+
+## Places the selected building under the cursor, once per tile while dragging.
+func _try_place() -> void:
+	if selected == null or _cursor_tile == _last_painted:
+		return
+	_last_painted = _cursor_tile
+	_world.buildings.place(selected, ghost_origin(), _ghost_facing())
+
+
+func _draw() -> void:
+	if _world == null:
+		return
+	var ts := float(TileGrid.TILE_SIZE)
+	var zoom := get_viewport().get_camera_2d().zoom.x
+	if selected == null:
+		# Outline the building under the cursor so it's clear what a right click removes.
+		var b := _world.buildings.building_at(_cursor_tile)
+		if b:
+			var r := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
+			draw_rect(r, HOVER_OUTLINE, false, 2.0 / zoom)
+		return
+	var f := _ghost_facing()
+	var origin := ghost_origin()
+	var ok := _world.buildings.can_place(selected, origin, f)
+	var rect := Rect2(TileGrid.tile_to_world(origin), Vector2(selected.footprint(f)) * ts)
+	BuildingPainter.draw(self, selected, rect, f, GHOST_OK if ok else GHOST_BLOCKED)
+	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)
