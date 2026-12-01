@@ -57,6 +57,22 @@ flour), following the doc's co-product idea. You know real yields far better, so
 `GameData.problems()` (run by the tests) catches broken data such as a recipe using an item
 that isn't listed, or a category no building runs.
 
+## Also today: save and load (M0 is done)
+
+**Try it:** build a few things, press **Cmd+S** (or F5). A "Game saved" message appears
+at the top. Remove or add some buildings, then press **Cmd+O** (or F9): the world snaps
+back to the save, and the clock goes back too. There's one quick-save slot for now.
+The file is readable JSON at
+`~/Library/Application Support/Godot/app_userdata/Farmentation Factory/saves/quicksave.json`.
+
+**Under the hood:** every save has `"format": 1`. When a later change alters the format,
+the version goes up and a migration upgrades old saves on load (`SaveGame._migrate_step`).
+A load checks the whole file before changing anything, so a damaged save never half-loads.
+Buildings that no longer exist in the game data are skipped with a warning instead of failing.
+Saves from a newer build are refused with a clear message. The camera position isn't saved.
+
+**M0 Foundations is complete,** so this is a natural point to merge `dev` into `main` if you're happy.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
@@ -64,4 +80,5 @@ that isn't listed, or a category no building runs.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
 - **Space to pause** is a common builder-game choice; Factorio doesn't pause by default. Easy to rebind.
-- Nothing is saved yet: built things vanish when you quit (save/load is a later M0 task).
+- **No autosave yet,** and quitting doesn't ask to save. Should it autosave every few minutes, or on quit?
+- **Saves are JSON text** for now, easy to read and debug. Once belts hold thousands of items, I'd switch to compressed binary behind the same format version.

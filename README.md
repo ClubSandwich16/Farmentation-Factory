@@ -21,6 +21,7 @@ Controls so far:
 | Leave build mode | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
+| Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 
 ## Run the tests
 

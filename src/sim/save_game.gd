@@ -1,0 +1,146 @@
+class_name SaveGame
+extends RefCounted
+## Turns a World into a versioned dictionary (saved as JSON) and back.
+##
+## Every save carries `format`. When the format changes, bump FORMAT_VERSION and
+## add a migration to `_migrate_step()` that upgrades the previous version's
+## dictionary by one step, so old saves keep loading.
+
+const FORMAT_VERSION := 1
+const GAME_ID := "farmentation-factory"
+const QUICKSAVE_PATH := "user://saves/quicksave.json"
+
+
+## What happened during a load: an error stops the load, warnings don't.
+class LoadReport:
+	extends RefCounted
+	var ok := false
+	var error := ""
+	var warnings := PackedStringArray()
+	var loaded_from_version := 0
+
+
+## The world as plain data, ready for JSON.
+static func to_dict(world: World) -> Dictionary:
+	var list: Array = []
+	var uids := world.buildings.buildings.keys()
+	uids.sort()  # Stable order so the same world always saves the same file.
+	for uid: int in uids:
+		var b: PlacedBuilding = world.buildings.buildings[uid]
+		list.append({
+			"uid": b.uid,
+			"id": String(b.def.id),
+			"x": b.origin.x,
+			"y": b.origin.y,
+			"facing": b.facing,
+		})
+	return {
+		"game": GAME_ID,
+		"format": FORMAT_VERSION,
+		"tick": world.tick,
+		"next_uid": world.buildings.next_uid(),
+		"buildings": list,
+	}
+
+
+## Replaces `world`'s state with the save in `d`. Checks everything first, so a
+## broken save leaves the world untouched.
+static func load_into(world: World, d: Dictionary) -> LoadReport:
+	var report := LoadReport.new()
+	if d.get("game") != GAME_ID:
+		report.error = "This isn't a Farmentation Factory save."
+		return report
+	var version := _as_int(d.get("format"), -1)
+	report.loaded_from_version = version
+	if version < 1:
+		report.error = "The save has no valid format version."
+		return report
+	if version > FORMAT_VERSION:
+		report.error = "The save is from a newer version of the game (format %d, this build reads up to %d)." % [version, FORMAT_VERSION]
+		return report
+	d = d.duplicate(true)
+	while version < FORMAT_VERSION:
+		d = _migrate_step(d, version)
+		version += 1
+		d["format"] = version
+
+	# Check and collect everything before touching the world.
+	var check := BuildingGrid.new()
+	var entries: Array = []
+	var raw_list: Variant = d.get("buildings", [])
+	if not raw_list is Array:
+		report.error = "The save's building list is damaged."
+		return report
+	for raw: Variant in raw_list:
+		if not raw is Dictionary:
+			report.warnings.append("Skipped a damaged building entry.")
+			continue
+		var e: Dictionary = raw
+		var def := world.data.building(StringName(str(e.get("id", ""))))
+		if def == null:
+			report.warnings.append("Skipped a '%s', which no longer exists in the game." % e.get("id", "?"))
+			continue
+		var origin := Vector2i(_as_int(e.get("x"), 0), _as_int(e.get("y"), 0))
+		var facing := posmod(_as_int(e.get("facing"), 0), 4)
+		var uid := _as_int(e.get("uid"), 0)
+		if check.restore(def, origin, facing, uid) == null:
+			report.warnings.append("Skipped a %s at %d, %d that overlapped another building." % [def.display_name, origin.x, origin.y])
+			continue
+		entries.append([def, origin, facing, uid])
+
+	world.buildings.clear()
+	for e: Array in entries:
+		world.buildings.restore(e[0], e[1], e[2], e[3])
+	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
+	world.tick = maxi(0, _as_int(d.get("tick"), 0))
+	report.ok = true
+	return report
+
+
+## Writes `world` to `path` as JSON. Returns OK or an error code.
+static func save_file(world: World, path: String = QUICKSAVE_PATH) -> Error:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	# Write to a temp file first, then swap it in, so a crash mid-write
+	# never leaves a half-written save behind.
+	var tmp := path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return FileAccess.get_open_error()
+	f.store_string(JSON.stringify(to_dict(world), "\t"))
+	f.close()
+	return DirAccess.rename_absolute(tmp, path)
+
+
+## Reads the save at `path` into `world`.
+static func load_file(world: World, path: String = QUICKSAVE_PATH) -> LoadReport:
+	if not FileAccess.file_exists(path):
+		var r := LoadReport.new()
+		r.error = "No save found yet."
+		return r
+	var json := JSON.new()
+	var parse_err := json.parse(FileAccess.get_file_as_string(path))
+	var parsed: Variant = json.data if parse_err == OK else null
+	if not parsed is Dictionary:
+		var r := LoadReport.new()
+		r.error = "The save file is damaged (not valid JSON)."
+		return r
+	return load_into(world, parsed)
+
+
+## Upgrades a save dictionary from `from_version` to `from_version + 1`.
+## Format 1 is the first, so there is nothing to upgrade yet. Example for later:
+##   if from_version == 1: for b in d.buildings: b["rotation"] = b.facing
+static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
+	match from_version:
+		_:
+			push_error("No migration from save format %d" % from_version)
+	return d
+
+
+## JSON numbers come back as floats; this reads them as ints safely.
+static func _as_int(v: Variant, fallback: int) -> int:
+	if v is int:
+		return v
+	if v is float and is_finite(v):
+		return int(v)
+	return fallback

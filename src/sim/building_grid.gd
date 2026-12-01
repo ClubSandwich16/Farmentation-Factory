@@ -54,6 +54,40 @@ func place(def: BuildingDef, origin: Vector2i, facing: int) -> PlacedBuilding:
 	return b
 
 
+## Puts back a building from a save, keeping its uid. Returns null if the
+## space is taken or the uid is already used.
+func restore(def: BuildingDef, origin: Vector2i, facing: int, uid: int) -> PlacedBuilding:
+	if not def.rotatable:
+		facing = Facing.NORTH
+	if uid < 1 or buildings.has(uid) or not can_place(def, origin, facing):
+		return null
+	var b := PlacedBuilding.new(uid, def, origin, facing)
+	_next_uid = maxi(_next_uid, uid + 1)
+	buildings[uid] = b
+	for tile in b.tiles():
+		_occupied[tile] = b
+	changed.emit()
+	return b
+
+
+## Removes every building.
+func clear() -> void:
+	buildings.clear()
+	_occupied.clear()
+	_next_uid = 1
+	changed.emit()
+
+
+## The uid the next placed building will get (saved so uids never repeat).
+func next_uid() -> int:
+	return _next_uid
+
+
+## Raises the next uid to at least `uid` (used when loading).
+func raise_next_uid(uid: int) -> void:
+	_next_uid = maxi(_next_uid, uid)
+
+
 ## The building covering `tile`, or null.
 func building_at(tile: Vector2i) -> PlacedBuilding:
 	return _occupied.get(tile)

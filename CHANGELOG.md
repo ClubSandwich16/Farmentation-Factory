@@ -15,6 +15,10 @@
   (`data/game_data.tres`) replace the building-only catalog. 11 items and 5 recipes for tier 1;
   milling makes bran as a co-product. `GameData.problems()` checks the data, and a test runs it.
 - Hover a building (outside build mode) to see what it can make; toolbar buttons have the same tooltip.
+- Save and load: `SaveGame` writes the world as versioned JSON (`format: 1`) with a migration hook,
+  checks a save fully before applying it, skips unknown or overlapping buildings with a warning,
+  and refuses saves from newer builds. Cmd/Ctrl+S or F5 saves, Cmd/Ctrl+O or F9 loads. 12 new tests.
+- M0 Foundations complete.
 
 ## 2026-11-30
 

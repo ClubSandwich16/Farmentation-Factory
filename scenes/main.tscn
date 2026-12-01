@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://src/view/sim_runner.gd" id="8_runner"]
 [ext_resource type="Script" path="res://src/view/time_hud.gd" id="9_time"]
 [ext_resource type="Script" path="res://src/view/building_info.gd" id="10_info"]
+[ext_resource type="Script" path="res://src/view/toast.gd" id="11_toast"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -75,3 +76,19 @@ visible = false
 mouse_filter = 2
 script = ExtResource("10_info")
 controller = NodePath("../../BuildController")
+
+[node name="Toast" type="Label" parent="UI"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 48.0
+offset_right = 300.0
+offset_bottom = 76.0
+grow_horizontal = 2
+mouse_filter = 2
+horizontal_alignment = 1
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 18
+script = ExtResource("11_toast")
