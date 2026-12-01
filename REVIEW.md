@@ -144,6 +144,16 @@ inserter to see what it's holding.
 the drop side is there and has room, so it never strands an item in its hand. Items that pass
 while the arm is away keep going, so end the belt at the inserter if you want it to catch everything.
 
+## Also today: splitters and mergers (M1)
+
+**Try it:** press **9** (Splitter, 2 tiles wide with a yellow bar). Run one belt into
+either half and put belts leading away from both halves: items alternate left/right and
+keep their lane. To **merge**, feed belts into both halves and give it only one output belt:
+the two inputs take turns. If an output backs up, the splitter sends everything to the other one.
+
+**Not yet:** priority (prefer one output) and filters (send one item type one way). The doc
+lists them with splitters; I'd add them as a later task once there's a UI to set them.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it

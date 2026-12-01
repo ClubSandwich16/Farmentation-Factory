@@ -14,7 +14,7 @@ Controls so far:
 | --- | --- |
 | Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | 1–8, or click it in the bar at the bottom (press again to put it away) |
+| Pick a building | 1–9, or click it in the bar at the bottom (press again to put it away) |
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |

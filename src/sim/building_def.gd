@@ -53,6 +53,11 @@ func swing_ticks() -> int:
 	return maxi(1, roundi(inserter_swing * SimClock.TICK_RATE)) if is_inserter() else 0
 
 
+## Splitters: 2 tiles wide; items from the two belts behind are shared
+## out between the two belts in front, lane by lane.
+@export var splitter: bool = false
+
+
 ## True if this building is an underpass (a belt that goes underground).
 func is_underpass() -> bool:
 	return underground_reach > 0

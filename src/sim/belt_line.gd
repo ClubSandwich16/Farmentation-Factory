@@ -31,6 +31,8 @@ var next: BeltLine
 var next_lane := -1
 ## Where side-loaded items enter `next`, in units from its start.
 var next_pos := 0
+## If this line ends in a splitter: that splitter (it moves the items on).
+var router: BeltSystem.Splitter
 
 
 func _init(p_tiles: Array[Vector2i], p_facing: int, p_speed: int) -> void:
@@ -60,7 +62,7 @@ func link(p_next: BeltLine, p_next_lane: int, p_next_pos: int) -> void:
 ## Advances both lanes by one tick, handing items to `next` where linked.
 func tick() -> void:
 	for i in 2:
-		if next == null:
+		if next == null or router != null:
 			lanes[i].tick(speed)
 		elif next_lane < 0:
 			lanes[i].tick(speed, next.lanes[i])

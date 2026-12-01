@@ -43,6 +43,9 @@
   belts and chests (machines next milestone). They only pick up when the drop side exists and has
   room, drop onto a belt's far lane, and the arm swings smoothly. Save format 4 stores what each arm
   holds and where it is mid-swing. 10 new tests.
+- Splitters (key 9, 2 tiles wide): items from the two belts behind are shared between the two belts
+  in front, lane by lane, alternating. If one output is missing or backed up everything goes to the
+  other, so a splitter with one output belt is a merger (it alternates fairly between inputs). 5 new tests.
 
 ## 2026-11-30
 

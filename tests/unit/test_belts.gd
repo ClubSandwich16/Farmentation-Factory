@@ -442,3 +442,84 @@ func test_would_exit_from_predicts_pairing():
 	assert_eq(w.belts.would_exit_from(Vector2i(0, -3), Facing.NORTH, _under()), Vector2i(0, 0))
 	assert_null(w.belts.would_exit_from(Vector2i(0, -9), Facing.NORTH, _under()), "out of reach")
 	assert_null(w.belts.would_exit_from(Vector2i(0, 3), Facing.NORTH, _under()), "behind: it'd be the entrance")
+
+
+# --- Splitters --------------------------------------------------------------
+
+func _splitter() -> BuildingDef:
+	return data.building(&"splitter")
+
+
+## A north-facing splitter at (0,0)-(1,0), input belts below, output belts above.
+func _splitter_world(inputs: Array, outputs: Array) -> World:
+	var w := World.new(data)
+	w.buildings.place(_splitter(), Vector2i(0, 0), Facing.NORTH)
+	for x in inputs:
+		_lay(w, Vector2i(x, 3), 3, Facing.NORTH)
+	for x in outputs:
+		_lay(w, Vector2i(x, -1), 6, Facing.NORTH)
+	return w
+
+
+func test_splitter_shares_one_input_between_two_outputs():
+	var w := _splitter_world([0], [0, 1])
+	for i in 8:
+		w.belts.add_item(Vector2i(0, 3), BeltLine.LEFT, wheat, 32)
+		_run(w, 8)
+	_run(w, 600)
+	var left := w.belts.spot_at(Vector2i(0, -1)).line
+	var right := w.belts.spot_at(Vector2i(1, -1)).line
+	assert_eq(left.item_count(), 4)
+	assert_eq(right.item_count(), 4)
+	assert_eq(left.lanes[BeltLine.RIGHT].count(), 0, "items keep their lane")
+
+
+func test_splitter_with_one_output_merges_two_inputs():
+	var w := _splitter_world([0, 1], [1])
+	for i in 5:
+		w.belts.add_item(Vector2i(0, 3), BeltLine.LEFT, wheat, 32)
+		w.belts.add_item(Vector2i(1, 3), BeltLine.LEFT, flour, 32)
+		_run(w, 8)
+	_run(w, 1200)
+	var out := w.belts.spot_at(Vector2i(1, -1)).line
+	assert_eq(out.item_count(), 10)
+	var kinds := {}
+	for it in out.lanes[BeltLine.LEFT].items:
+		kinds[it.id] = true
+	assert_eq(kinds.size(), 2, "both inputs got through")
+
+
+func test_splitter_sends_everything_to_the_free_output_when_one_is_full():
+	var w := _splitter_world([0], [0, 1])
+	# Block the right output by making it very short and dead-ended.
+	w.buildings.remove_at(Vector2i(1, -2))
+	for i in 30:
+		w.belts.add_item(Vector2i(0, 3), i % 2, wheat, 32)
+		_run(w, 8)
+	_run(w, 900)
+	var right := w.belts.spot_at(Vector2i(1, -1)).line
+	var left := w.belts.spot_at(Vector2i(0, -1)).line
+	assert_eq(right.item_count(), 8, "one tile: 4 per lane")
+	assert_eq(left.item_count() + right.item_count() + w.belts.spot_at(Vector2i(0, 3)).line.item_count() \
+			+ w.belts.spot_at(Vector2i(0, 0)).line.item_count(), 30, "nothing lost")
+	assert_gt(left.item_count(), 8)
+
+
+func test_splitter_ignores_side_input():
+	var w := _splitter_world([], [0])
+	w.buildings.place(_belt_def(), Vector2i(-1, 0), Facing.EAST)
+	var side := w.belts.spot_at(Vector2i(-1, 0)).line
+	assert_null(side.next)
+
+
+func test_merging_two_full_inputs_alternates_evenly():
+	var w := _splitter_world([0, 1], [1])
+	var out := w.belts.spot_at(Vector2i(1, -1)).line
+	for t in 1200:
+		w.belts.add_item(Vector2i(0, 3), BeltLine.LEFT, wheat, 32)
+		w.belts.add_item(Vector2i(1, 3), BeltLine.LEFT, flour, 32)
+		w.step()
+	var counts := {wheat: 0, flour: 0}
+	for it in out.lanes[BeltLine.LEFT].items:
+		counts[it] += 1
+	assert_almost_eq(counts[wheat], counts[flour], 1)

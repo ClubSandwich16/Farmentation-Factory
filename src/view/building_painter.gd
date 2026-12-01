@@ -22,6 +22,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		if ghost:
 			draw_inserter_arm(ci, rect.get_center(), facing, 0.5, def.color * tint, null, rect.size.x)
 		return
+	if def.splitter:
+		draw_splitter(ci, rect, facing, def.color * tint)
+		return
 	if def.is_belt():
 		draw_belt(ci, rect, facing, def.color * tint)
 		if ghost:
@@ -232,3 +235,30 @@ static func draw_inserter_arm(ci: CanvasItem, center: Vector2, facing: int, t: f
 		draw_item_disc(ci, hand, item.color, 3.6)
 	else:
 		ci.draw_circle(hand, 2.2, color.darkened(0.4))
+
+
+## A splitter: two belt beds side by side with a housing bar across the middle.
+static func draw_splitter(ci: CanvasItem, rect: Rect2, facing: int, color: Color) -> void:
+	var fwd := Vector2(Facing.to_vector(facing))
+	var across := Vector2(absf(fwd.y), absf(fwd.x))
+	var tile := rect.size.x if across.x > 0 else rect.size.y
+	tile *= 0.5
+	for i in 2:
+		var pos := rect.position + across * tile * i
+		var r := Rect2(pos, Vector2(tile, tile))
+		draw_belt(ci, r, facing, color)
+	var along := Vector2(absf(fwd.x), absf(fwd.y))
+	var bar_size := across * (rect.size - Vector2(2, 2)) + along * 10.0
+	var bar := Rect2(rect.get_center() - bar_size * 0.5, bar_size)
+	_box.corner_radius_top_left = 4
+	_box.corner_radius_top_right = 4
+	_box.corner_radius_bottom_left = 4
+	_box.corner_radius_bottom_right = 4
+	_box.border_width_left = 2
+	_box.border_width_top = 2
+	_box.border_width_right = 2
+	_box.border_width_bottom = 2
+	_box.bg_color = Color(0.85, 0.66, 0.22, color.a)
+	_box.border_color = Color(0.45, 0.33, 0.10, color.a)
+	ci.draw_style_box(_box, bar)
+	draw_chevron(ci, rect.get_center(), facing, Color(0.25, 0.18, 0.05, color.a), 7.0)

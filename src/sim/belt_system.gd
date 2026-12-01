@@ -20,6 +20,45 @@ class Spot:
 		index = p_index
 
 
+## Shares items from up to two input lines between up to two output lines.
+## Each lane alternates between the outputs; if one output is missing or
+## full, everything goes to the other (so a splitter with one output merges).
+class Splitter:
+	extends RefCounted
+	## The splitter's two tiles.
+	var halves: Array[Vector2i] = []
+	var facing: int
+	## Lines ending in each half (or null).
+	var inputs: Array[BeltLine] = [null, null]
+	## Lines starting just in front of each half (or null).
+	var outputs: Array[BeltLine] = [null, null]
+	## Per lane: which output gets the next item.
+	var toggle := PackedInt32Array([0, 0])
+	## Per lane: which input goes first (passes to the other input after each
+	## item, so two full inputs merge evenly).
+	var first_input := PackedInt32Array([0, 0])
+
+	## Moves items waiting at the end of the inputs onto the outputs.
+	func route() -> void:
+		for lane in 2:
+			for k in 2:
+				var side := (first_input[lane] + k) % 2
+				var inl := inputs[side]
+				if inl == null:
+					continue
+				var from := inl.lanes[lane]
+				if from.count() == 0 or from.gaps[0] > 0:
+					continue
+				for t in 2:
+					var o := (toggle[lane] + t) % 2
+					var out := outputs[o]
+					if out and out.lanes[lane]._accept(from.items[0], 0):
+						from.remove_at(0)
+						toggle[lane] = 1 - o
+						first_input[lane] = 1 - side
+						break
+
+
 var _grid: BuildingGrid
 var _lines: Array[BeltLine] = []
 var _spots: Dictionary[Vector2i, Spot] = {}
@@ -28,6 +67,7 @@ var _tunnels: Dictionary[Vector2i, Vector2i] = {}
 ## Exit tile -> entrance tile.
 var _tunnel_back: Dictionary[Vector2i, Vector2i] = {}
 var _belts: Dictionary[Vector2i, PlacedBuilding] = {}
+var _splitters: Array[Splitter] = []
 var _dirty := true
 
 
@@ -192,6 +232,8 @@ func tick(_world: World) -> void:
 	# line behind tries to hand an item over: belts stay packed across joins.
 	for line in _lines:
 		line.tick()
+	for s in _splitters:
+		s.route()
 
 
 func _refresh() -> void:
@@ -265,7 +307,8 @@ func _rebuild_lines() -> void:
 	var underpasses: Array[PlacedBuilding] = []
 	for b: PlacedBuilding in _grid.buildings.values():
 		if b.def.is_belt():
-			_belts[b.origin] = b
+			for t in b.tiles():
+				_belts[t] = b
 			if b.def.is_underpass():
 				underpasses.append(b)
 	_tunnels = pair_underpasses(underpasses)
@@ -333,7 +376,40 @@ func _rebuild_lines() -> void:
 			var target_left := Vector2i(Vector2(tf.y, -tf.x))
 			var lane := BeltLine.LEFT if end == target_tile + target_left else BeltLine.RIGHT
 			line.link(target.line, lane, target.index * BeltLane.UNITS_PER_TILE + (BeltLane.UNITS_PER_TILE >> 1))
+	_build_splitters()
 	_lines = _downstream_first(built)
+
+
+func _build_splitters() -> void:
+	_splitters.clear()
+	var seen := {}
+	for tile: Vector2i in _belts:
+		var b := _belts[tile]
+		if not b.def.splitter or seen.has(b.uid):
+			continue
+		seen[b.uid] = true
+		var sp := Splitter.new()
+		sp.facing = b.facing
+		sp.halves = b.tiles()
+		var f := Facing.to_vector(b.facing)
+		for i in 2:
+			var inside: Spot = _spots.get(sp.halves[i])
+			if inside and inside.index == inside.line.tiles.size() - 1:
+				sp.inputs[i] = inside.line
+				inside.line.router = sp
+				for lane in inside.line.lanes:
+					lane.end_margin = 0
+			var out: Spot = _spots.get(sp.halves[i] + f)
+			if out and out.index == 0 and out.line.facing == b.facing and not out.line.is_curve():
+				sp.outputs[i] = out.line
+		# For tick ordering only: inputs come after an output.
+		for i in 2:
+			if sp.inputs[i]:
+				sp.inputs[i].next = sp.outputs[0] if sp.outputs[0] else sp.outputs[1]
+		_splitters.append(sp)
+	# Keep a stable order for determinism.
+	_splitters.sort_custom(func(a: Splitter, b: Splitter) -> bool:
+		return a.halves[0].y < b.halves[0].y or (a.halves[0].y == b.halves[0].y and a.halves[0].x < b.halves[0].x))
 
 
 ## Orders lines so each comes before the line that feeds it (where loops allow).
@@ -362,6 +438,10 @@ func _feeds_into(from: Vector2i, to: Vector2i) -> bool:
 	var b := _belts[to]
 	if from + Facing.to_vector(a.facing) != to or b.facing == Facing.turn(a.facing, 2):
 		return false
+	if a.def.splitter and a != b:
+		return false  # Splitters pass items on themselves.
+	if b.def.splitter and a.facing != b.facing:
+		return false  # Splitters only take items from straight behind.
 	if a.def.is_underpass() and not _tunnel_back.has(from):
 		return false  # Entrances (paired or not) send items down, not out the front.
 	if b.def.is_underpass() and _tunnel_back.has(to) and b.facing == a.facing:
