@@ -35,3 +35,26 @@ static func lines_for(world: World, b: PlacedBuilding) -> PackedStringArray:
 		out.append("In %d/s · out %d/s · pipe network of %d" % [roundi(net.rate_in), roundi(net.rate_out), net.members.size()])
 		out.append("Network can pass up to %d/s" % roundi(net.throughput()))
 	return out
+
+
+## Fluid lines for a machine with pipe ports: what it draws in at the back
+## and pushes out at the front, and whether pipes are connected.
+static func machine_lines(world: World, b: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var r := b.machine.recipe
+	if r == null or not b.def.fluid_ports:
+		return out
+	var fin := r.fluid_in()
+	if fin:
+		var net := world.fluids.input_network(b)
+		var note := "" if net else "  (pipe it into the back)"
+		if net and net.fluid and net.fluid != fin.fluid:
+			note = "  (the back pipe holds %s)" % net.fluid.display_name
+		out.append("%s in: %d / %d%s" % [fin.fluid.display_name, roundi(b.machine.fluid_in), roundi(fin.amount * MachineSystem.FLUID_BUFFER_CRAFTS), note])
+	var fout := r.fluid_out()
+	if fout:
+		var net := world.fluids.output_network(b)
+		var full := b.machine.fluid_out + fout.amount > fout.amount * MachineSystem.FLUID_BUFFER_CRAFTS
+		var note := "  (pipe it away from the front)" if net == null else ("  (stuck: the front pipe is full)" if full else "")
+		out.append("%s out: %d%s" % [fout.fluid.display_name, roundi(b.machine.fluid_out), note])
+	return out

@@ -137,3 +137,38 @@ water in it; joining a full and an empty line evens them out.
   pipes can cross belts. Say if you want it soon.
 - **One fluid per network.** There's only water so far; when two fluids could meet, should the
   game refuse the connection (Factorio) or let the bigger one win (what it does now)?
+
+## 6. The wet mill: steep tank, wet grinder, centrifuge, dryer (M4)
+
+**What changed:** a **Wet mill** tab with four machines that use pipes. Each has two pipe stubs:
+**grey at the back = fluid in, blue at the front = fluid out**; pipes only join at those edges.
+Items still go in and out with inserters as before.
+
+| Machine | Recipe (placeholder numbers) |
+| --- | --- |
+| Steep tank (3x3) | 10 corn + 40 water → 10 steeped corn + 20 steepwater, 12 s |
+| Wet grinder (2x2) | 5 steeped corn + 10 water → 1 germ + 1 fiber + 30 mill starch, 4 s |
+| Centrifuge (2x2) | 30 mill starch → 1 gluten + 20 starch slurry, 3 s |
+| Dryer (2x3) | 20 starch slurry → 3 starch, 3 s · or 2 gluten → 1 gluten meal, 2 s |
+
+So 10 corn ends up as about 6 starch, 1 gluten (meal after drying), 1 germ, 1 fiber and
+steepwater, roughly the shares a real mill gets. You'll know the real numbers; they're all in
+`data/recipes/*.tres`.
+
+**Try it:** water pump → pipe → steep tank (back). Pipe the steep tank's front into a storage
+tank for the steepwater. Feed corn with an inserter, take steeped corn out with another into the
+wet grinder (water piped into its back too). Pipe the wet grinder's front straight into the
+centrifuge's back, the centrifuge's front into the dryer's back. Starch comes out of the dryer.
+Hover any machine: it shows its fluid buffers and says if a pipe is missing or full.
+
+**Co-products bite:** if the steepwater has nowhere to go, the steep tank stops after two crafts.
+Same for mill starch. Germ and fiber pile up in the wet grinder's output until an inserter takes
+them. Using them (oil press, gluten feed) is the next task.
+
+There's a 6th contract, *The first wet mill*: 30 starch and 5 gluten meal.
+
+**Your call**
+
+- **No heat or power:** the dryer just dries. Real dryers burn gas; the roadmap has no power
+  system. Should the dryer need fuel (logs, later gas), or keep it simple?
+- **Steeping takes 12 s,** not 30-40 hours. Fine for a game, or slower steeps that need more tanks?

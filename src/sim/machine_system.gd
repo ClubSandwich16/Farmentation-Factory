@@ -3,16 +3,26 @@ extends SimSystem
 ## Runs crafting machines. A machine starts a craft when its input holds
 ## every ingredient and its output has room for every product; the craft
 ## then takes the recipe's time divided by the machine's crafting speed.
+##
+## Recipes with fluids: the machine draws its fluid ingredient from the pipe
+## network at its back into a small buffer (two crafts' worth), and pushes
+## its fluid product into the network at its front. If the product can't
+## get out, the buffer fills and the machine stops, like a full output.
+
+## Fluid buffers hold this many crafts' worth.
+const FLUID_BUFFER_CRAFTS := 2.0
 
 var _grid: BuildingGrid
 var _data: GameData
+var _fluids: FluidSystem
 var _machines: Array[PlacedBuilding] = []
 var _dirty := true
 
 
-func _init(grid: BuildingGrid, data: GameData) -> void:
+func _init(grid: BuildingGrid, data: GameData, fluids: FluidSystem = null) -> void:
 	_grid = grid
 	_data = data
+	_fluids = fluids
 	_grid.changed.connect(_mark_dirty)
 
 
@@ -38,6 +48,8 @@ func set_recipe(b: PlacedBuilding, recipe: RecipeDef) -> void:
 	m.recipe = recipe_for(b)
 	m.crafting = false
 	m.progress = 0
+	m.fluid_in = 0.0
+	m.fluid_out = 0.0
 	for pair: Array in m.input.summary():
 		var item: ItemDef = pair[0]
 		var needed := false
@@ -70,6 +82,7 @@ func _step(b: PlacedBuilding) -> void:
 	var r := m.recipe
 	if r == null:
 		return
+	_move_fluids(b, r)
 	if not m.crafting:
 		for a in r.inputs:
 			if m.input.count(a.item) < a.amount:
@@ -77,13 +90,43 @@ func _step(b: PlacedBuilding) -> void:
 		for a in r.outputs:
 			if m.output.space_for(a.item) < a.amount:
 				return
+		var fin := r.fluid_in()
+		if fin and m.fluid_in < fin.amount - 0.0001:
+			return
+		var fout := r.fluid_out()
+		if fout and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001:
+			return
 		for a in r.inputs:
 			m.input.remove(a.item, a.amount)
+		if fin:
+			m.fluid_in = maxf(0.0, m.fluid_in - fin.amount)
 		m.crafting = true
 		m.progress = 0
 	m.progress += roundi(b.def.crafting_speed * 1000.0)
 	if m.progress >= r.ticks() * 1000:
 		for a in r.outputs:
 			m.output.insert(a.item, a.amount)
+		if r.fluid_out():
+			m.fluid_out += r.fluid_out().amount
 		m.crafting = false
 		m.progress = 0
+
+
+## Tops up the fluid ingredient from the back pipe and pushes the fluid
+## product into the front pipe.
+func _move_fluids(b: PlacedBuilding, r: RecipeDef) -> void:
+	if _fluids == null or not b.def.fluid_ports:
+		return
+	var m := b.machine
+	var fin := r.fluid_in()
+	if fin:
+		var want := fin.amount * FLUID_BUFFER_CRAFTS - m.fluid_in
+		if want > 0.0:
+			var net := _fluids.input_network(b)
+			if net and net.fluid == fin.fluid:
+				m.fluid_in += net.take(want)
+	var fout := r.fluid_out()
+	if fout and m.fluid_out > 0.0:
+		var net := _fluids.output_network(b)
+		if net:
+			m.fluid_out -= net.add(fout.fluid, m.fluid_out)

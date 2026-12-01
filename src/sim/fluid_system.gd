@@ -145,6 +145,10 @@ func share_of(b: PlacedBuilding) -> Array:
 ## Pipes, tanks and sprinklers connect on every outer edge; a water pump
 ## only at its front; a pump at its front and back.
 static func has_connection(b: PlacedBuilding, tile: Vector2i, dir: Vector2i) -> bool:
+	if b.def.fluid_ports:
+		# Machines: in along the back edge, out along the front edge.
+		var fwd := Facing.to_vector(b.facing)
+		return (dir == fwd or dir == -fwd) and not b.tiles().has(tile + dir)
 	if not b.def.is_fluid():
 		return false
 	match b.def.fluid_role:
@@ -165,6 +169,25 @@ func neighbour(b: PlacedBuilding, tile: Vector2i, dir: Vector2i) -> PlacedBuildi
 	if other == null or other == b or not has_connection(other, tile + dir, -dir):
 		return null
 	return other
+
+
+## The network piped into a machine's back edge (its fluid input), or null.
+func input_network(b: PlacedBuilding) -> Network:
+	return _port_network(b, -Facing.to_vector(b.facing))
+
+
+## The network piped to a machine's front edge (its fluid output), or null.
+func output_network(b: PlacedBuilding) -> Network:
+	return _port_network(b, Facing.to_vector(b.facing))
+
+
+func _port_network(b: PlacedBuilding, dir: Vector2i) -> Network:
+	_rebuild_if_dirty()
+	for t in b.tiles():
+		var other := neighbour(b, t, dir)
+		if other and other.def.fluid_capacity > 0.0:
+			return _by_uid.get(other.uid)
+	return null
 
 
 ## Which sides of a 1x1 fluid building connect to something: a bit per

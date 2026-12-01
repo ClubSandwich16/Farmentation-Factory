@@ -103,6 +103,11 @@ func footprint(rotation: int) -> Vector2i:
 @export var irrigation_radius: int = 0
 
 
+## Machines: true if pipes connect to it, fluid in at the back edge and
+## fluid out at the front edge (for recipes with fluids).
+@export var fluid_ports: bool = false
+
+
 ## True if this building is part of fluid handling at all.
 func is_fluid() -> bool:
 	return fluid_role != &""

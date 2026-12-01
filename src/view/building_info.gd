@@ -90,6 +90,7 @@ func _process(_delta: float) -> void:
 			lines.append("Waiting for ingredients")
 		lines.append("In: " + _contents(b.machine.input))
 		lines.append("Out: " + _contents(b.machine.output))
+		lines.append_array(FluidInfo.machine_lines(_world, b))
 	elif recipes.is_empty():
 		lines.append("Storage. Holds items (coming with M1).")
 	else:

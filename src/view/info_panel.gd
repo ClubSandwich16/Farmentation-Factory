@@ -168,6 +168,7 @@ func _refresh() -> void:
 		lines.append("")
 		lines.append("Input:  " + BuildingInfo._contents(b.machine.input))
 		lines.append("Output: " + BuildingInfo._contents(b.machine.output))
+		lines.append_array(FluidInfo.machine_lines(_world, b))
 	elif b.def.contract_board:
 		var c := _world.contracts.active()
 		if c == null:

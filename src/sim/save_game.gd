@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 13
+const FORMAT_VERSION := 14
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -38,13 +38,16 @@ static func to_dict(world: World) -> Dictionary:
 			entry["setting"] = String(b.setting)
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
-		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0):
+		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0 \
+				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0):
 			entry["machine"] = {
 				"in": b.machine.input.to_data(),
 				"out": b.machine.output.to_data(),
 				"crafting": b.machine.crafting,
 				"progress": b.machine.progress,
 			}
+			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0:
+				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001)]
 		if b.def.fluid_capacity > 0.0:
 			var share := world.fluids.share_of(b)
 			if share[0] != null and share[1] > 0.0:
@@ -189,6 +192,14 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			b.machine.recipe = world.machines.recipe_for(b)
 			b.machine.crafting = md.get("crafting") == true and b.machine.recipe != null
 			b.machine.progress = maxi(0, _as_int(md.get("progress"), 0)) if b.machine.crafting else 0
+			var mf: Variant = md.get("fluid")
+			if mf is Array and (mf as Array).size() == 2 and b.machine.recipe:
+				var fin := b.machine.recipe.fluid_in()
+				var fout := b.machine.recipe.fluid_out()
+				if fin and (mf[0] is float or mf[0] is int):
+					b.machine.fluid_in = clampf(float(mf[0]), 0.0, fin.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
+				if fout and (mf[1] is float or mf[1] is int):
+					b.machine.fluid_out = clampf(float(mf[1]), 0.0, fout.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
 		var fl: Variant = raw_e.get("fluid")
 		if b.def.fluid_capacity > 0.0 and fl is Array and (fl as Array).size() == 2:
 			var fdef := world.data.fluid(StringName(str(fl[0])))
@@ -294,6 +305,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		13:
+			# Format 14 added optional machine "fluid" [in buffer, out buffer].
+			pass
 		12:
 			# Format 13 added optional "fluid" [id, amount] on pipes and tanks.
 			pass

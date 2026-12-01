@@ -41,8 +41,15 @@ func _draw() -> void:
 			var c := rect.get_center()
 			match b.def.fluid_role:
 				&"pipe":
+					# A dark edge under the fluid so pale fluids still show on grey pipes.
 					var mask := fluids.connection_mask(b)
-					var w := ts * 0.14
+					var w := ts * 0.16
+					var edge := net.fluid.color.darkened(0.55)
+					edge.a = col.a
+					for f in 4:
+						if mask & (1 << f):
+							draw_line(c, c + Vector2(Facing.to_vector(f)) * ts * 0.5, edge, w + 2.0)
+					draw_circle(c, w * 0.9 + 1.0, edge)
 					for f in 4:
 						if mask & (1 << f):
 							draw_line(c, c + Vector2(Facing.to_vector(f)) * ts * 0.5, col, w)

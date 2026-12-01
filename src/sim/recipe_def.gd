@@ -17,6 +17,20 @@ extends Resource
 @export var inputs: Array[ItemAmount] = []
 ## More than one output = co-products, which are always made together.
 @export var outputs: Array[ItemAmount] = []
+## Fluid ingredient (at most one), piped into the machine's back.
+@export var fluid_inputs: Array[FluidAmount] = []
+## Fluid product (at most one), piped out of the machine's front.
+@export var fluid_outputs: Array[FluidAmount] = []
+
+
+## The fluid ingredient, or null.
+func fluid_in() -> FluidAmount:
+	return fluid_inputs[0] if not fluid_inputs.is_empty() else null
+
+
+## The fluid product, or null.
+func fluid_out() -> FluidAmount:
+	return fluid_outputs[0] if not fluid_outputs.is_empty() else null
 
 
 ## Craft time in simulation ticks (rounded up, at least 1).
@@ -29,7 +43,11 @@ func describe() -> String:
 	var ins := PackedStringArray()
 	for a in inputs:
 		ins.append(a.describe())
+	for f in fluid_inputs:
+		ins.append(f.describe())
 	var outs := PackedStringArray()
 	for a in outputs:
 		outs.append(a.describe())
+	for f in fluid_outputs:
+		outs.append(f.describe())
 	return "%s → %s (%s s)" % [" + ".join(ins), " + ".join(outs), str(snappedf(time, 0.1))]

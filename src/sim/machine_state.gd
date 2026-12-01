@@ -12,6 +12,10 @@ var output := Inventory.new(OUTPUT_SLOTS)
 var recipe: RecipeDef
 ## True while a craft is under way (ingredients already used).
 var crafting := false
+## Fluid ingredient waiting inside (of the recipe's fluid input).
+var fluid_in := 0.0
+## Fluid product waiting to be piped out (of the recipe's fluid output).
+var fluid_out := 0.0
 ## Progress of the current craft, in units of 1/1000 tick so slow
 ## machines (speed below 1) still count exactly.
 var progress := 0

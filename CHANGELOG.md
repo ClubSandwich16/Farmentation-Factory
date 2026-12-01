@@ -50,6 +50,16 @@
   pipes and tanks; pumps spin and sprinklers spray when working. Hover or click for level, flow in/out
   and throughput. Fluids are data (`data/fluids/`, `FluidDef`). Save format 13 stores each pipe's and
   tank's share. 12 new tests.
+- The wet mill (M4): a new Wet mill tab with the steep tank (3x3), wet grinder, centrifuge (2x2 each)
+  and dryer (2x3). Machines with pipe ports take fluid in at their back edge and pipe fluid out of their
+  front edge (grey and blue stubs), with buffers of two crafts. Recipes can now have one fluid in and
+  one fluid out (`FluidAmount`). Chain: steep corn (10 corn + 40 water -> 10 steeped corn + 20
+  steepwater, 12 s); wet grind (5 steeped corn + 10 water -> 1 germ + 1 fiber + 30 mill starch);
+  separate (30 mill starch -> 1 gluten + 20 starch slurry); dry starch (20 slurry -> 3 starch); dry
+  gluten (2 gluten -> 1 gluten meal). New fluids: steepwater, mill starch, starch slurry. New items:
+  steeped corn, germ, fiber, gluten, gluten meal, starch. A fluid product that can't be piped away
+  stalls the machine. Contract 6: 30 starch and 5 gluten meal. Save format 14 stores machine fluid
+  buffers. 9 new tests.
 
 ## 2026-12-01
 

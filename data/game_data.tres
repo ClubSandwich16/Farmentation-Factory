@@ -60,6 +60,26 @@
 [ext_resource type="Resource" path="res://data/buildings/tank.tres" id="49_tank"]
 [ext_resource type="Resource" path="res://data/buildings/sprinkler.tres" id="50_sprinkler"]
 
+[ext_resource type="Resource" path="res://data/fluids/steepwater.tres" id="61_wm"]
+[ext_resource type="Resource" path="res://data/fluids/mill_starch.tres" id="62_wm"]
+[ext_resource type="Resource" path="res://data/fluids/starch_slurry.tres" id="63_wm"]
+[ext_resource type="Resource" path="res://data/items/steeped_corn.tres" id="64_wm"]
+[ext_resource type="Resource" path="res://data/items/germ.tres" id="65_wm"]
+[ext_resource type="Resource" path="res://data/items/fiber.tres" id="66_wm"]
+[ext_resource type="Resource" path="res://data/items/gluten.tres" id="67_wm"]
+[ext_resource type="Resource" path="res://data/items/gluten_meal.tres" id="68_wm"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="69_wm"]
+[ext_resource type="Resource" path="res://data/buildings/steep_tank.tres" id="70_wm"]
+[ext_resource type="Resource" path="res://data/buildings/wet_grinder.tres" id="71_wm"]
+[ext_resource type="Resource" path="res://data/buildings/centrifuge.tres" id="72_wm"]
+[ext_resource type="Resource" path="res://data/buildings/dryer.tres" id="73_wm"]
+[ext_resource type="Resource" path="res://data/recipes/steep_corn.tres" id="74_wm"]
+[ext_resource type="Resource" path="res://data/recipes/wet_grind.tres" id="75_wm"]
+[ext_resource type="Resource" path="res://data/recipes/separate_starch.tres" id="76_wm"]
+[ext_resource type="Resource" path="res://data/recipes/dry_starch.tres" id="77_wm"]
+[ext_resource type="Resource" path="res://data/recipes/dry_gluten.tres" id="78_wm"]
+[ext_resource type="Resource" path="res://data/contracts/first_starch.tres" id="79_wm"]
+
 [sub_resource type="Resource" id="Resource_sudy3"]
 script = ExtResource("33_pg0xh")
 item = ExtResource("7_1qin8")
@@ -72,11 +92,11 @@ amount = 8
 
 [resource]
 script = ExtResource("24_8ri8c")
-items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7"), ExtResource("28_wjy3c")])
-recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl"), ExtResource("35_o0qo7")])
-buildings = Array[ExtResource("1_r4uws")]([ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("10_4dg1r"), ExtResource("9_t72jb"), ExtResource("4_028tp"), ExtResource("11_sudy3"), ExtResource("12_d2i17"), ExtResource("3_xbtbc"), ExtResource("5_t72jb"), ExtResource("13_wjy3c"), ExtResource("14_o0qo7"), ExtResource("2_4ls4r"), ExtResource("8_028tp"), ExtResource("15_h7ofl"), ExtResource("48_wpump"), ExtResource("46_pipe"), ExtResource("47_pump"), ExtResource("49_tank"), ExtResource("50_sprinkler")])
+items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7"), ExtResource("28_wjy3c"), ExtResource("64_wm"), ExtResource("65_wm"), ExtResource("66_wm"), ExtResource("67_wm"), ExtResource("68_wm"), ExtResource("69_wm")])
+recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl"), ExtResource("35_o0qo7"), ExtResource("74_wm"), ExtResource("75_wm"), ExtResource("76_wm"), ExtResource("77_wm"), ExtResource("78_wm")])
+buildings = Array[ExtResource("1_r4uws")]([ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("10_4dg1r"), ExtResource("9_t72jb"), ExtResource("4_028tp"), ExtResource("11_sudy3"), ExtResource("12_d2i17"), ExtResource("3_xbtbc"), ExtResource("5_t72jb"), ExtResource("13_wjy3c"), ExtResource("14_o0qo7"), ExtResource("2_4ls4r"), ExtResource("8_028tp"), ExtResource("15_h7ofl"), ExtResource("48_wpump"), ExtResource("46_pipe"), ExtResource("47_pump"), ExtResource("49_tank"), ExtResource("50_sprinkler"), ExtResource("70_wm"), ExtResource("71_wm"), ExtResource("72_wm"), ExtResource("73_wm")])
 crops = Array[ExtResource("11_y2ecj")]([ExtResource("12_hk146"), ExtResource("13_ct2cd")])
-contracts = Array[ExtResource("16_8ri8c")]([ExtResource("17_qqbc6"), ExtResource("18_o8amu"), ExtResource("19_8380n"), ExtResource("20_rrd11"), ExtResource("21_swdpf")])
-fluids = Array[ExtResource("44_fluiddef")]([ExtResource("45_water")])
+contracts = Array[ExtResource("16_8ri8c")]([ExtResource("17_qqbc6"), ExtResource("18_o8amu"), ExtResource("19_8380n"), ExtResource("20_rrd11"), ExtResource("21_swdpf"), ExtResource("79_wm")])
+fluids = Array[ExtResource("44_fluiddef")]([ExtResource("45_water"), ExtResource("61_wm"), ExtResource("62_wm"), ExtResource("63_wm")])
 deposits = Array[ExtResource("40_depdef")]([ExtResource("41_trees"), ExtResource("42_stone"), ExtResource("43_clay")])
 starting_items = Array[ExtResource("33_pg0xh")]([SubResource("Resource_sudy3"), SubResource("Resource_d2i17")])

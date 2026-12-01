@@ -144,6 +144,41 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var o := back_edge + fwd * k * 3.0
 				ci.draw_line(o - sd, o + sd, dark, 1.5)
 			ci.draw_circle(c + fwd * short * 0.1, short * 0.16, light)
+		&"steep_tank":
+			# Three round vats of corn soaking in water.
+			for k in 3:
+				var vc := body.position + Vector2(body.size.x * (0.2 + 0.3 * k), body.size.y * 0.5)
+				var vr := minf(body.size.x * 0.13, body.size.y * 0.38)
+				ci.draw_circle(vc, vr, light)
+				ci.draw_circle(vc, vr * 0.72, Color(0.75, 0.65, 0.35) * tint)
+				ci.draw_arc(vc, vr, 0, TAU, 24, dark, 2.0)
+		&"wet_grinder":
+			# Two grinding plates side by side.
+			var sd := Vector2(-fwd.y, fwd.x) * short * 0.2
+			for k in [-1, 1]:
+				ci.draw_circle(c + sd * k, short * 0.2, light)
+				ci.draw_arc(c + sd * k, short * 0.2, 0, TAU, 24, dark, 2.0)
+				ci.draw_circle(c + sd * k, short * 0.05, dark)
+		&"centrifuge":
+			# A bowl with a swirl.
+			ci.draw_circle(c, short * 0.36, light)
+			ci.draw_arc(c, short * 0.36, 0, TAU, 32, dark, 2.0)
+			for k in 3:
+				ci.draw_arc(c, short * (0.1 + 0.08 * k), TAU * k / 3.0, TAU * k / 3.0 + PI, 16, dark, 1.5)
+		&"dryer":
+			# A long drum with hoops, lying along the building.
+			var drum := body.grow(-6)
+			var along := Vector2(absf(fwd.x), absf(fwd.y))
+			if body.size.x > body.size.y:
+				along = Vector2(1, 0)
+			elif body.size.y > body.size.x:
+				along = Vector2(0, 1)
+			ci.draw_rect(drum, light)
+			for k in 4:
+				var t := (k + 1) / 5.0
+				var p := drum.position + drum.size * along * t
+				var q := p + drum.size * (Vector2.ONE - along)
+				ci.draw_line(p, q, dark, 2.0)
 		&"sprinkler":
 			# A post with a spinning head.
 			ci.draw_circle(c, short * 0.22, light)
@@ -152,6 +187,15 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		_:
 			pass
 
+	if def.fluid_ports:
+		# Pipe stubs: fluid in at the back edge, out at the front edge.
+		var half := body.size * 0.5
+		var reach := absf(fwd.x) * half.x + absf(fwd.y) * half.y
+		var stub := Color(0.55, 0.58, 0.62) * tint
+		ci.draw_line(c - fwd * (reach - 4.0), c - fwd * (reach + 2.0), stub.darkened(0.3), 9.0)
+		ci.draw_line(c - fwd * (reach - 4.0), c - fwd * (reach + 2.0), stub, 6.0)
+		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), stub.darkened(0.3), 9.0)
+		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), Color(0.45, 0.7, 0.95) * tint, 6.0)
 	if def.rotatable:
 		_draw_facing_arrow(ci, body, facing, dark)
 

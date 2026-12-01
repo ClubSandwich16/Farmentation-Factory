@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="2_starch"]
+[ext_resource type="Resource" path="res://data/items/gluten_meal.tres" id="3_gm"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="4_corn"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+
+[sub_resource type="Resource" id="req_starch"]
+script = ExtResource("1_ia")
+item = ExtResource("2_starch")
+amount = 30
+
+[sub_resource type="Resource" id="req_gm"]
+script = ExtResource("1_ia")
+item = ExtResource("3_gm")
+amount = 5
+
+[sub_resource type="Resource" id="rew_corn"]
+script = ExtResource("1_ia")
+item = ExtResource("4_corn")
+amount = 40
+
+[resource]
+script = ExtResource("5_cd")
+id = &"first_starch"
+title = "The first wet mill"
+description = "A laundry and a feed mill both want what corn really holds: starch for one, gluten meal for the other."
+requirements = Array[ExtResource("1_ia")]([SubResource("req_starch"), SubResource("req_gm")])
+rewards = Array[ExtResource("1_ia")]([SubResource("rew_corn")])

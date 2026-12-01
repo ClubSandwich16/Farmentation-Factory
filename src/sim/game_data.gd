@@ -78,7 +78,7 @@ func crop(id: StringName) -> CropDef:
 
 
 ## Building menu tabs, in order: [category id, title].
-const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"fluids", "Fluids"], [&"storage", "Storage"]]
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"fluids", "Fluids"], [&"storage", "Storage"]]
 
 
 ## Buildings in one menu category, in data order.
@@ -132,6 +132,17 @@ func problems() -> PackedStringArray:
 			out.append("Recipe %s makes nothing." % r.id)
 		if not categories.has(r.category):
 			out.append("Recipe %s needs a '%s' building, but none has that category." % [r.id, r.category])
+		if r.fluid_inputs.size() > 1 or r.fluid_outputs.size() > 1:
+			out.append("Recipe %s has more than one fluid in or out (machines have one port each)." % r.id)
+		for f in r.fluid_inputs + r.fluid_outputs:
+			if f == null or f.fluid == null or fluid(f.fluid.id) != f.fluid or f.amount <= 0.0:
+				out.append("Recipe %s has a fluid that isn't in the fluids list, or no amount." % r.id)
+		if not (r.fluid_inputs.is_empty() and r.fluid_outputs.is_empty()):
+			var piped := false
+			for b in buildings:
+				piped = piped or (b.fluid_ports and b.crafting_categories.has(r.category))
+			if not piped:
+				out.append("Recipe %s uses fluids, but no '%s' building has pipe ports." % [r.id, r.category])
 		for a in r.inputs + r.outputs:
 			if a == null or a.item == null:
 				out.append("Recipe %s has an empty ingredient." % r.id)
