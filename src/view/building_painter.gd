@@ -28,6 +28,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.road:
 		draw_road(ci, rect, 0b1111 if ghost else 0, def.color * tint)
 		return
+	if def.rail:
+		draw_rail(ci, rect, (1 << Facing.NORTH) | (1 << Facing.SOUTH) if ghost else 0, def.color * tint)
+		return
 	if def.fluid_role == &"pipe":
 		# Placed pipes are drawn with their real connections by BuildingsView.
 		draw_pipe(ci, rect, 0b1111 if ghost else 0, def.color * tint)
@@ -431,3 +434,66 @@ static func draw_road(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> v
 		if mask & (1 << f):
 			var d := Vector2(Facing.to_vector(f))
 			ci.draw_line(c + d * half * 0.15, c + d * half * 0.65, line, 2.0)
+
+
+## Rail gauge (distance between the two rails) as a fraction of a tile.
+const RAIL_GAUGE := 0.42
+const RAIL_STEEL := Color(0.72, 0.74, 0.78)
+
+
+## A rail tile. Every pair of linked sides (`mask`, a bit per Facing) is a
+## way through: opposite sides a straight, sides at right angles a curve
+## round the corner between them. No links: a short straight.
+static func draw_rail(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> void:
+	var sides: Array[int] = []
+	for f in 4:
+		if mask & (1 << f):
+			sides.append(f)
+	if sides.is_empty():
+		sides = [Facing.WEST, Facing.EAST]
+	elif sides.size() == 1:
+		sides.append((sides[0] + 2) % 4)  # A dead end draws as a straight stub.
+	var ties := color
+	var steel := RAIL_STEEL * Color(1, 1, 1, color.a)
+	# Sleepers first, under both pairs, then the steel on top.
+	for pass_i in 2:
+		for i in sides.size():
+			for j in range(i + 1, sides.size()):
+				_rail_piece(ci, rect, sides[i], sides[j], ties, steel, pass_i == 0)
+	if mask != 0 and sides.size() == 2 and (mask & (mask - 1)) == 0:
+		# Buffer stop at a dead end.
+		var d := Vector2(Facing.to_vector(sides[1]))
+		var c := rect.get_center() + d * rect.size.x * 0.3
+		var side := Vector2(-d.y, d.x)
+		ci.draw_line(c - side * rect.size.x * 0.3, c + side * rect.size.x * 0.3, Color(0.85, 0.2, 0.15) * Color(1, 1, 1, color.a), 4.0)
+
+
+static func _rail_piece(ci: CanvasItem, rect: Rect2, a: int, b: int, ties: Color, steel: Color, sleepers: bool) -> void:
+	var ts := rect.size.x
+	var c := rect.get_center()
+	var da := Vector2(Facing.to_vector(a))
+	var db := Vector2(Facing.to_vector(b))
+	var g := ts * RAIL_GAUGE * 0.5
+	if da == -db:
+		var side := Vector2(-da.y, da.x)
+		if sleepers:
+			for k in 3:
+				var p := c + da * ts * (-0.33 + 0.33 * k)
+				ci.draw_line(p - side * (g + 4), p + side * (g + 4), ties, 4.0)
+		else:
+			for s in [-1, 1]:
+				ci.draw_line(c - da * ts * 0.5 + side * g * s, c + da * ts * 0.5 + side * g * s, steel, 2.0)
+		return
+	# A curve round the corner between sides a and b: a quarter circle
+	# centred on that corner of the tile, from one edge midpoint to the other.
+	var corner := c + (da + db) * ts * 0.5
+	var a0 := (c + da * ts * 0.5 - corner).angle()
+	var a_end := a0 + angle_difference(a0, (c + db * ts * 0.5 - corner).angle())
+	var r := ts * 0.5
+	if sleepers:
+		for k in 3:
+			var dir := Vector2.from_angle(lerpf(a0, a_end, (k + 0.5) / 3.0))
+			ci.draw_line(corner + dir * (r - g - 4), corner + dir * (r + g + 4), ties, 4.0)
+	else:
+		ci.draw_arc(corner, r - g, a0, a_end, 12, steel, 2.0)
+		ci.draw_arc(corner, r + g, a0, a_end, 12, steel, 2.0)

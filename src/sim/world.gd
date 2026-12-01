@@ -29,6 +29,8 @@ var contracts: ContractSystem
 var fluids: FluidSystem
 ## Roads, truck stops and trucks.
 var trucks: TruckSystem
+## Rail track (trains come in M5).
+var rails: RailSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -68,6 +70,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(fluids)
 	trucks = TruckSystem.new(buildings)
 	add_system(trucks)
+	rails = RailSystem.new(buildings)
 	field_tools = FieldToolSystem.new(buildings, fields, crops, belts, data)
 	add_system(field_tools)
 	for a in data.starting_items:
@@ -107,10 +110,10 @@ func till(tile: Vector2i) -> bool:
 
 
 ## True if the farmer can't walk onto `tile`: water, or a building that
-## isn't a belt, underpass or road.
+## isn't a belt, underpass, road or rail.
 func blocks_walking(tile: Vector2i) -> bool:
 	var b := buildings.building_at(tile)
-	if b != null and not b.def.is_belt() and not b.def.road:
+	if b != null and not b.def.is_belt() and not b.def.road and not b.def.rail:
 		return true
 	return terrain.ground_at(tile) == Terrain.Ground.WATER
 

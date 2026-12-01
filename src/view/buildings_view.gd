@@ -31,6 +31,9 @@ func _draw() -> void:
 			if spot and spot.index == 0 and spot.line.is_curve():
 				BuildingPainter.draw_belt_curve(self, rect, b.facing, spot.line.curve_from, b.def.color)
 				continue
+		if b.def.rail:
+			BuildingPainter.draw_rail(self, rect, _world.rails.rail_mask(b.origin), b.def.color)
+			continue
 		if b.def.road:
 			BuildingPainter.draw_road(self, rect, _world.trucks.road_mask(b.origin), b.def.color)
 			continue

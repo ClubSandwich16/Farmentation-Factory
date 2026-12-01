@@ -221,3 +221,19 @@ when it's full, or when the stop has had nothing more to give for 2 s. Up to 6 t
 - **No fuel:** the doc says trucks use fuel. Want them to need fuel (logs, later ethanol)?
 - **Routes are A↔B.** A truck serves one home stop and one destination. Multi-stop schedules
   could come with train stations (M5), sharing the same schedule screen.
+
+## 9. Rails, curves and junctions (first M5 task)
+
+**What changed:** a **Rail** tab. Drag rail like belts or roads; it joins up with the rail next
+to it. Turn a corner and it draws a smooth curve; branch off and you get a junction; a dead end
+gets a red buffer stop. Hover a rail to see *Straight / Curve / Junction / End of the line*.
+Trains (next task) will route along it without ever reversing on the spot, so a loop or a
+turning circle is how a train turns round, as on a real railway.
+
+**Your call**
+
+- **Curves are tight** (a quarter circle inside one tile), so track stays on the grid like belts.
+  Factorio uses big curves and diagonal track. Tight curves are much simpler to build and to
+  run trains on; big curves would look grander. Happy with tight?
+- **Rail can't cross a road** yet (one building per tile). A level crossing piece can come with
+  trains or later.

@@ -71,6 +71,12 @@
   run dry for 2 s, takes the shortest road to the destination, unloads, and comes back. If the road is
   cut it waits and retries every second. Trucks don't block each other yet. Save format 15 stores
   trucks. 10 new tests.
+- M4 Fluids and the wet mill complete.
+- Rails (M5): a Rail tab with rail track. Rail tiles join their neighbours: opposite links draw as a
+  straight with sleepers, links at right angles as a smooth quarter-circle curve, 3 or 4 links as a
+  junction showing every way through, a dead end gets a red buffer stop. `RailSystem` finds routes on
+  (tile, direction) so trains can never reverse on the spot (a loop lets them turn round). Hover a rail
+  to see its shape. The farmer can walk over rails. 6 new tests.
 
 ## 2026-12-01
 

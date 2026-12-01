@@ -15,7 +15,7 @@ Controls so far:
 | Walk (the camera follows) | W A S D or arrow keys |
 | Look around | Right/middle-mouse drag or two-finger trackpad scroll (walk again to snap back) |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Storage), then 1–9 or click |
+| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Storage), then 1–9 or click |
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
