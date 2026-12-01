@@ -14,6 +14,12 @@ var inventory: Inventory
 ## A per-building choice: for an item source, the id of the item it makes.
 ## (Machines will use it for their recipe.)
 var setting: StringName = &""
+## What an inserter holds in its hand, or null.
+var hand: ItemDef
+## Inserter phase: see InserterSystem (0 waiting to pick ... 3 swinging back).
+var phase := 0
+## Ticks into the current swing.
+var progress := 0
 
 
 func _init(p_uid: int, p_def: BuildingDef, p_origin: Vector2i, p_facing: int) -> void:

@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://src/view/toast.gd" id="11_toast"]
 [ext_resource type="Script" path="res://src/view/belt_view.gd" id="12_belts"]
 [ext_resource type="Script" path="res://src/view/test_item_tool.gd" id="13_testitem"]
+[ext_resource type="Script" path="res://src/view/inserter_view.gd" id="14_inserters"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -28,6 +29,9 @@ script = ExtResource("5_buildings")
 
 [node name="Belts" type="Node2D" parent="."]
 script = ExtResource("12_belts")
+
+[node name="Inserters" type="Node2D" parent="."]
+script = ExtResource("14_inserters")
 
 [node name="TestItemTool" type="Node" parent="." node_paths=PackedStringArray("controller")]
 script = ExtResource("13_testitem")

@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 3
+const FORMAT_VERSION := 4
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -38,6 +38,8 @@ static func to_dict(world: World) -> Dictionary:
 			entry["setting"] = String(b.setting)
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
+		if b.def.is_inserter() and (b.phase != 0 or b.hand != null):
+			entry["arm"] = [b.phase, b.progress, String(b.hand.id) if b.hand else ""]
 		list.append(entry)
 	var belt_items: Array = []
 	for e: Array in world.belts.all_items():
@@ -113,6 +115,13 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		var inv: Variant = raw_e.get("inventory")
 		if b.inventory and inv is Array:
 			lost_stacks += _load_inventory(b.inventory, inv, world.data)
+		var arm: Variant = raw_e.get("arm")
+		if b.def.is_inserter() and arm is Array and (arm as Array).size() == 3:
+			b.phase = clampi(_as_int(arm[0], 0), 0, 3)
+			b.progress = clampi(_as_int(arm[1], 0), 0, b.def.swing_ticks())
+			b.hand = world.data.item(StringName(str(arm[2])))
+			if b.hand == null and b.phase in [1, 2]:
+				b.phase = 3  # Lost its item: swing back empty.
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests couldn't be put back." % lost_stacks)
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
@@ -172,6 +181,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		2:
 			# Format 3 added optional "setting" and "inventory" on buildings.
 			# Format 2 saves had neither, so there is nothing to change.
+			pass
+		3:
+			# Format 4 added optional "arm" (inserter phase, progress, held item).
 			pass
 		_:
 			push_error("No migration from save format %d" % from_version)

@@ -17,6 +17,11 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.is_underpass():
 		draw_underpass(ci, rect, facing, 1, def.color * tint)
 		return
+	if def.is_inserter():
+		draw_inserter_base(ci, rect, facing, def.color * tint)
+		if ghost:
+			draw_inserter_arm(ci, rect.get_center(), facing, 0.5, def.color * tint, null, rect.size.x)
+		return
 	if def.is_belt():
 		draw_belt(ci, rect, facing, def.color * tint)
 		if ghost:
@@ -70,6 +75,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_circle(c, short * 0.08, dark)
 			# Handle pointing the way the mill faces.
 			ci.draw_line(c, c + fwd * short * 0.42, dark, 3.0)
+		&"inserter":
+			# Just the base; the arm is drawn by InserterView because it moves.
+			pass
 		&"source":
 			# A hopper shape: the item colour is drawn on top by the view.
 			ci.draw_circle(c, short * 0.30, dark)
@@ -191,3 +199,36 @@ static func draw_chevron_dir(ci: CanvasItem, at: Vector2, fwd: Vector2, color: C
 	var tip := at + fwd * size * 0.35
 	var back := at - fwd * size * 0.35
 	ci.draw_polyline(PackedVector2Array([back + side * size * 0.5, tip, back - side * size * 0.5]), color, 1.5)
+
+
+## The fixed part of an inserter: a small round plate with a pointer to
+## the drop side.
+static func draw_inserter_base(ci: CanvasItem, rect: Rect2, facing: int, color: Color) -> void:
+	var c := rect.get_center()
+	var r := rect.size.x * 0.28
+	ci.draw_circle(c + Vector2(1.5, 2), r, SHADOW * Color(1, 1, 1, color.a))
+	ci.draw_circle(c, r, color.darkened(0.45))
+	ci.draw_circle(c, r - 2.0, Color(0.30, 0.30, 0.32, color.a))
+	var fwd := Vector2(Facing.to_vector(facing))
+	var side := Vector2(-fwd.y, fwd.x)
+	var tip := c + fwd * (rect.size.x * 0.48)
+	var back := tip - fwd * 5.0
+	ci.draw_colored_polygon(PackedVector2Array([tip, back + side * 4.0, back - side * 4.0]), color.darkened(0.2))
+
+
+## The inserter's arm, `t` of the way (0..1) from the pick-up side to the
+## drop side, swinging round clockwise, with `item` in its hand if any.
+static func draw_inserter_arm(ci: CanvasItem, center: Vector2, facing: int, t: float, color: Color, item: ItemDef, tile_px: float) -> void:
+	var back := -Vector2(Facing.to_vector(facing))
+	var dir := back.rotated(PI * t)
+	var reach := tile_px * 0.78
+	var elbow := center + dir * reach * 0.5 + dir.orthogonal() * 3.0
+	var hand := center + dir * reach
+	ci.draw_line(center, elbow, color.darkened(0.25), 4.0)
+	ci.draw_line(elbow, hand, color, 3.0)
+	ci.draw_circle(center, 3.5, color.darkened(0.35))
+	ci.draw_circle(elbow, 2.0, color.darkened(0.35))
+	if item:
+		draw_item_disc(ci, hand, item.color, 3.6)
+	else:
+		ci.draw_circle(hand, 2.2, color.darkened(0.4))

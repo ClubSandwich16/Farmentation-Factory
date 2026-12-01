@@ -42,6 +42,9 @@ func _process(_delta: float) -> void:
 		if spot:
 			lines.append("Line of %d belts carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
 		lines.append("Hold I over a belt to drop test items")
+	elif b.def.is_inserter():
+		lines.append("Takes from behind, puts in front (one at a time)")
+		lines.append("Holding: %s" % (b.hand.display_name if b.hand else "nothing"))
 	elif b.def.item_source:
 		var item := _world.sources.item_for(b)
 		lines.append("Makes %s from nothing (testing aid)" % (item.display_name if item else "?"))

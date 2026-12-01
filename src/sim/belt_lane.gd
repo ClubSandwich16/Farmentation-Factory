@@ -80,6 +80,17 @@ func _accept(item: ItemDef, pos: int) -> bool:
 	return true
 
 
+## Takes out the item at index `i` (0 = front) and returns it.
+func remove_at(i: int) -> ItemDef:
+	var item := items[i]
+	if i + 1 < gaps.size():
+		gaps[i + 1] += gaps[i]
+	items.remove_at(i)
+	gaps.remove_at(i)
+	_first_movable = 0
+	return item
+
+
 ## Moves everything that isn't blocked forward by `move` units.
 ## With a `target`, the front item is handed to it on reaching this lane's
 ## end: at the start of `target` (plus any overshoot) when `target_pos` is

@@ -38,6 +38,21 @@ func is_belt() -> bool:
 @export var item_source: bool = false
 
 
+## For inserters: seconds for one half swing (pick-up side to drop side).
+## 0 for everything else.
+@export var inserter_swing: float = 0.0
+
+
+## True if this building is an inserter.
+func is_inserter() -> bool:
+	return inserter_swing > 0.0
+
+
+## Ticks for one half swing (at least 1 for inserters).
+func swing_ticks() -> int:
+	return maxi(1, roundi(inserter_swing * SimClock.TICK_RATE)) if is_inserter() else 0
+
+
 ## True if this building is an underpass (a belt that goes underground).
 func is_underpass() -> bool:
 	return underground_reach > 0

@@ -10,6 +10,7 @@ extends Node2D
 @onready var _toast: Toast = $UI/Toast
 @onready var _belt_view: BeltView = $Belts
 @onready var _test_items: TestItemTool = $TestItemTool
+@onready var _inserter_view: InserterView = $Inserters
 
 ## The running game world (simulation state).
 var world: World
@@ -24,6 +25,7 @@ func _ready() -> void:
 	_info.setup(world)
 	_belt_view.setup(world, _runner)
 	_test_items.setup(world)
+	_inserter_view.setup(world, _runner)
 
 
 func _unhandled_input(event: InputEvent) -> void:

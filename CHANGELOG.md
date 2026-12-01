@@ -39,6 +39,10 @@
   front, filling a belt on both lanes (or side-loading a crossing belt) or a chest. Click it to
   change the item.
 - Save format 3: buildings save their setting and chest contents; format 2 saves migrate. 11 new tests.
+- Inserters (key 8): take one item from the tile behind and put it on the tile in front, between
+  belts and chests (machines next milestone). They only pick up when the drop side exists and has
+  room, drop onto a belt's far lane, and the arm swings smoothly. Save format 4 stores what each arm
+  holds and where it is mid-swing. 10 new tests.
 
 ## 2026-11-30
 

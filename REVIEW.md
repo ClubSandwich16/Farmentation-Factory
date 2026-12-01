@@ -131,7 +131,18 @@ the dot on top shows the item. Point a source into a chest (**1**) and hover the
 it fills to 16 stacks (800 wheat). A source next to the *side* of a belt only fills
 the near lane.
 
-Chests can't take items off belts yet. That's what inserters (the next task) are for.
+
+## Also today: inserters (M1)
+
+**Try it:** press **8** (Inserter). The small arrow on its base points where it *drops*, and it
+picks up from the tile behind. Put one between a belt and a chest, pointing at the chest,
+and watch it grab items off the belt one by one. Turn another to point from the chest onto a
+second belt: it unloads the chest onto the belt's **far** lane, as in Factorio. Hover an
+inserter to see what it's holding.
+
+**Behaviour:** about 1.2 items per second (0.42 s each way). It won't pick something up unless
+the drop side is there and has room, so it never strands an item in its hand. Items that pass
+while the arm is away keep going, so end the belt at the inserter if you want it to catch everything.
 
 **Your call**
 

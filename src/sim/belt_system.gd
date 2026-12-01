@@ -102,7 +102,7 @@ func would_exit_from(tile: Vector2i, facing: int, def: BuildingDef) -> Variant:
 ## away from `from` takes it at its start on lane `lane`; a belt running
 ## across takes it on its near lane, mid-tile. Returns false if there's no
 ## belt, it faces `from`, or there's no room.
-func offer(from: Vector2i, to: Vector2i, item: ItemDef, lane: int = BeltLine.LEFT) -> bool:
+func offer(from: Vector2i, to: Vector2i, item: ItemDef, lane: int = BeltLine.LEFT, far_lane := false) -> bool:
 	var spot := spot_at(to)
 	if spot == null:
 		return false
@@ -116,7 +116,52 @@ func offer(from: Vector2i, to: Vector2i, item: ItemDef, lane: int = BeltLine.LEF
 		return false
 	var left := Vector2i(f.y, -f.x)
 	var near := BeltLine.LEFT if from == to + left else BeltLine.RIGHT
-	return line.lanes[near].insert(item, start + (BeltLane.UNITS_PER_TILE >> 1))
+	var use := (1 - near) if far_lane else near
+	return line.lanes[use].insert(item, start + (BeltLane.UNITS_PER_TILE >> 1))
+
+
+## Takes one item off the belt at `tile`: whichever item on that tile is
+## furthest along (left lane wins a tie). Returns null if there is none.
+func take(tile: Vector2i) -> ItemDef:
+	var found := _find_takeable(tile)
+	if found.is_empty():
+		return null
+	var spot: Spot = found[0]
+	return spot.line.lanes[found[1]].remove_at(found[2])
+
+
+## The item take() would return, without removing it.
+func peek(tile: Vector2i) -> ItemDef:
+	var found := _find_takeable(tile)
+	if found.is_empty():
+		return null
+	var spot: Spot = found[0]
+	return spot.line.lanes[found[1]].items[found[2]]
+
+
+## [spot, lane, index] of the item take() would remove, or [] if none.
+func _find_takeable(tile: Vector2i) -> Array:
+	var spot := spot_at(tile)
+	if spot == null:
+		return []
+	var lo := spot.index * BeltLane.UNITS_PER_TILE
+	var hi := lo + BeltLane.UNITS_PER_TILE
+	var best_lane := -1
+	var best_i := -1
+	var best_pos := -1
+	for lane_idx in 2:
+		var p := spot.line.lanes[lane_idx].positions()
+		for i in p.size():
+			if p[i] < lo:
+				break  # Front first: the rest are further back.
+			if p[i] <= hi and p[i] > best_pos:
+				best_lane = lane_idx
+				best_i = i
+				best_pos = p[i]
+				break
+	if best_lane < 0:
+		return []
+	return [spot, best_lane, best_i]
 
 
 ## Every item on belts as [tile, lane, offset, ItemDef], for saving. `offset`
