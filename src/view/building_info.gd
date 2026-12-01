@@ -85,7 +85,7 @@ func _process(_delta: float) -> void:
 		if b.machine.crafting:
 			lines.append("Working: %d%%" % roundi(b.machine.fraction(b.def.crafting_speed) * 100))
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
-			lines.append("Stopped: output full")
+			lines.append("Stopped: output full (a co-product is backing up)")
 		else:
 			lines.append("Waiting for ingredients")
 		lines.append("In: " + _contents(b.machine.input))

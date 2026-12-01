@@ -112,6 +112,21 @@ func _step(b: PlacedBuilding) -> void:
 		m.progress = 0
 
 
+## True if a machine has stopped because a product can't get out: its
+## item output has no room, or its fluid product isn't being piped away.
+## This is how co-products jam a line.
+func is_output_blocked(b: PlacedBuilding) -> bool:
+	var m := b.machine
+	var r := m.recipe
+	if r == null or m.crafting:
+		return false
+	for a in r.outputs:
+		if m.output.space_for(a.item) < a.amount:
+			return true
+	var fout := r.fluid_out()
+	return fout != null and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001
+
+
 ## Tops up the fluid ingredient from the back pipe and pushes the fluid
 ## product into the front pipe.
 func _move_fluids(b: PlacedBuilding, r: RecipeDef) -> void:

@@ -172,3 +172,24 @@ There's a 6th contract, *The first wet mill*: 30 starch and 5 gluten meal.
 - **No heat or power:** the dryer just dries. Real dryers burn gas; the roadmap has no power
   system. Should the dryer need fuel (logs, later gas), or keep it simple?
 - **Steeping takes 12 s,** not 30-40 hours. Fine for a game, or slower steeps that need more tanks?
+
+## 7. Co-products: nothing goes to waste (M4)
+
+**What changed:** the wet mill's by-products now have somewhere to go, like a real mill:
+
+- **Oil press** (Wet mill tab): 4 germ → 2 germ meal + 10 **corn oil**, piped out of the front.
+- **Feed mixer**: 2 fiber + 1 germ meal + 10 steepwater (piped into the back) → 4 **corn gluten
+  feed**. That's where steepwater goes.
+- A **red badge** blinks on any machine stopped because a product can't get out (full output, or a
+  fluid with no pipe), so a co-product jam is easy to spot. Its card says so too.
+- Contract 7, *Nothing goes to waste*, wants 40 corn gluten feed.
+
+**Try it:** run a steep tank with nothing on its front and watch the badge appear after two
+crafts; pipe its steepwater into a feed mixer's back and it clears.
+
+**Your call**
+
+- **Corn oil has no use yet** besides storing it in a tank. A refinery (tier 4) or a contract
+  that takes fluids from a tank could buy it. Which do you prefer?
+- **Strict co-products** (the open question in the doc): I kept them strict, and gave each one a
+  use instead of a trash bin. Still want a void option for early game?

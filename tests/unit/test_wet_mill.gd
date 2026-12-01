@@ -142,3 +142,52 @@ func test_starch_contract_exists():
 	for c in data.contracts:
 		found = found or c.id == &"first_starch"
 	assert_true(found)
+
+
+func test_oil_press_turns_germ_into_oil_and_meal():
+	var press := _place(&"oil_press", Vector2i(0, 0))
+	_tank(Vector2i(2, 0))
+	press.machine.input.insert(data.item(&"germ"), 8)
+	_run(data.recipe(&"press_germ").time * 2 + 0.5)
+	assert_eq(press.machine.output.count(data.item(&"germ_meal")), 4)
+	var oil := w.fluids.network_at(Vector2i(2, 0))
+	assert_eq(oil.fluid, data.fluid(&"corn_oil"))
+	assert_almost_eq(oil.amount, 20.0, 0.01)
+
+
+func test_feed_mixer_uses_up_fiber_meal_and_steepwater():
+	_tank(Vector2i(-2, 0), &"steepwater", 100.0)
+	var mixer := _place(&"feed_mixer", Vector2i(0, 0))
+	mixer.machine.input.insert(data.item(&"fiber"), 4)
+	mixer.machine.input.insert(data.item(&"germ_meal"), 2)
+	_run(data.recipe(&"mix_gluten_feed").time * 2 + 0.5)
+	assert_eq(mixer.machine.output.count(data.item(&"gluten_feed")), 8)
+	assert_eq(mixer.machine.input.count(data.item(&"fiber")), 0)
+
+
+func test_every_wet_mill_co_product_has_a_use():
+	# Each thing the wet mill makes is an ingredient somewhere, or a contract
+	# asks for it, or it's a final product (starch, oil).
+	var used := {}
+	for r in data.recipes:
+		for a in r.inputs:
+			used[a.item.id] = true
+		for f in r.fluid_inputs:
+			used[f.fluid.id] = true
+	for c in data.contracts:
+		for a in c.requirements:
+			used[a.item.id] = true
+	for id in [&"germ", &"fiber", &"gluten", &"steepwater", &"mill_starch", &"starch_slurry", &"germ_meal", &"gluten_meal", &"gluten_feed", &"starch"]:
+		assert_true(used.has(id), "%s has a use" % id)
+
+
+func test_a_jammed_co_product_is_reported():
+	_tank(Vector2i(-2, 0), &"water", 1000.0)
+	var tank := _place(&"steep_tank", Vector2i(0, 0))
+	tank.machine.input.insert(data.item(&"corn"), 50)
+	assert_false(w.machines.is_output_blocked(tank))
+	_run(data.recipe(&"steep_corn").time * 5)
+	assert_true(w.machines.is_output_blocked(tank), "steepwater has nowhere to go")
+	_tank(Vector2i(3, 0))
+	_run(1.0)
+	assert_false(w.machines.is_output_blocked(tank), "piped away: running again")

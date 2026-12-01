@@ -1,10 +1,12 @@
 class_name MachineView
 extends Node2D
 ## Draws what changes on crafting machines every frame: a progress bar while
-## crafting and a swatch of the product it's set to make.
+## crafting, a swatch of the product it's set to make, and a blinking red
+## "full" sign when a product can't get out (a co-product jam).
 
 const BAR_BG := Color(0, 0, 0, 0.45)
 const BAR_FG := Color(0.45, 0.9, 0.45)
+const JAM := Color(0.9, 0.25, 0.2)
 
 var _world: World
 
@@ -38,3 +40,9 @@ func _draw() -> void:
 			var bar := Rect2(rect.position.x + 5, rect.end.y - 8, rect.size.x - 10, 4)
 			draw_rect(bar, BAR_BG)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * b.machine.fraction(b.def.crafting_speed), bar.size.y)), BAR_FG)
+		elif _world.machines.is_output_blocked(b) and fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.7:
+			# Output full: a red badge with a bar, top right.
+			var at := Vector2(rect.end.x - 9, rect.position.y + 9)
+			draw_circle(at, 6.5, Color(0, 0, 0, 0.5))
+			draw_circle(at, 5.5, JAM)
+			draw_line(at - Vector2(3, 0), at + Vector2(3, 0), Color.WHITE, 2.0)

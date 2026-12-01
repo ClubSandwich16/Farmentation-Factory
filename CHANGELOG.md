@@ -60,6 +60,10 @@
   steeped corn, germ, fiber, gluten, gluten meal, starch. A fluid product that can't be piped away
   stalls the machine. Contract 6: 30 starch and 5 gluten meal. Save format 14 stores machine fluid
   buffers. 9 new tests.
+- Co-products (M4): every part of the kernel now has a use. Oil press: 4 germ -> 2 germ meal + 10 corn
+  oil (fluid, piped out the front). Feed mixer: 2 fiber + 1 germ meal + 10 steepwater -> 4 corn gluten
+  feed. Contract 7 asks for 40 corn gluten feed. A machine stopped because a product (item or fluid)
+  can't get out shows a blinking red badge, and its card says a co-product is backing up. 4 new tests.
 
 ## 2026-12-01
 

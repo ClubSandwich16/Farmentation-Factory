@@ -162,7 +162,7 @@ func _refresh() -> void:
 		if b.machine.crafting:
 			lines.append("Working")
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
-			lines.append("Stopped: output full. Take products out with an inserter.")
+			lines.append("Stopped: output full. Take every product out with inserters (co-products too).")
 		else:
 			lines.append("Waiting for ingredients")
 		lines.append("")

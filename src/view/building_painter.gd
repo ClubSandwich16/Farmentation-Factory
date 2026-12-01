@@ -179,6 +179,20 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var p := drum.position + drum.size * along * t
 				var q := p + drum.size * (Vector2.ONE - along)
 				ci.draw_line(p, q, dark, 2.0)
+		&"oil_press":
+			# A screw press: a barrel with a spiral, oil dripping out the front.
+			ci.draw_circle(c, short * 0.32, light)
+			ci.draw_arc(c, short * 0.32, 0, TAU, 32, dark, 2.0)
+			for k in 4:
+				var a0 := TAU * k / 4.0
+				ci.draw_arc(c, short * (0.08 + 0.05 * k), a0, a0 + PI * 1.2, 12, dark, 1.5)
+			ci.draw_circle(c + fwd * short * 0.28, short * 0.06, Color(0.95, 0.8, 0.2) * tint)
+		&"feed_mixer":
+			# A mixing bin with paddles.
+			ci.draw_rect(body.grow(-short * 0.18), light)
+			ci.draw_line(c - Vector2(short * 0.25, short * 0.25), c + Vector2(short * 0.25, short * 0.25), dark, 3.0)
+			ci.draw_line(c + Vector2(short * 0.25, -short * 0.25), c - Vector2(short * 0.25, -short * 0.25), dark, 3.0)
+			ci.draw_circle(c, short * 0.07, dark)
 		&"sprinkler":
 			# A post with a spinning head.
 			ci.draw_circle(c, short * 0.22, light)

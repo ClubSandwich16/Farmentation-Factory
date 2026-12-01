@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"feed_mixer"
+display_name = "Feed mixer"
+size = Vector2i(2, 2)
+color = Color(0.60, 0.55, 0.36, 1)
+category = &"wet_mill"
+look = &"feed_mixer"
+crafting_categories = Array[StringName]([&"feed_mixing"])
+fluid_ports = true
