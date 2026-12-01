@@ -14,6 +14,9 @@ static var _box := StyleBoxFlat.new()
 ## `tint` multiplies every colour; its alpha fades the whole building.
 ## `ghost` adds direction marks that a placed building gets from other views.
 static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tint := Color.WHITE, ghost := false) -> void:
+	if def.is_underpass():
+		draw_underpass(ci, rect, facing, 1, def.color * tint)
+		return
 	if def.is_belt():
 		draw_belt(ci, rect, facing, def.color * tint)
 		if ghost:
@@ -137,6 +140,35 @@ static func draw_belt_curve(ci: CanvasItem, rect: Rect2, facing: int, curve_from
 	for i in steps + 1:
 		mid.append(arc.call(ts * 0.5, PI * 0.5 * i / steps))
 	ci.draw_polyline(mid, Color(1, 1, 1, 0.08 * color.a), 1.0)
+
+
+## An underpass: belt bed on the open half and a portal over the tunnel half.
+## `role` 1 = entrance (portal in front), 2 = exit (portal behind).
+static func draw_underpass(ci: CanvasItem, rect: Rect2, facing: int, role: int, color: Color) -> void:
+	draw_belt(ci, rect, facing, color)
+	var fwd := Vector2(Facing.to_vector(facing))
+	var toward := fwd if role != 2 else -fwd
+	var half := rect.size * 0.5
+	var c := rect.get_center() + toward * half * 0.5
+	var size := Vector2(absf(fwd.y), absf(fwd.x)) * (rect.size - Vector2(2, 2)) + Vector2(absf(fwd.x), absf(fwd.y)) * half
+	var portal := Rect2(c - size * 0.5, size)
+	_box.corner_radius_top_left = 3
+	_box.corner_radius_top_right = 3
+	_box.corner_radius_bottom_left = 3
+	_box.corner_radius_bottom_right = 3
+	_box.border_width_left = 2
+	_box.border_width_top = 2
+	_box.border_width_right = 2
+	_box.border_width_bottom = 2
+	_box.bg_color = Color(0.55, 0.52, 0.46, color.a)
+	_box.border_color = Color(0.32, 0.30, 0.27, color.a)
+	ci.draw_style_box(_box, portal)
+	# Dark mouth on the side that faces the open belt.
+	var mouth_c := rect.get_center() + toward * 2.0
+	var mouth := Rect2(mouth_c - (Vector2(absf(fwd.y), absf(fwd.x)) * (rect.size.x - 10.0) + Vector2(absf(fwd.x), absf(fwd.y)) * 4.0) * 0.5,
+			Vector2(absf(fwd.y), absf(fwd.x)) * (rect.size.x - 10.0) + Vector2(absf(fwd.x), absf(fwd.y)) * 4.0)
+	ci.draw_rect(mouth, Color(0.08, 0.08, 0.09, color.a))
+	draw_chevron(ci, c, facing, Color(1, 1, 1, 0.55 * color.a), 6.0)
 
 
 ## A ">" shaped mark at `at` pointing toward `facing`, `size` px across.

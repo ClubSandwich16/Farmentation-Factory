@@ -33,6 +33,12 @@ func _process(_delta: float) -> void:
 	if b.def.is_belt():
 		var spot := _world.belts.spot_at(b.origin)
 		lines.append("%s tiles/s · facing %s" % [str(b.def.belt_speed), Facing.NAMES[b.facing]])
+		if b.def.is_underpass():
+			var role := _world.belts.underpass_role(b.origin)
+			var paired := false
+			for t: Array in _world.belts.tunnels():
+				paired = paired or b.origin in t
+			lines.append(("Exit" if role == 2 else "Entrance") + ("" if paired else " (no exit within %d tiles yet)" % b.def.underground_reach))
 		if spot:
 			lines.append("Line of %d belts carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
 		lines.append("Hold I over a belt to drop test items")

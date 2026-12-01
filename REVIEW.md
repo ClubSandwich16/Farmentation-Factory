@@ -86,7 +86,7 @@ independent, and extending a belt that has items parked at its end lets them car
 Removing a belt splits the line, and the items that were on that one tile are lost.
 Later they'll go back to your inventory once you have one.
 
-**Not yet:** underpasses (next task). Items drawn as plain coloured dots
+Items drawn as plain coloured dots
 until the art pass. Item movement updates 60 times a second; on a 120 Hz display it may
 look a touch less smooth than the chevrons. Tell me if you notice it.
 
@@ -109,12 +109,27 @@ and watch:
 Dragging decides the direction, so **R** only matters for single clicks. A belt fed
 from *both* sides stays straight and takes both as side-loads.
 
+## Also today: underpasses (M1)
+
+**Try it:** press **6** (Underpass), click to place one facing east (R to turn), then move the
+ghost east along the same row. Within 5 tiles the ghost flips to an *exit* (portal at the
+back) and a green dashed line shows the tunnel. Click to place it, then run a belt into the
+entrance and out of the exit, and build a belt straight across the gap: items go under it.
+Yellow dashed lines show existing tunnels while an underpass is selected. Hover one to
+see whether it's an entrance or exit.
+
+**How pairing works:** along a row or column, underpasses facing the same way pair up in order:
+entrance, exit, entrance, exit. An exit has to be within 5 tiles of its entrance; further and
+it becomes a new entrance. An entrance without an exit is a dead end: items wait inside.
+Underpasses place one per click (no dragging).
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Underpass pairing is automatic** from the layout. Factorio lets you flip an underpass between entrance and exit by hand. Say if you want that; it would need a save-format bump.
 - **Drag sets belt direction** (Factorio-style). If you'd rather R always win, that's a one-line change.
 - **Space to pause** is a common builder-game choice; Factorio doesn't pause by default. Easy to rebind.
 - **No autosave yet,** and quitting doesn't ask to save. Should it autosave every few minutes, or on quit?

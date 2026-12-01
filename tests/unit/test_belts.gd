@@ -352,3 +352,93 @@ func test_removing_the_downstream_belt_keeps_waiting_items():
 	_run(w, 30)
 	w.buildings.remove_at(Vector2i(2, 0))
 	assert_eq(w.belts.item_count(), 1)
+
+
+# --- Underpasses ------------------------------------------------------------
+
+func _under() -> BuildingDef:
+	return data.building(&"underpass")
+
+
+func test_underpasses_pair_entrance_then_exit_within_reach():
+	var w := World.new(data)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(_under(), Vector2i(5, 0), Facing.EAST)   # 4 tiles between: in reach.
+	w.buildings.place(_under(), Vector2i(7, 0), Facing.EAST)   # Next entrance...
+	w.buildings.place(_under(), Vector2i(13, 0), Facing.EAST)  # ...too far: also an entrance.
+	assert_eq(w.belts.underpass_role(Vector2i(0, 0)), 1)
+	assert_eq(w.belts.underpass_role(Vector2i(5, 0)), 2)
+	assert_eq(w.belts.underpass_role(Vector2i(7, 0)), 1)
+	assert_eq(w.belts.underpass_role(Vector2i(13, 0)), 1)
+	assert_eq(w.belts.tunnels(), [[Vector2i(0, 0), Vector2i(5, 0)]])
+
+
+func test_pairing_follows_direction_of_travel():
+	var w := World.new(data)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.WEST)
+	w.buildings.place(_under(), Vector2i(3, 0), Facing.WEST)
+	# Travelling west, (3,0) comes first: it's the entrance.
+	assert_eq(w.belts.underpass_role(Vector2i(3, 0)), 1)
+	assert_eq(w.belts.underpass_role(Vector2i(0, 0)), 2)
+
+
+func test_items_travel_through_a_tunnel_under_other_belts():
+	var w := World.new(data)
+	_lay(w, Vector2i(-2, 0), 2, Facing.EAST)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.EAST)
+	_lay(w, Vector2i(2, -2), 5, Facing.SOUTH)  # A belt crossing over the tunnel at (2,0).
+	w.buildings.place(_under(), Vector2i(4, 0), Facing.EAST)
+	_lay(w, Vector2i(5, 0), 2, Facing.EAST)
+	var line := w.belts.spot_at(Vector2i(-2, 0)).line
+	assert_eq(line.tiles.size(), 9, "one line from (-2,0) to (6,0) through the tunnel")
+	assert_eq(w.belts.spot_at(Vector2i(2, 0)).line.facing, Facing.SOUTH, "the crossing belt keeps its own tile")
+	w.belts.add_item(Vector2i(-2, 0), BeltLine.LEFT, wheat)
+	w.belts.add_item(Vector2i(2, -2), BeltLine.LEFT, flour)
+	_run(w, 900)
+	var ends := {}
+	for e in w.belts.all_items():
+		ends[e[3].id] = e[0]
+	assert_eq(ends[&"wheat"], Vector2i(6, 0))
+	assert_eq(ends[&"flour"], Vector2i(2, 2))
+
+
+func test_unpaired_entrance_is_a_dead_end():
+	var w := World.new(data)
+	_lay(w, Vector2i(0, 0), 2, Facing.EAST)
+	w.buildings.place(_under(), Vector2i(2, 0), Facing.EAST)
+	w.buildings.place(_belt_def(), Vector2i(3, 0), Facing.EAST)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.LEFT, wheat)
+	_run(w, 600)
+	assert_eq(w.belts.all_items()[0][0], Vector2i(2, 0), "waits in the entrance, doesn't pop out in front")
+
+
+func test_exit_does_not_take_items_from_behind():
+	var w := World.new(data)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(_under(), Vector2i(3, 0), Facing.EAST)
+	w.buildings.place(_belt_def(), Vector2i(2, 0), Facing.EAST)  # Sits over the tunnel, behind the exit.
+	var over := w.belts.spot_at(Vector2i(2, 0)).line
+	assert_null(over.next)
+
+
+func test_items_underground_survive_save_and_load():
+	var w := World.new(data)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.SOUTH)
+	w.buildings.place(_under(), Vector2i(0, 4), Facing.SOUTH)
+	w.belts.add_item(Vector2i(0, 0), BeltLine.RIGHT, wheat, 40)
+	_run(w, 60)  # 480 units in: underground.
+	var line := w.belts.spot_at(Vector2i(0, 0)).line
+	assert_true(line.is_hidden_at(line.lanes[BeltLine.RIGHT].positions()[0]))
+	var w2 := World.new(data)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w))))
+	assert_true(report.ok)
+	assert_eq(report.warnings.size(), 0)
+	assert_eq(str(w2.belts.all_items()), str(w.belts.all_items()))
+
+
+func test_would_exit_from_predicts_pairing():
+	var w := World.new(data)
+	w.buildings.place(_under(), Vector2i(0, 0), Facing.NORTH)
+	assert_eq(w.belts.would_exit_from(Vector2i(0, -3), Facing.NORTH, _under()), Vector2i(0, 0))
+	assert_null(w.belts.would_exit_from(Vector2i(0, -9), Facing.NORTH, _under()), "out of reach")
+	assert_null(w.belts.would_exit_from(Vector2i(0, 3), Facing.NORTH, _under()), "behind: it'd be the entrance")

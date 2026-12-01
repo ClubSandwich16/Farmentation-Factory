@@ -3,6 +3,11 @@ extends SimSystem
 ## Moves items along every belt. Groups placed belts into BeltLines (straight
 ## runs facing one way) and rebuilds them when belts are placed or removed,
 ## keeping the items that are still on a belt.
+##
+## Underpasses pair up by layout: along a row (or column), underpasses facing
+## the same way alternate entrance, exit, entrance... and an exit must be within
+## the entrance's reach. A pair joins the line through the tunnel; the tiles in
+## between are "hidden" in the line and free for other buildings.
 
 ## A belt tile's place in its line: which line and how far along.
 class Spot:
@@ -18,6 +23,11 @@ class Spot:
 var _grid: BuildingGrid
 var _lines: Array[BeltLine] = []
 var _spots: Dictionary[Vector2i, Spot] = {}
+## Entrance tile -> exit tile for every paired underpass.
+var _tunnels: Dictionary[Vector2i, Vector2i] = {}
+## Exit tile -> entrance tile.
+var _tunnel_back: Dictionary[Vector2i, Vector2i] = {}
+var _belts: Dictionary[Vector2i, PlacedBuilding] = {}
 var _dirty := true
 
 
@@ -51,7 +61,45 @@ func add_item(tile: Vector2i, lane: int, item: ItemDef, offset: int = 128) -> bo
 	return spot.line.lanes[lane].insert(item, spot.index * BeltLane.UNITS_PER_TILE + offset)
 
 
-## Every item on belts as [tile, lane, offset_in_tile, ItemDef], for saving.
+## For an underpass tile: 1 if it's an entrance, 2 if an exit, 0 otherwise.
+## Unpaired underpasses count as entrances.
+func underpass_role(tile: Vector2i) -> int:
+	_refresh()
+	if _tunnel_back.has(tile):
+		return 2
+	var b: PlacedBuilding = _belts.get(tile)
+	return 1 if b and b.def.is_underpass() else 0
+
+
+## Every paired underpass as [entrance tile, exit tile].
+func tunnels() -> Array:
+	_refresh()
+	var out := []
+	for e: Vector2i in _tunnels:
+		out.append([e, _tunnels[e]])
+	return out
+
+
+## Where an underpass facing `facing` placed at `tile` would come out: the
+## entrance it would pair with as an exit, or null if it would be an entrance.
+func would_exit_from(tile: Vector2i, facing: int, def: BuildingDef) -> Variant:
+	_refresh()
+	var ups: Array[PlacedBuilding] = []
+	for b: PlacedBuilding in _belts.values():
+		if b.def == def and b.facing == facing and b.origin != tile:
+			ups.append(b)
+	var ghost := PlacedBuilding.new(0, def, tile, facing)
+	ups.append(ghost)
+	var pairs := pair_underpasses(ups)
+	for e: Vector2i in pairs:
+		if pairs[e] == tile:
+			return e
+	return null
+
+
+## Every item on belts as [tile, lane, offset, ItemDef], for saving. `offset`
+## counts from the start of `tile` along its line; it is over 255 for items
+## underground, which are listed under their entrance.
 func all_items() -> Array:
 	return all_items_from(lines())
 
@@ -105,46 +153,110 @@ static func all_items_from(lines: Array[BeltLine]) -> Array:
 			for i in p.size():
 				@warning_ignore("integer_division")
 				var tile_idx := mini(p[i] / BeltLane.UNITS_PER_TILE, line.tiles.size() - 1)
+				while tile_idx > 0 and line.hidden[tile_idx]:
+					tile_idx -= 1
 				out.append([line.tiles[tile_idx], lane_idx, p[i] - tile_idx * BeltLane.UNITS_PER_TILE, lane.items[i]])
 	return out
+
+
+## Pairs underpasses into tunnels. Returns entrance tile -> exit tile.
+static func pair_underpasses(underpasses: Array[PlacedBuilding]) -> Dictionary[Vector2i, Vector2i]:
+	# Group by direction and by the row/column they sit on.
+	var groups := {}
+	for b in underpasses:
+		var v := Facing.to_vector(b.facing)
+		var key := [b.facing, b.origin.y if v.x != 0 else b.origin.x, b.def]
+		if not groups.has(key):
+			groups[key] = []
+		groups[key].append(b)
+	var out: Dictionary[Vector2i, Vector2i] = {}
+	for key: Array in groups:
+		var list: Array = groups[key]
+		var v := Facing.to_vector(key[0])
+		# Upstream first: sort by distance along the direction of travel.
+		list.sort_custom(func(a: PlacedBuilding, b: PlacedBuilding) -> bool:
+			return _along(a.origin, v) < _along(b.origin, v))
+		var pending: PlacedBuilding = null
+		for b: PlacedBuilding in list:
+			if pending and _along(b.origin - pending.origin, v) <= pending.def.underground_reach:
+				out[pending.origin] = b.origin
+				pending = null
+			else:
+				pending = b
+	return out
+
+
+## Integer dot product: how far `p` lies along direction `v`.
+static func _along(p: Vector2i, v: Vector2i) -> int:
+	return p.x * v.x + p.y * v.y
 
 
 func _rebuild_lines() -> void:
 	_lines.clear()
 	_spots.clear()
-	var belts: Dictionary[Vector2i, PlacedBuilding] = {}
+	_belts.clear()
+	var underpasses: Array[PlacedBuilding] = []
 	for b: PlacedBuilding in _grid.buildings.values():
 		if b.def.is_belt():
-			belts[b.origin] = b
+			_belts[b.origin] = b
+			if b.def.is_underpass():
+				underpasses.append(b)
+	_tunnels = pair_underpasses(underpasses)
+	_tunnel_back.clear()
+	for e: Vector2i in _tunnels:
+		_tunnel_back[_tunnels[e]] = e
 	# A line starts at every belt that nothing feeds straight from behind.
 	# Sorted so lines always come out in the same order (determinism).
 	var starts: Array[Vector2i] = []
-	for tile: Vector2i in belts:
-		if not _feeds_straight(belts, tile - Facing.to_vector(belts[tile].facing), tile):
+	for tile: Vector2i in _belts:
+		if _tunnel_back.has(tile):
+			continue  # Reached through its tunnel.
+		if not _feeds_straight(tile - Facing.to_vector(_belts[tile].facing), tile):
 			starts.append(tile)
 	starts.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	var built: Array[BeltLine] = []
 	for start in starts:
-		var b := belts[start]
+		var b := _belts[start]
 		var step := Facing.to_vector(b.facing)
 		var run: Array[Vector2i] = [start]
+		var hidden: Array[bool] = [false]
 		var t := start
-		while _feeds_straight(belts, t, t + step):
-			t += step
+		var spans: Array[Vector2i] = []
+		var half := BeltLane.UNITS_PER_TILE >> 1
+		while true:
+			if _tunnels.has(t):
+				var exit := _tunnels[t]
+				var from_idx := run.size() - 1
+				spans.append(Vector2i(from_idx * BeltLane.UNITS_PER_TILE + half,
+						(from_idx + _along(exit - t, step)) * BeltLane.UNITS_PER_TILE + half))
+				while t + step != exit:
+					t += step
+					run.append(t)
+					hidden.append(true)
+				t = exit
+			elif _feeds_straight(t, t + step):
+				t += step
+			else:
+				break
 			run.append(t)
+			hidden.append(false)
 		var line := BeltLine.new(run, b.facing, b.def.belt_units_per_tick())
-		var side_feeders := _side_feeders(belts, start)
-		if side_feeders.size() == 1:
-			line.curve_from = belts[side_feeders[0]].facing
+		line.hidden = hidden
+		line.underground = spans
+		if not b.def.is_underpass():
+			var side_feeders := _side_feeders(start)
+			if side_feeders.size() == 1:
+				line.curve_from = _belts[side_feeders[0]].facing
 		built.append(line)
 		for i in run.size():
-			_spots[run[i]] = Spot.new(line, i)
+			if not hidden[i]:
+				_spots[run[i]] = Spot.new(line, i)
 	# Link each line's end to whatever it feeds.
 	for line in built:
 		var end := line.tiles[line.tiles.size() - 1]
 		var target_tile := end + Facing.to_vector(line.facing)
 		var target: Spot = _spots.get(target_tile)
-		if target == null or not _feeds_into(belts, end, target_tile):
+		if target == null or not _feeds_into(end, target_tile):
 			line.link(null, -1, 0)
 		elif target.index == 0 and (target.line.facing == line.facing or target.line.curve_from == line.facing):
 			line.link(target.line, -1, 0)  # Straight join (belt type changes) or into a curve.
@@ -174,25 +286,33 @@ static func _downstream_first(lines: Array[BeltLine]) -> Array[BeltLine]:
 
 
 ## True if the belt at `from` points into the tile `to` and `to` holds a belt
-## that isn't facing straight back at it.
-static func _feeds_into(belts: Dictionary[Vector2i, PlacedBuilding], from: Vector2i, to: Vector2i) -> bool:
-	if not belts.has(from) or not belts.has(to):
+## that isn't facing straight back at it. Underpass entrances send items into
+## their tunnel instead, and exits only take items from their tunnel.
+func _feeds_into(from: Vector2i, to: Vector2i) -> bool:
+	if not _belts.has(from) or not _belts.has(to):
 		return false
-	var a := belts[from]
-	return from + Facing.to_vector(a.facing) == to and belts[to].facing != Facing.turn(a.facing, 2)
+	var a := _belts[from]
+	var b := _belts[to]
+	if from + Facing.to_vector(a.facing) != to or b.facing == Facing.turn(a.facing, 2):
+		return false
+	if a.def.is_underpass() and not _tunnel_back.has(from):
+		return false  # Entrances (paired or not) send items down, not out the front.
+	if b.def.is_underpass() and _tunnel_back.has(to) and b.facing == a.facing:
+		return false  # The back of an exit is its tunnel.
+	return true
 
 
 ## True if the belt at `from` carries straight on into a same-type belt at `to`.
-static func _feeds_straight(belts: Dictionary[Vector2i, PlacedBuilding], from: Vector2i, to: Vector2i) -> bool:
-	return _feeds_into(belts, from, to) and belts[from].facing == belts[to].facing and belts[from].def == belts[to].def
+func _feeds_straight(from: Vector2i, to: Vector2i) -> bool:
+	return _feeds_into(from, to) and _belts[from].facing == _belts[to].facing and _belts[from].def.belt_speed == _belts[to].def.belt_speed
 
 
 ## Tiles of belts that feed `tile` from its left or right side.
-static func _side_feeders(belts: Dictionary[Vector2i, PlacedBuilding], tile: Vector2i) -> Array[Vector2i]:
+func _side_feeders(tile: Vector2i) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var f := belts[tile].facing
+	var f := _belts[tile].facing
 	for side in [Facing.turn(f, 1), Facing.turn(f, -1)]:
 		var from: Vector2i = tile + Facing.to_vector(side)
-		if _feeds_into(belts, from, tile):
+		if _feeds_into(from, tile):
 			out.append(from)
 	return out

@@ -22,11 +22,19 @@ extends Resource
 @export var crafting_categories: Array[StringName] = []
 ## Belt speed in tiles per second; above 0 makes this building a belt.
 @export var belt_speed: float = 0.0
+## For underpasses: the furthest an exit can be from its entrance, in tiles
+## (5 = up to 4 tiles of tunnel in between). 0 for everything else.
+@export var underground_reach: int = 0
 
 
 ## True if this building is a belt.
 func is_belt() -> bool:
 	return belt_speed > 0.0
+
+
+## True if this building is an underpass (a belt that goes underground).
+func is_underpass() -> bool:
+	return underground_reach > 0
 
 
 ## Belt speed in BeltLane units per simulation tick (at least 1 for belts).

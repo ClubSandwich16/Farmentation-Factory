@@ -30,6 +30,10 @@
   closed loops circulate. Lines hand items on downstream-first so belts stay packed across joins.
 - Drag-to-build belts: dragging lays belts facing the drag direction and turns the corner
   belt when the drag changes direction, so an L-shaped drag builds a corner. 11 new tests.
+- Underpasses (key 6): place two facing the same way up to 5 tiles apart and items travel
+  underground between them, under anything built on top. Pairing comes from the layout
+  (entrance, exit, entrance...), so saves need no change. The ghost shows whether you're placing
+  an entrance or an exit and draws the tunnel it would make. 7 new tests.
 
 ## 2026-11-30
 

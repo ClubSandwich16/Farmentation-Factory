@@ -15,6 +15,8 @@ const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
 const OUTLINE_OK := Color(1, 1, 1, 0.85)
 const OUTLINE_BLOCKED := Color(1.0, 0.35, 0.3, 0.9)
 const HOVER_OUTLINE := Color(1, 1, 1, 0.6)
+const TUNNEL := Color(1.0, 0.85, 0.4, 0.45)
+const TUNNEL_PREVIEW := Color(0.6, 1.0, 0.6, 0.8)
 ## A right click that moves less than this (screen px) removes; more is a pan.
 const CLICK_SLOP := 6.0
 
@@ -97,7 +99,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _on_mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed and selected:
-			_painting = true
+			# Underpasses go one click at a time; dragging would lay a row of them.
+			_painting = not selected.is_underpass()
 			_last_painted = Vector2i(1 << 30, 1 << 30)
 			_drag_belt = null
 			_try_place()
@@ -118,7 +121,7 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 func _try_place() -> void:
 	if selected == null or _cursor_tile == _last_painted:
 		return
-	if selected.is_belt() and _painting and _last_painted.x < (1 << 29):
+	if selected.is_belt() and not selected.is_underpass() and _painting and _last_painted.x < (1 << 29):
 		_drag_belts_to(_cursor_tile)
 		return
 	_last_painted = _cursor_tile
@@ -173,5 +176,24 @@ func _draw() -> void:
 	var origin := ghost_origin()
 	var ok := _world.buildings.can_place(selected, origin, f)
 	var rect := Rect2(TileGrid.tile_to_world(origin), Vector2(selected.footprint(f)) * ts)
-	BuildingPainter.draw(self, selected, rect, f, GHOST_OK if ok else GHOST_BLOCKED, true)
+	var tint := GHOST_OK if ok else GHOST_BLOCKED
+	if selected.is_underpass():
+		_draw_tunnels()
+		var entrance: Variant = _world.belts.would_exit_from(origin, f, selected)
+		BuildingPainter.draw_underpass(self, rect, f, 1 if entrance == null else 2, selected.color * tint)
+		if entrance != null:
+			_draw_tunnel(entrance, origin, TUNNEL_PREVIEW)
+	else:
+		BuildingPainter.draw(self, selected, rect, f, tint, true)
 	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)
+
+
+## With an underpass in hand, shows where existing tunnels run.
+func _draw_tunnels() -> void:
+	for t: Array in _world.belts.tunnels():
+		_draw_tunnel(t[0], t[1], TUNNEL)
+
+
+func _draw_tunnel(from: Vector2i, to: Vector2i, color: Color) -> void:
+	var zoom := get_viewport().get_camera_2d().zoom.x
+	draw_dashed_line(TileGrid.tile_center(from), TileGrid.tile_center(to), color, 3.0 / zoom, 6.0)

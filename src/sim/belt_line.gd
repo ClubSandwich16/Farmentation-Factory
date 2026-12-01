@@ -10,6 +10,11 @@ const RIGHT := 1
 
 ## Belt tiles from the upstream end to the downstream end.
 var tiles: Array[Vector2i] = []
+## Per tile: true where the line runs underground between an underpass pair.
+var hidden: Array[bool] = []
+## Stretches (start, end in units) that run underground, from the middle of
+## each entrance to the middle of its exit. Items there aren't drawn.
+var underground: Array[Vector2i] = []
 ## Direction of travel (a Facing constant).
 var facing: int
 ## Units moved per tick.
@@ -34,6 +39,8 @@ func _init(p_tiles: Array[Vector2i], p_facing: int, p_speed: int) -> void:
 	speed = p_speed
 	var units := tiles.size() * BeltLane.UNITS_PER_TILE
 	lanes = [BeltLane.new(units), BeltLane.new(units)]
+	hidden.resize(tiles.size())
+	hidden.fill(false)
 
 
 ## True if the first tile turns.
@@ -105,6 +112,14 @@ func distance_along(world_pos: Vector2) -> int:
 	var ts := float(TileGrid.TILE_SIZE)
 	var start := TileGrid.tile_center(tiles[0]) - fwd * ts * 0.5
 	return roundi((world_pos - start).dot(fwd) / ts * BeltLane.UNITS_PER_TILE)
+
+
+## True if `pos` units along the line is underground (not drawn).
+func is_hidden_at(pos: float) -> bool:
+	for span in underground:
+		if pos > span.x and pos < span.y:
+			return true
+	return false
 
 
 ## Total items on both lanes.

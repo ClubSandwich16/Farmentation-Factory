@@ -47,6 +47,9 @@ func _draw() -> void:
 		var total := line.tiles.size() * u
 		var d := phase
 		while d < total:
+			if line.is_hidden_at(d):
+				d += u / 2.0
+				continue
 			var p := (line.world_position(BeltLine.LEFT, d) + line.world_position(BeltLine.RIGHT, d)) * 0.5
 			BuildingPainter.draw_chevron_dir(self, p, line.direction_at(d), CHEVRON, 8.0)
 			d += u / 2.0
@@ -54,6 +57,8 @@ func _draw() -> void:
 			var lane := line.lanes[lane_idx]
 			var pos := lane.positions()
 			for i in pos.size():
+				if not line.underground.is_empty() and line.is_hidden_at(pos[i]):
+					continue
 				var p := line.world_position(lane_idx, pos[i])
 				draw_circle(p, ITEM_RADIUS + 1.0, ITEM_OUTLINE)
 				draw_circle(p, ITEM_RADIUS, lane.items[i].color)
