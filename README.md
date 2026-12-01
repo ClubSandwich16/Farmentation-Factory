@@ -14,6 +14,11 @@ Controls so far:
 | --- | --- |
 | Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
+| Pick a building | 1–4, or click it in the bar at the bottom (press again to put it away) |
+| Rotate | R (Shift+R turns the other way) |
+| Place | Left click, or hold and drag to place a row |
+| Remove | Right click a building (right-drag still pans) |
+| Leave build mode | Q or Esc |
 
 ## Run the tests
 
@@ -30,6 +35,7 @@ Or in the editor: open the **GUT** panel at the bottom and press **Run All**.
 | --- | --- |
 | `src/sim/` | Game rules and data, no rendering |
 | `src/view/` | Nodes that draw the simulation and handle input |
+| `data/` | Game content as `.tres` resources (buildings so far) |
 | `scenes/` | Godot scenes |
 | `tests/unit/` | GUT unit tests |
 | `addons/gut/` | Test framework (third party, MIT) |
