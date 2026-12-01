@@ -186,12 +186,28 @@ its soil too. **Right-click** a field to turn it back into grass. You can't buil
 30–40 tiles across. Moisture slowly returns to the land's natural level; rain and irrigation will
 push it around later. Fertility stays put until crops use it up (next task).
 
+## Also today: planting, growth and harvest (M2)
+
+**Try it:** till a few rows with **H**, then press **P** to pick up the planter (wheat first;
+**P** or **R** again switches to corn). **Drag** across the fields to plant. Each tile uses one seed
+from your **pockets** (bottom left, you start with 12 wheat and 8 corn). Hover a crop to see how
+far along it is and its expected harvest. Speed the game up with **+** (4x) and watch the four
+stages: sprout, young, maturing, ripe (wheat turns gold, corn shows a yellow cob). Then, with
+nothing in hand, **click or drag over ripe crops** to harvest into your pockets.
+
+**Tuning (placeholders):** wheat ripens in 60 s and corn in 90 s of game time, on purpose short
+for testing until seasons exist. Harvest = base yield (wheat 4, corn 3) × (0.5 + fertility),
+reduced if the soil is too dry or wet for the crop. Each harvest takes 5% (wheat) / 8% (corn)
+fertility out of the tile. You know real agronomy far better, so these are yours to set
+in the crop `.tres` files.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Pockets are a stand-in** for the player inventory (M3) and the inventory bar (M2 HUD task). Fine for now?
 - **Fields block buildings** (and the other way round). Factorio has nothing similar; say if you'd rather allow e.g. belts across fields.
 - **The item source is a testing tool.** I'd hide it from the normal build bar before the demo (a debug/creative menu instead). OK?
 - **Underpass pairing is automatic** from the layout. Factorio lets you flip an underpass between entrance and exit by hand. Say if you want that; it would need a save-format bump.

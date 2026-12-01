@@ -119,6 +119,12 @@ func summary() -> Array:
 	return out
 
 
+## Empties every slot.
+func clear() -> void:
+	items.fill(null)
+	counts.fill(0)
+
+
 ## Slots as plain data for saving: [[item_id, count], ...] with null for empty.
 func to_data() -> Array:
 	var out := []

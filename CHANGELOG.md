@@ -57,6 +57,11 @@
   to the natural level; fertility holds until crops arrive. Fields and buildings can't overlap.
   O cycles a soil overlay (fertility / moisture) to find good land; hover a field to read its values.
   Save format 5 stores fields (format 4 migrates). 9 new tests.
+- Crops (M2): wheat and corn as data (`data/crops/`). Plant with P on fields (one seed from your
+  pockets), watch four growth stages, harvest ripe crops by clicking or dragging. Growth slows outside
+  the crop's ideal moisture; yield rises with fertility; each harvest uses some fertility. You start
+  with 12 wheat and 8 corn seeds; a pockets readout (bottom left) shows what you carry. Save format 6
+  stores crops and pockets (format 5 saves get the starting seeds). 11 new tests.
 
 ## 2026-11-30
 

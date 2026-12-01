@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 5
+const FORMAT_VERSION := 6
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -53,6 +53,8 @@ static func to_dict(world: World) -> Dictionary:
 		"buildings": list,
 		"belt_items": belt_items,
 		"fields": _fields_to_data(world.fields),
+		"crops": _crops_to_data(world.crops),
+		"pockets": world.pockets.to_data(),
 	}
 
 
@@ -105,11 +107,20 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	if not raw_fields is Array:
 		report.error = "The save's field list is damaged."
 		return report
+	var raw_crops: Variant = d.get("crops", [])
+	var raw_pockets: Variant = d.get("pockets", [])
+	var starting_kit := raw_pockets == null
+	if starting_kit:
+		raw_pockets = []
+	if not raw_crops is Array or not raw_pockets is Array:
+		report.error = "The save's crops or pockets are damaged."
+		return report
 	var raw_items: Variant = d.get("belt_items", [])
 	if not raw_items is Array:
 		report.error = "The save's belt item list is damaged."
 		return report
 
+	var lost_stacks_pockets := 0
 	world.buildings.clear()
 	world.belts.clear_items()
 	world.fields.clear()
@@ -118,6 +129,18 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			var t := Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0))
 			world.fields.till(t)
 			world.fields.set_soil(t, float(raw[2]), float(raw[3]))
+	world.crops.clear()
+	for raw: Variant in raw_crops:
+		if raw is Array and (raw as Array).size() == 4:
+			var crop := world.data.crop(StringName(str(raw[2])))
+			if crop:
+				world.crops.restore(Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0)), crop, float(raw[3]))
+	world.crops.changed.emit()
+	world.pockets.clear()
+	lost_stacks_pockets = _load_inventory(world.pockets, raw_pockets, world.data)
+	if starting_kit:
+		for a in world.data.starting_items:
+			world.pockets.insert(a.item, a.amount)
 	var lost_stacks := 0
 	for e: Array in entries:
 		var b := world.buildings.restore(e[0], e[1], e[2], e[3])
@@ -133,8 +156,9 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			b.hand = world.data.item(StringName(str(arm[2])))
 			if b.hand == null and b.phase in [1, 2]:
 				b.phase = 3  # Lost its item: swing back empty.
+	lost_stacks += lost_stacks_pockets
 	if lost_stacks > 0:
-		report.warnings.append("%d stack(s) in chests couldn't be put back." % lost_stacks)
+		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -199,6 +223,11 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		4:
 			# Format 5 added tilled fields. Format 4 worlds had none.
 			d["fields"] = []
+		5:
+			# Format 6 added crops and the farmer's pockets. Format 5 worlds had
+			# no crops; give their farmer the starting seeds.
+			d["crops"] = []
+			d["pockets"] = null
 		_:
 			push_error("No migration from save format %d" % from_version)
 	return d
@@ -212,6 +241,17 @@ static func _fields_to_data(fields: FieldGrid) -> Array:
 	for t: Vector2i in tiles:
 		var v: Vector2 = fields.fields[t]
 		out.append([t.x, t.y, snappedf(v.x, 0.0001), snappedf(v.y, 0.0001)])
+	return out
+
+
+## Crops as [[x, y, crop_id, growth], ...], sorted for stable files.
+static func _crops_to_data(crops: CropSystem) -> Array:
+	var tiles := crops.crops.keys()
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var out := []
+	for t: Vector2i in tiles:
+		var c: Array = crops.crops[t]
+		out.append([t.x, t.y, String(c[0].id), snappedf(c[1], 0.0001)])
 	return out
 
 

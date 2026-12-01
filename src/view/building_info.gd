@@ -84,7 +84,7 @@ func _process(_delta: float) -> void:
 func _show_soil() -> void:
 	var tile := TileGrid.world_to_tile(controller.get_global_mouse_position())
 	var is_field := _world.fields.has(tile)
-	if controller.selected != null or not (is_field or (soil and soil.mode != SoilOverlay.Mode.OFF)):
+	if controller.selected != null or controller.planter != null or not (is_field or (soil and soil.mode != SoilOverlay.Mode.OFF)):
 		hide()
 		return
 	var lines := PackedStringArray(["Field" if is_field else "Ground"])
@@ -92,6 +92,18 @@ func _show_soil() -> void:
 	lines.append("Moisture %d%%" % roundi(_world.fields.moisture(tile) * 100))
 	if not is_field:
 		lines.append("Till it with the hoe (H) to farm here")
+	var crop := _world.crops.crop_at(tile)
+	if crop:
+		var g := _world.crops.growth_at(tile)
+		var yld := CropSystem.yield_for(crop, _world.fields.fertility(tile), _world.fields.moisture(tile))
+		if g >= 1.0:
+			lines.append("%s: ripe! Click to harvest (about %d)" % [crop.display_name, yld])
+		else:
+			var speed := CropSystem.speed_for(crop, _world.fields.moisture(tile))
+			lines.append("%s: %d%% grown, ripe in about %d s" % [crop.display_name, roundi(g * 100), ceili((1.0 - g) * crop.growth_time / speed)])
+			lines.append("Expected harvest: about %d" % yld)
+	elif is_field:
+		lines.append("Empty. Plant with P")
 	_label.text = "\n".join(lines)
 	reset_size()
 	var pos := get_viewport().get_mouse_position() + Vector2(18, 18)

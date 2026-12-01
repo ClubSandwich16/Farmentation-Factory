@@ -12,6 +12,8 @@ extends Node2D
 signal selection_changed(def: BuildingDef)
 ## Emitted when the hoe is picked up or put away.
 signal hoe_changed(active: bool)
+## Emitted when the planter is picked up, put away, or switches crop.
+signal planter_changed(crop: CropDef)
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
@@ -28,6 +30,10 @@ var selected: BuildingDef = null
 var facing := Facing.NORTH
 ## True while the hoe is in hand (tills fields instead of building).
 var hoe := false
+## The crop being planted while the planter is in hand, else null.
+var planter: CropDef = null
+## True while dragging to harvest ripe crops.
+var _harvesting := false
 
 var _world: World
 var _cursor_tile := Vector2i.ZERO
@@ -59,6 +65,7 @@ func select(def: BuildingDef) -> void:
 		return
 	if def != null:
 		set_hoe(false)
+		set_planter(null)
 	selected = def
 	_painting = false
 	selection_changed.emit(selected)
@@ -71,10 +78,33 @@ func set_hoe(active: bool) -> void:
 		return
 	if active:
 		select(null)
+		set_planter(null)
 	hoe = active
 	_painting = false
 	hoe_changed.emit(hoe)
 	queue_redraw()
+
+
+## Picks up the planter with `crop` (null puts it away).
+func set_planter(crop: CropDef) -> void:
+	if crop == planter:
+		return
+	if crop != null:
+		select(null)
+		set_hoe(false)
+	planter = crop
+	_painting = false
+	planter_changed.emit(planter)
+	queue_redraw()
+
+
+## Picks up the planter, or switches to the next crop if already holding it.
+func next_crop() -> void:
+	var crops := _world.data.crops
+	if crops.is_empty():
+		return
+	var i := crops.find(planter)
+	set_planter(crops[(i + 1) % crops.size()])
 
 
 ## Top-left tile the ghost covers right now.
@@ -90,9 +120,13 @@ func _process(_delta: float) -> void:
 	var tile := TileGrid.world_to_tile(get_global_mouse_position())
 	if tile != _cursor_tile:
 		_cursor_tile = tile
+		if _harvesting:
+			_world.crops.harvest(_cursor_tile, _world.pockets)
 		if _painting:
 			if hoe:
 				_world.till(_cursor_tile)
+			elif planter:
+				_world.crops.plant(_cursor_tile, planter, _world.pockets)
 			else:
 				_try_place()
 	# One ghost is cheap to draw, and outline widths follow the camera zoom.
@@ -108,6 +142,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_index(key.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
 			return
+	if event.is_action_pressed("tool_plant"):
+		next_crop()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("build_rotate") and planter:
+		next_crop()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("build_rotate"):
 		var steps := -1 if (event as InputEventKey).shift_pressed else 1
 		facing = Facing.turn(facing, steps)
@@ -116,9 +158,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("tool_hoe"):
 		set_hoe(not hoe)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("build_clear") and (selected or hoe):
+	elif event.is_action_pressed("build_clear") and (selected or hoe or planter):
 		select(null)
 		set_hoe(false)
+		set_planter(null)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton:
 		_on_mouse_button(event as InputEventMouseButton)
@@ -129,6 +172,15 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		if mb.pressed and hoe:
 			_painting = true
 			_world.till(_cursor_tile)
+			get_viewport().set_input_as_handled()
+		elif mb.pressed and planter:
+			_painting = true
+			_world.crops.plant(_cursor_tile, planter, _world.pockets)
+			get_viewport().set_input_as_handled()
+		elif mb.pressed and selected == null and _world.crops.is_ripe(_cursor_tile):
+			# Nothing in hand: click or drag over ripe crops to harvest them.
+			_harvesting = true
+			_world.crops.harvest(_cursor_tile, _world.pockets)
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null:
 			_click_building()
@@ -141,6 +193,7 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			get_viewport().set_input_as_handled()
 		elif not mb.pressed:
 			_painting = false
+			_harvesting = false
 	elif mb.button_index == MOUSE_BUTTON_RIGHT:
 		# Not marked handled: the camera also needs right-button events to drag-pan.
 		if mb.pressed:
@@ -211,6 +264,15 @@ func _draw() -> void:
 		return
 	var ts := float(TileGrid.TILE_SIZE)
 	var zoom := get_viewport().get_camera_2d().zoom.x
+	if planter:
+		var pr := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
+		var can_plant := _world.fields.has(_cursor_tile) and _world.crops.crop_at(_cursor_tile) == null \
+				and _world.pockets.count(planter.item) > 0
+		var tint := planter.stage_colors[0]
+		tint.a = 0.45
+		draw_rect(pr, tint if can_plant else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
+		draw_rect(pr, OUTLINE_OK if can_plant else OUTLINE_BLOCKED, false, 2.0 / zoom)
+		return
 	if hoe:
 		var r := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
 		var can := _world.buildings.building_at(_cursor_tile) == null

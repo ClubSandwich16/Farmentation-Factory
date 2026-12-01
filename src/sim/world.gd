@@ -21,6 +21,11 @@ var sources: SourceSystem
 var inserters: InserterSystem
 ## Tilled farm fields and their soil.
 var fields := FieldGrid.new()
+## Crops growing on the fields.
+var crops: CropSystem
+## The farmer's pockets: seeds to plant and what they harvest by hand.
+## (Becomes the player inventory when the player character arrives in M3.)
+var pockets := Inventory.new(20)
 ## Ticks run since the world began.
 var tick := 0
 
@@ -36,6 +41,10 @@ func _init(p_data: GameData = null) -> void:
 	inserters = InserterSystem.new(buildings, belts)
 	add_system(inserters)
 	add_system(fields)
+	crops = CropSystem.new(fields)
+	add_system(crops)
+	for a in data.starting_items:
+		pockets.insert(a.item, a.amount)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

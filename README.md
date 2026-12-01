@@ -19,6 +19,8 @@ Controls so far:
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
 | Hoe: till farm fields | H, then click or drag (right-click a field to untill it) |
+| Plant seeds on fields | P (again, or R, switches wheat / corn), then click or drag |
+| Harvest ripe crops | Click or drag over them with nothing in hand |
 | Soil overlay (off / fertility / moisture) | O |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |

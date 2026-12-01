@@ -1,4 +1,4 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -17,6 +17,8 @@
 [ext_resource type="Script" path="res://src/view/items_view.gd" id="15_items"]
 [ext_resource type="Script" path="res://src/view/field_view.gd" id="16_fields"]
 [ext_resource type="Script" path="res://src/view/soil_overlay.gd" id="17_soil"]
+[ext_resource type="Script" path="res://src/view/crop_view.gd" id="18_crops"]
+[ext_resource type="Script" path="res://src/view/pockets_hud.gd" id="19_pockets"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -29,6 +31,9 @@ script = ExtResource("1_ground")
 
 [node name="Fields" type="Node2D" parent="."]
 script = ExtResource("16_fields")
+
+[node name="Crops" type="Node2D" parent="."]
+script = ExtResource("18_crops")
 
 [node name="SoilOverlay" type="Node2D" parent="."]
 script = ExtResource("17_soil")
@@ -119,3 +124,18 @@ horizontal_alignment = 1
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 18
 script = ExtResource("11_toast")
+
+[node name="PocketsHud" type="Label" parent="UI"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -112.0
+offset_right = 700.0
+offset_bottom = -90.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
+theme_override_font_sizes/font_size = 15
+script = ExtResource("19_pockets")

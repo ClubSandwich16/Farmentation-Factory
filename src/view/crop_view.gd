@@ -1,0 +1,55 @@
+class_name CropView
+extends Node2D
+## Draws crops on fields: four plants per tile that grow taller and change
+## colour stage by stage. Redraws only when a crop changes stage.
+
+var _crops: CropSystem
+
+
+## Starts drawing `crops`.
+func setup(crops: CropSystem) -> void:
+	_crops = crops
+	_crops.changed.connect(queue_redraw)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if _crops == null:
+		return
+	var ts := float(TileGrid.TILE_SIZE)
+	for tile: Vector2i in _crops.crops:
+		var c: Array = _crops.crops[tile]
+		var crop: CropDef = c[0]
+		var stage := CropSystem.stage_of(c[1])
+		var color := crop.stage_colors[stage]
+		var height := ts * crop.ripe_height * (0.25 + 0.75 * float(stage) / (CropSystem.STAGES - 1))
+		var origin := TileGrid.tile_to_world(tile)
+		for k in 4:
+			@warning_ignore("integer_division")
+			var base := origin + Vector2(ts * (0.3 + 0.4 * (k % 2)), ts * (0.45 + 0.4 * (k / 2)))
+			_draw_plant(crop, stage, base, height, color)
+
+
+func _draw_plant(crop: CropDef, stage: int, base: Vector2, height: float, color: Color) -> void:
+	var top := base - Vector2(0, height)
+	var dark := color.darkened(0.3)
+	draw_line(base, top, dark, 1.5)
+	if stage == 0:
+		draw_circle(top, 2.0, color)
+		return
+	# Two leaves halfway up.
+	var mid := base.lerp(top, 0.5)
+	draw_line(mid, mid + Vector2(-3.5, -2.5), color, 1.5)
+	draw_line(mid, mid + Vector2(3.5, -2.5), color, 1.5)
+	if crop.id == &"corn":
+		if stage >= 2:
+			draw_line(top, top + Vector2(-2.5, 3), color, 1.5)
+			draw_line(top, top + Vector2(2.5, 3), color, 1.5)
+		if stage == CropSystem.STAGES - 1:
+			# Ripe: a yellow cob on the stalk.
+			var cob := base.lerp(top, 0.62) + Vector2(2.5, 0)
+			draw_rect(Rect2(cob - Vector2(1.5, 3), Vector2(3, 6)), Color(0.98, 0.82, 0.22))
+	else:
+		# Wheat: an ear at the top that fattens and turns gold.
+		var ear := 1.5 + stage * 0.7
+		draw_rect(Rect2(top - Vector2(ear * 0.6, ear * 1.6), Vector2(ear * 1.2, ear * 2.2)), color)

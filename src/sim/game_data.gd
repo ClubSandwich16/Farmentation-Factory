@@ -12,6 +12,10 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var recipes: Array[RecipeDef] = []
 ## Buildings in toolbar order.
 @export var buildings: Array[BuildingDef] = []
+## Crops the player can plant, in planter order.
+@export var crops: Array[CropDef] = []
+## What the player starts with in their pockets: [ItemAmount, ...].
+@export var starting_items: Array[ItemAmount] = []
 
 
 ## Loads the game's content from `data/`.
@@ -38,6 +42,14 @@ func recipe(id: StringName) -> RecipeDef:
 ## The building with this id, or null.
 func building(id: StringName) -> BuildingDef:
 	for d in buildings:
+		if d.id == id:
+			return d
+	return null
+
+
+## The crop with this id, or null.
+func crop(id: StringName) -> CropDef:
+	for d in crops:
 		if d.id == id:
 			return d
 	return null
@@ -78,6 +90,17 @@ func problems() -> PackedStringArray:
 				out.append("Recipe %s uses %s, which is not in the items list." % [r.id, a.item.id])
 			elif a.amount < 1:
 				out.append("Recipe %s has %d of %s." % [r.id, a.amount, a.item.id])
+	_check_ids(crops, "crop", out)
+	for c in crops:
+		if c.item == null or item(c.item.id) != c.item:
+			out.append("Crop %s has no item from the items list." % c.id)
+		if c.growth_time <= 0.0:
+			out.append("Crop %s has no growth time." % c.id)
+		if c.stage_colors.size() != CropSystem.STAGES:
+			out.append("Crop %s needs %d stage colours." % [c.id, CropSystem.STAGES])
+	for a in starting_items:
+		if a == null or a.item == null or item(a.item.id) != a.item:
+			out.append("A starting item isn't in the items list.")
 	for i in items:
 		if i.stack_size < 1:
 			out.append("Item %s has a stack size below 1." % i.id)
