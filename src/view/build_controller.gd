@@ -12,6 +12,8 @@ extends Node2D
 signal selection_changed(def: BuildingDef)
 ## Emitted when the hoe is picked up or put away.
 signal hoe_changed(active: bool)
+## Emitted when a building (or empty ground: null) is clicked with nothing in hand.
+signal building_clicked(b: PlacedBuilding)
 ## Emitted when the planter is picked up, put away, or switches crop.
 signal planter_changed(crop: CropDef)
 
@@ -28,6 +30,8 @@ const CLICK_SLOP := 6.0
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
+## What number keys 1-9 pick: the building menu's current tab.
+var quick_list: Array[BuildingDef] = []
 ## True while the hoe is in hand (tills fields instead of building).
 var hoe := false
 ## The crop being planted while the planter is in hand, else null.
@@ -53,9 +57,9 @@ func setup(world: World) -> void:
 
 ## Picks the building at toolbar slot `index` (0-based); picking the same one again puts it away.
 func select_index(index: int) -> void:
-	if _world == null or index < 0 or index >= _world.data.buildings.size():
+	if _world == null or index < 0 or index >= quick_list.size():
 		return
-	var def := _world.data.buildings[index]
+	var def := quick_list[index]
 	select(null if def == selected else def)
 
 
@@ -205,30 +209,10 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_right_press_pos = null
 
 
-## Click with nothing in hand: item sources cycle to the next item and
-## machines to their next recipe.
+## Click with nothing in hand: tells the HUD which building (or none) was
+## clicked, so it can open the info panel.
 func _click_building() -> void:
-	var b := _world.buildings.building_at(_cursor_tile)
-	if b and b.def.field_tool == &"seed_drill" and _world.data.crops.size() > 1:
-		var crops := _world.data.crops
-		var i := crops.find(_world.field_tools.crop_for(b))
-		_world.buildings.set_setting(b, crops[(i + 1) % crops.size()].item.id)
-		get_viewport().set_input_as_handled()
-		return
-	if b and b.machine:
-		# Machines cycle through the recipes they can run.
-		var options := _world.data.recipes_for(b.def)
-		if options.size() > 1:
-			var i := options.find(_world.machines.recipe_for(b))
-			_world.machines.set_recipe(b, options[(i + 1) % options.size()])
-			get_viewport().set_input_as_handled()
-		return
-	if b == null or not b.def.item_source or _world.data.items.is_empty():
-		return
-	var items := _world.data.items
-	var current := items.find(_world.sources.item_for(b))
-	_world.buildings.set_setting(b, items[(current + 1) % items.size()].id)
-	get_viewport().set_input_as_handled()
+	building_clicked.emit(_world.buildings.building_at(_cursor_tile))
 
 
 ## Places the selected building under the cursor, once per tile while dragging.

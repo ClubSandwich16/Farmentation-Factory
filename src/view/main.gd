@@ -19,6 +19,7 @@ extends Node2D
 @onready var _day_night: DayNight = $DayNight
 @onready var _machine_view: MachineView = $Machines
 @onready var _cart_view: FieldToolView = $Carts
+@onready var _panel: InfoPanel = $UI/InfoPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -42,6 +43,10 @@ func _ready() -> void:
 	_day_night.setup(_runner)
 	_machine_view.setup(world)
 	_cart_view.setup(world)
+	_panel.setup(world)
+	_info.panel = _panel
+	_build.building_clicked.connect(_panel.open)
+	_build.selection_changed.connect(func(_d: BuildingDef) -> void: _panel.close_panel())
 	_info.soil = _soil
 
 

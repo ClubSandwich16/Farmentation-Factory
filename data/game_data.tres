@@ -54,6 +54,6 @@ amount = 8
 script = ExtResource("24_8ri8c")
 items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7"), ExtResource("28_wjy3c")])
 recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl"), ExtResource("35_o0qo7")])
-buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb"), ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("8_028tp"), ExtResource("9_t72jb"), ExtResource("10_4dg1r"), ExtResource("11_sudy3"), ExtResource("12_d2i17"), ExtResource("13_wjy3c"), ExtResource("14_o0qo7")])
+buildings = Array[ExtResource("1_r4uws")]([ExtResource("6_4ls4r"), ExtResource("7_xbtbc"), ExtResource("10_4dg1r"), ExtResource("9_t72jb"), ExtResource("4_028tp"), ExtResource("11_sudy3"), ExtResource("12_d2i17"), ExtResource("3_xbtbc"), ExtResource("5_t72jb"), ExtResource("13_wjy3c"), ExtResource("14_o0qo7"), ExtResource("2_4ls4r"), ExtResource("8_028tp")])
 crops = Array[ExtResource("11_y2ecj")]([ExtResource("12_hk146"), ExtResource("13_ct2cd")])
 starting_items = Array[ExtResource("33_pg0xh")]([SubResource("Resource_sudy3"), SubResource("Resource_d2i17")])

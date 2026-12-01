@@ -55,6 +55,19 @@ func crop(id: StringName) -> CropDef:
 	return null
 
 
+## Building menu tabs, in order: [category id, title].
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"storage", "Storage"]]
+
+
+## Buildings in one menu category, in data order.
+func buildings_in(category: StringName) -> Array[BuildingDef]:
+	var out: Array[BuildingDef] = []
+	for b in buildings:
+		if b.category == category:
+			out.append(b)
+	return out
+
+
 ## Recipes that `def` can run, in list order.
 func recipes_for(def: BuildingDef) -> Array[RecipeDef]:
 	var out: Array[RecipeDef] = []
@@ -71,7 +84,12 @@ func problems() -> PackedStringArray:
 	_check_ids(recipes, "recipe", out)
 	_check_ids(buildings, "building", out)
 	var categories := {}
+	var tabs := {}
+	for t in CATEGORIES:
+		tabs[t[0]] = true
 	for b in buildings:
+		if not tabs.has(b.category):
+			out.append("Building %s is in no building-menu tab (category '%s')." % [b.id, b.category])
 		if b.size.x < 1 or b.size.y < 1:
 			out.append("Building %s has a size below 1x1." % b.id)
 		for c in b.crafting_categories:

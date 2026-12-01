@@ -1,4 +1,4 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=24 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://src/view/day_night.gd" id="20_daynight"]
 [ext_resource type="Script" path="res://src/view/machine_view.gd" id="21_machines"]
 [ext_resource type="Script" path="res://src/view/field_tool_view.gd" id="22_carts"]
+[ext_resource type="Script" path="res://src/view/info_panel.gd" id="23_panel"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -137,17 +138,10 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
 theme_override_font_sizes/font_size = 18
 script = ExtResource("11_toast")
 
-[node name="PocketsHud" type="Label" parent="UI"]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -112.0
-offset_right = 700.0
-offset_bottom = -90.0
-grow_vertical = 0
+[node name="PocketsHud" type="Control" parent="UI"]
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.9)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.6)
-theme_override_font_sizes/font_size = 15
 script = ExtResource("19_pockets")
+
+[node name="InfoPanel" type="PanelContainer" parent="UI"]
+visible = false
+script = ExtResource("23_panel")

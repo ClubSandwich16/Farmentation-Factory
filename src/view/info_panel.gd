@@ -1,0 +1,183 @@
+class_name InfoPanel
+extends PanelContainer
+## Panel on the right that opens when you click a building with nothing in
+## hand. Shows what it's doing and what it holds, live, and lets you choose
+## its recipe (machines), its item (item sources) or its crop (seed drills).
+## Esc, the close button or clicking empty ground closes it.
+
+var _world: World
+var _building: PlacedBuilding
+var _title: Label
+var _status: Label
+var _bar: ProgressBar
+var _choices: GridContainer
+var _choice_label: Label
+
+
+## Builds the panel for `world`. Starts hidden.
+func setup(world: World) -> void:
+	_world = world
+	set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	custom_minimum_size = Vector2(340, 0)
+	grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	offset_right = -16
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", 18)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(_title)
+	var close := Button.new()
+	close.text = "✕"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(close_panel)
+	head.add_child(close)
+	_bar = ProgressBar.new()
+	_bar.max_value = 1.0
+	_bar.show_percentage = false
+	_bar.custom_minimum_size = Vector2(0, 10)
+	box.add_child(_bar)
+	_status = Label.new()
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_status.add_theme_font_size_override("font_size", 14)
+	box.add_child(_status)
+	_choice_label = Label.new()
+	_choice_label.add_theme_font_size_override("font_size", 14)
+	box.add_child(_choice_label)
+	_choices = GridContainer.new()
+	_choices.columns = 2
+	box.add_child(_choices)
+	hide()
+
+
+## Shows the panel for `b` (null closes it).
+func open(b: PlacedBuilding) -> void:
+	if b == null:
+		close_panel()
+		return
+	_building = b
+	_title.text = b.def.display_name
+	for c in _choices.get_children():
+		c.queue_free()
+	var options := _options_for(b)
+	_choice_label.text = options[0]
+	_choice_label.visible = not options[1].is_empty()
+	for opt: Array in options[1]:
+		var btn := Button.new()
+		btn.text = opt[0]
+		btn.toggle_mode = true
+		btn.focus_mode = Control.FOCUS_NONE
+		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		btn.custom_minimum_size = Vector2(150, 30)
+		btn.pressed.connect(_choose.bind(opt[1]))
+		btn.set_meta("value", opt[1])
+		_choices.add_child(btn)
+	show()
+	_refresh()
+
+
+## Hides the panel.
+func close_panel() -> void:
+	_building = null
+	hide()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("build_clear"):
+		close_panel()
+		get_viewport().set_input_as_handled()
+
+
+func _process(_delta: float) -> void:
+	if visible:
+		_refresh()
+
+
+## [heading, [[button text, value], ...]] of what can be chosen for `b`.
+func _options_for(b: PlacedBuilding) -> Array:
+	var out := []
+	if b.machine:
+		for r in _world.data.recipes_for(b.def):
+			out.append([r.display_name, r])
+		return ["Recipe", out if out.size() > 1 else []]
+	if b.def.item_source:
+		for it in _world.data.items:
+			out.append([it.display_name, it])
+		return ["Makes", out]
+	if b.def.field_tool == &"seed_drill":
+		for c in _world.data.crops:
+			out.append([c.display_name, c])
+		return ["Plants", out]
+	return ["", []]
+
+
+func _choose(value: Variant) -> void:
+	var b := _building
+	if b == null:
+		return
+	if value is RecipeDef:
+		_world.machines.set_recipe(b, value)
+	elif value is ItemDef:
+		_world.buildings.set_setting(b, (value as ItemDef).id)
+	elif value is CropDef:
+		_world.buildings.set_setting(b, (value as CropDef).item.id)
+
+
+func _current_choice(b: PlacedBuilding) -> Variant:
+	if b.machine:
+		return _world.machines.recipe_for(b)
+	if b.def.item_source:
+		return _world.sources.item_for(b)
+	if b.def.field_tool == &"seed_drill":
+		return _world.field_tools.crop_for(b)
+	return null
+
+
+func _refresh() -> void:
+	var b := _building
+	if b == null or not _world.buildings.buildings.has(b.uid):
+		close_panel()
+		return
+	var current: Variant = _current_choice(b)
+	for btn in _choices.get_children():
+		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
+	var lines := PackedStringArray()
+	_bar.visible = false
+	if b.machine:
+		var r := _world.machines.recipe_for(b)
+		lines.append(r.describe() if r else "No recipe")
+		lines.append("Speed %sx" % str(b.def.crafting_speed))
+		_bar.visible = true
+		_bar.value = b.machine.fraction(b.def.crafting_speed)
+		if b.machine.crafting:
+			lines.append("Working")
+		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
+			lines.append("Stopped: output full. Take products out with an inserter.")
+		else:
+			lines.append("Waiting for ingredients")
+		lines.append("")
+		lines.append("Input:  " + BuildingInfo._contents(b.machine.input))
+		lines.append("Output: " + BuildingInfo._contents(b.machine.output))
+	elif b.def.field_tool != &"":
+		lines.append("Works %d field tile(s) in front (up to %d)" % [_world.field_tools.row(b).size(), b.def.row_length])
+		lines.append("Cart: " + ["parked", "out in the row", "coming back"][b.phase])
+		lines.append(("Seeds: " if b.def.field_tool == &"seed_drill" else "Hopper: ") + BuildingInfo._contents(b.inventory))
+	elif b.def.is_inserter():
+		lines.append("Holding: %s" % (b.hand.display_name if b.hand else "nothing"))
+		_bar.visible = true
+		_bar.value = InserterSystem.arm_position(b)
+	elif b.def.item_source:
+		lines.append("Makes items from nothing (testing aid)")
+	elif b.inventory:
+		lines.append("%d / %d slots used" % [b.inventory.used_slots(), b.inventory.size()])
+		for pair: Array in b.inventory.summary():
+			lines.append("  %s × %d" % [pair[0].display_name, pair[1]])
+	elif b.def.is_belt():
+		var spot := _world.belts.spot_at(b.origin)
+		lines.append("%s tiles/s" % str(b.def.belt_speed))
+		if spot:
+			lines.append("Line of %d tiles carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
+	_status.text = "\n".join(lines)

@@ -75,6 +75,10 @@
   to 16 tiles and back. The drill plants its crop from seeds an inserter feeds it (click to switch
   crop); the harvester picks ripe crops into a 4-slot hopper and unloads out of its back onto a belt
   or into a chest or machine. Save format 8 stores cart trips. 6 new tests.
+- HUD (M2): the build bar is now a building menu with tabs (Logistics, Production, Farming, Storage;
+  Tab / Shift+Tab, keys 1–9 within a tab), buildings have a menu category in their data. Pockets show
+  as an inventory bar of slots. Clicking a building opens a details panel on the right with live
+  status, contents and progress, where you choose a machine's recipe, a source's item or a drill's crop.
 
 ## 2026-11-30
 

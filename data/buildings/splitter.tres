@@ -8,6 +8,7 @@ id = &"splitter"
 display_name = "Splitter"
 size = Vector2i(2, 1)
 color = Color(0.24, 0.25, 0.27, 1)
+category = &"logistics"
 look = &"splitter"
 belt_speed = 1.875
 splitter = true

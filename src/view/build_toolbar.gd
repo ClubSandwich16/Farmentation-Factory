@@ -1,15 +1,20 @@
 class_name BuildToolbar
 extends Control
-## Bottom-of-screen bar with one button per building, plus a one-line hint.
-## Clicking a button does the same as pressing its number key.
+## The building menu at the bottom of the screen: tabs for each building
+## category (Tab / Shift+Tab or click to switch), the buildings in the
+## current tab (keys 1-9 or click), the hoe and planter, and a hint line.
 
 @export var controller: BuildController
 
-const HINT_IDLE := "1–%d  build   ·   H  hoe   ·   P  plant   ·   Click ripe crops  harvest   ·   O  soil   ·   Right-click  remove"
+const HINT_IDLE := "1–%d  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   Click a building  details   ·   O  soil   ·   Right-click  remove"
 const HINT_PLANT := "Planting %s   ·   Click/drag on fields  plant   ·   P / R  switch crop   ·   Q / Esc  done"
 const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill   ·   O  soil overlay   ·   Q / Esc  done"
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
 
+var _data: GameData
+var _tab := 0
+var _tab_buttons: Array[Button] = []
+var _row: HBoxContainer
 var _buttons: Array[Button] = []
 var _defs: Array[BuildingDef] = []
 var _hint: Label
@@ -17,8 +22,9 @@ var _hoe_button: Button
 var _plant_button: Button
 
 
-## Builds one button per building in `data`.
+## Builds the menu for the buildings in `data`.
 func setup(data: GameData) -> void:
+	_data = data
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -27,7 +33,7 @@ func setup(data: GameData) -> void:
 	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	column.offset_bottom = -14
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", 6)
 	add_child(column)
 
 	_hint = Label.new()
@@ -37,55 +43,80 @@ func setup(data: GameData) -> void:
 	_hint.add_theme_font_size_override("font_size", 14)
 	column.add_child(_hint)
 
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 6)
-	column.add_child(row)
+	var tabs := HBoxContainer.new()
+	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
+	tabs.add_theme_constant_override("separation", 4)
+	column.add_child(tabs)
+	for i in GameData.CATEGORIES.size():
+		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(110, 28))
+		t.add_theme_font_size_override("font_size", 13)
+		t.pressed.connect(set_tab.bind(i))
+		tabs.add_child(t)
+		_tab_buttons.append(t)
 
-	for i in data.buildings.size():
-		var def := data.buildings[i]
-		var b := Button.new()
-		b.text = "%d  %s" % [i + 1, def.display_name]
-		b.toggle_mode = true
-		# No keyboard focus, so arrow keys keep panning the camera.
-		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(120, 40)
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.icon = _swatch(def.color)
-		var tip := PackedStringArray(["%s (%dx%d)" % [def.display_name, def.size.x, def.size.y]])
-		for r in data.recipes_for(def):
-			tip.append(r.describe())
-		b.tooltip_text = "\n".join(tip)
-		b.pressed.connect(controller.select_index.bind(i))
-		row.add_child(b)
-		_buttons.append(b)
-		_defs.append(def)
+	var bar := HBoxContainer.new()
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.alignment = BoxContainer.ALIGNMENT_CENTER
+	bar.add_theme_constant_override("separation", 16)
+	column.add_child(bar)
+	_row = HBoxContainer.new()
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.add_theme_constant_override("separation", 6)
+	bar.add_child(_row)
 
-	_hoe_button = Button.new()
-	_hoe_button.text = "H  Hoe"
-	_hoe_button.toggle_mode = true
-	_hoe_button.focus_mode = Control.FOCUS_NONE
-	_hoe_button.custom_minimum_size = Vector2(90, 40)
+	var tools := HBoxContainer.new()
+	tools.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tools.add_theme_constant_override("separation", 6)
+	bar.add_child(tools)
+	_hoe_button = _make_button("H  Hoe", Vector2(90, 40))
 	_hoe_button.tooltip_text = "Till ground into farm fields (click or drag)"
 	_hoe_button.icon = _swatch(Color(0.45, 0.31, 0.18))
 	_hoe_button.pressed.connect(func() -> void: controller.set_hoe(not controller.hoe))
-	row.add_child(_hoe_button)
-	controller.hoe_changed.connect(func(_on: bool) -> void: _on_selection_changed(controller.selected))
-	_plant_button = Button.new()
-	_plant_button.toggle_mode = true
-	_plant_button.focus_mode = Control.FOCUS_NONE
-	_plant_button.custom_minimum_size = Vector2(110, 40)
+	tools.add_child(_hoe_button)
+	_plant_button = _make_button("P  Plant", Vector2(120, 40))
 	_plant_button.tooltip_text = "Plant seeds on fields (click or drag). P or R switches crop."
 	_plant_button.pressed.connect(func() -> void:
 		if controller.planter:
 			controller.set_planter(null)
 		else:
 			controller.next_crop())
-	row.add_child(_plant_button)
-	controller.planter_changed.connect(func(_c: CropDef) -> void: _on_selection_changed(controller.selected))
+	tools.add_child(_plant_button)
+
 	controller.selection_changed.connect(_on_selection_changed)
+	controller.hoe_changed.connect(func(_on: bool) -> void: _on_selection_changed(controller.selected))
+	controller.planter_changed.connect(func(_c: CropDef) -> void: _on_selection_changed(controller.selected))
+	set_tab(0)
+
+
+## Shows tab `i` (wrapping round) and makes its buildings the number-key list.
+func set_tab(i: int) -> void:
+	_tab = posmod(i, GameData.CATEGORIES.size())
+	for k in _tab_buttons.size():
+		_tab_buttons[k].set_pressed_no_signal(k == _tab)
+	for b in _buttons:
+		b.queue_free()
+	_buttons.clear()
+	_defs = _data.buildings_in(GameData.CATEGORIES[_tab][0])
+	controller.quick_list = _defs
+	for k in _defs.size():
+		var def := _defs[k]
+		var b := _make_button("%d  %s" % [k + 1, def.display_name], Vector2(120, 40))
+		b.icon = _swatch(def.color)
+		var tip := PackedStringArray(["%s (%dx%d)" % [def.display_name, def.size.x, def.size.y]])
+		for r in _data.recipes_for(def):
+			tip.append(r.describe())
+		b.tooltip_text = "\n".join(tip)
+		b.pressed.connect(controller.select_index.bind(k))
+		_row.add_child(b)
+		_buttons.append(b)
 	_on_selection_changed(controller.selected)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("menu_next_tab"):
+		set_tab(_tab + (-1 if (event as InputEventKey).shift_pressed else 1))
+		get_viewport().set_input_as_handled()
 
 
 func _on_selection_changed(def: BuildingDef) -> void:
@@ -102,6 +133,17 @@ func _on_selection_changed(def: BuildingDef) -> void:
 		_hint.text = HINT_BUILDING % def.display_name
 	else:
 		_hint.text = HINT_IDLE % _buttons.size()
+
+
+static func _make_button(text: String, min_size: Vector2) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.toggle_mode = true
+	# No keyboard focus, so arrow keys keep panning the camera.
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = min_size
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	return b
 
 
 ## A small square of colour used as a button icon until real icons exist.

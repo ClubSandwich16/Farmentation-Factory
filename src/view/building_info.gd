@@ -6,6 +6,8 @@ extends PanelContainer
 @export var controller: BuildController
 ## Set by main: when an overlay is on, plain ground shows its soil too.
 var soil: SoilOverlay
+## Set by main: the hover card stays out of the way while the panel is open.
+var panel: InfoPanel
 
 var _world: World
 var _label: Label
@@ -23,6 +25,9 @@ func setup(world: World) -> void:
 
 func _process(_delta: float) -> void:
 	if _world == null:
+		return
+	if panel and panel.visible:
+		hide()
 		return
 	var b: PlacedBuilding = null
 	if controller.selected == null:
@@ -51,7 +56,7 @@ func _process(_delta: float) -> void:
 		var item := _world.sources.item_for(b)
 		lines.append("Makes %s from nothing (testing aid)" % (item.display_name if item else "?"))
 		lines.append("Pushes onto a belt or into a chest in front")
-		lines.append("Click it to change the item")
+		lines.append("Click it to choose the item")
 	elif b.inventory:
 		lines.append("%d / %d slots used" % [b.inventory.used_slots(), b.inventory.size()])
 		var summary := b.inventory.summary()
@@ -66,7 +71,7 @@ func _process(_delta: float) -> void:
 		lines.append("Works the %d field tile(s) in front, up to %d" % [tiles, b.def.row_length])
 		if b.def.field_tool == &"seed_drill":
 			var crop := _world.field_tools.crop_for(b)
-			lines.append("Plants %s · seeds: %d · click to change crop" % [crop.display_name if crop else "?", b.inventory.count(crop.item) if crop else 0])
+			lines.append("Plants %s · seeds: %d · click to choose crop" % [crop.display_name if crop else "?", b.inventory.count(crop.item) if crop else 0])
 			lines.append("Feed it seeds with an inserter")
 		else:
 			lines.append("Hopper: " + _contents(b.inventory))
@@ -74,7 +79,7 @@ func _process(_delta: float) -> void:
 	elif b.machine:
 		var r := _world.machines.recipe_for(b)
 		lines.append("Making: " + (r.describe() if r else "nothing"))
-		lines.append("Speed %sx%s" % [str(b.def.crafting_speed), "   ·   Click to change recipe" if recipes.size() > 1 else ""])
+		lines.append("Speed %sx%s" % [str(b.def.crafting_speed), "   ·   Click for details" if recipes.size() > 1 else ""])
 		if b.machine.crafting:
 			lines.append("Working: %d%%" % roundi(b.machine.fraction(b.def.crafting_speed) * 100))
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:

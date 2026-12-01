@@ -8,6 +8,7 @@ id = &"workbench"
 display_name = "Workbench"
 size = Vector2i(2, 1)
 color = Color(0.55, 0.42, 0.3, 1)
+category = &"production"
 look = &"bench"
 crafting_categories = Array[StringName]([&"crafting"])
 crafting_speed = 0.75

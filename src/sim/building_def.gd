@@ -16,6 +16,8 @@ extends Resource
 @export var rotatable: bool = true
 ## Main body colour for the flat vector look.
 @export var color: Color = Color(0.6, 0.5, 0.4)
+## Building menu tab it appears under, e.g. &"logistics".
+@export var category: StringName = &"other"
 ## Which simple drawing the view uses for its details, e.g. &"crate".
 @export var look: StringName = &"box"
 ## Which recipe categories it can run, e.g. [&"milling"]. Empty = no crafting.

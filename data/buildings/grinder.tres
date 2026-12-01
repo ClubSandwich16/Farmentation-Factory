@@ -8,6 +8,7 @@ id = &"grinder"
 display_name = "Grinder"
 size = Vector2i(2, 2)
 color = Color(0.42, 0.47, 0.55, 1)
+category = &"production"
 look = &"grinder"
 crafting_categories = Array[StringName]([&"milling"])
 crafting_speed = 1.5

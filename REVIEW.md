@@ -215,8 +215,7 @@ moisture change). Night is only visual for now.
 ## Also today: machines that run recipes (M2)
 
 **Try it, a small bakery line:** item source (wheat) → belt → inserter → **Grinder** →
-inserter → **Oven** → inserter → chest. Grinder and Oven are at the right end of the build bar
-(click them; keys only go to 9 until the building menu task). Inserters point *into* the next
+inserter → **Oven** → inserter → chest. Grinder and Oven are in the Production tab. Inserters point *into* the next
 building (arrow on the base). Speed up with **+**, then hover the grinder, oven and chest. Bread
 piles up in the chest. Each machine shows a little swatch of what it makes and a green
 progress bar while working. **Click a machine** (nothing in hand) to switch recipe, e.g.
@@ -240,6 +239,19 @@ Click a seed drill to switch it between wheat and corn.
 **Simplified on purpose:** carts work one straight row each (up to 16 tiles, stopping at the
 first non-field tile) and don't need fuel or animals yet. The doc mentions carts "pulled along
 rows" and later tractors, so feed and paths can come in a later pass.
+
+## Also today: the HUD (M2)
+
+**Building menu:** the bottom bar now has tabs: **Logistics, Production, Farming, Storage**.
+Press **Tab** (Shift+Tab back) or click a tab; keys **1–9** pick within the tab. Hoe and Plant sit at
+the right. **Note: the number keys changed**, e.g. Belt is now Logistics → 1, Grinder is Production → 2.
+
+**Inventory bar:** your pockets (bottom left) are now 20 slots with a colour and count each.
+
+**Details panel:** click any building with nothing in hand. A panel on the right shows what it's
+doing live (progress bar, status, input/output contents). For machines, pick the **recipe** there;
+for item sources, the **item**; for seed drills, the **crop**. Esc or ✕ closes it. (This replaces
+"click to cycle".)
 
 **Your call**
 
