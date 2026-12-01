@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -19,6 +19,7 @@
 [ext_resource type="Script" path="res://src/view/soil_overlay.gd" id="17_soil"]
 [ext_resource type="Script" path="res://src/view/crop_view.gd" id="18_crops"]
 [ext_resource type="Script" path="res://src/view/pockets_hud.gd" id="19_pockets"]
+[ext_resource type="Script" path="res://src/view/day_night.gd" id="20_daynight"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -57,6 +58,9 @@ controller = NodePath("../BuildController")
 [node name="BuildController" type="Node2D" parent="."]
 script = ExtResource("6_build")
 
+[node name="DayNight" type="CanvasModulate" parent="."]
+script = ExtResource("20_daynight")
+
 [node name="Camera" type="Camera2D" parent="."]
 position = Vector2(16, 16)
 script = ExtResource("2_camera")
@@ -91,7 +95,7 @@ controller = NodePath("../../BuildController")
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -376.0
+offset_left = -476.0
 offset_top = 12.0
 offset_right = -16.0
 offset_bottom = 36.0

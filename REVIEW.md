@@ -201,12 +201,24 @@ reduced if the soil is too dry or wet for the crop. Each harvest takes 5% (wheat
 fertility out of the tile. You know real agronomy far better, so these are yours to set
 in the crop `.tres` files.
 
+## Also today: seasons and day-night (M2)
+
+**Try it:** the top-right now reads like *Day 1 · Spring · 08:00*. Press **+** to 4x and watch:
+around 19:00 the world takes a warm dusk tint, then goes blue and darker for the night (the
+HUD stays readable), and brightens again around 06:00. A day is 4 minutes of game time
+(1 minute at 4x); each season lasts 3 days.
+
+**What seasons do:** crops grow 1.2x faster in summer, 0.7x in fall and **not at all in winter**,
+so plant in spring. Fields drift wetter in spring and drier in summer (hover a field to see
+moisture change). Night is only visual for now.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Day and season lengths** (4-minute days, 3-day seasons, a 48-minute year) are short so you can see them change. Longer for the real game? The doc says "a short in-game year".
 - **Pockets are a stand-in** for the player inventory (M3) and the inventory bar (M2 HUD task). Fine for now?
 - **Fields block buildings** (and the other way round). Factorio has nothing similar; say if you'd rather allow e.g. belts across fields.
 - **The item source is a testing tool.** I'd hide it from the normal build bar before the demo (a debug/creative menu instead). OK?

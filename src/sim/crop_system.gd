@@ -7,6 +7,8 @@ extends SimSystem
 ##   speed  = 1.0 inside the crop's ideal moisture range, falling linearly to
 ##            0.4 at bone-dry or soaked soil.
 ##   yield  = base_yield x (0.5 + fertility) x speed, rounded, at least 1.
+##   season = growth is also multiplied by the crop's season_growth
+##            (winter is 0 by default: crops wait for spring).
 
 ## Emitted when a crop is planted, changes growth stage, or is harvested.
 signal changed
@@ -107,6 +109,7 @@ func tick(world: World) -> void:
 	if world.tick % UPDATE_EVERY != 0 or crops.is_empty():
 		return
 	var dt := UPDATE_EVERY * SimClock.TICK_SECONDS
+	var season := Calendar.season(world.tick)
 	var any_stage_changed := false
 	for tile: Vector2i in crops:
 		var c: Array = crops[tile]
@@ -114,7 +117,8 @@ func tick(world: World) -> void:
 		if g >= 1.0:
 			continue
 		var crop: CropDef = c[0]
-		var ng := g + dt / crop.growth_time * speed_for(crop, _fields.moisture(tile))
+		var season_mult := crop.season_growth[season] if crop.season_growth.size() == 4 else 1.0
+		var ng := g + dt / crop.growth_time * speed_for(crop, _fields.moisture(tile)) * season_mult
 		if ng > 0.9999:
 			ng = 1.0  # Don't let float rounding leave a crop a hair short of ripe.
 		if stage_of(ng) != stage_of(g):

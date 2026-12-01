@@ -15,6 +15,8 @@ extends Resource
 @export var fertility_use: float = 0.06
 ## Moisture range the crop grows best in.
 @export var ideal_moisture := Vector2(0.35, 0.7)
+## Growth speed in each season: spring, summer, fall, winter (0 = dormant).
+@export var season_growth := PackedFloat32Array([1.0, 1.2, 0.7, 0.0])
 ## Plant colours for each growth stage: sprout, young, maturing, ripe.
 @export var stage_colors: Array[Color] = []
 ## Plant height on screen, as a fraction of a tile, when ripe.

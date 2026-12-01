@@ -16,6 +16,7 @@ extends Node2D
 @onready var _soil: SoilOverlay = $SoilOverlay
 @onready var _crop_view: CropView = $Crops
 @onready var _pockets: PocketsHud = $UI/PocketsHud
+@onready var _day_night: DayNight = $DayNight
 
 ## The running game world (simulation state).
 var world: World
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_soil.setup(world.fields)
 	_crop_view.setup(world.crops)
 	_pockets.setup(world)
+	_day_night.setup(_runner)
 	_info.soil = _soil
 
 

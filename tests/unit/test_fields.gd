@@ -58,7 +58,7 @@ func test_moisture_drifts_back_to_natural():
 	var t := Vector2i(10, 10)
 	w.till(t)
 	w.fields.set_soil(t, 0.5, 1.0)  # Soaked.
-	var natural := Soil.natural_moisture(t)
+	var natural := FieldGrid.target_moisture(t, Calendar.Season.SPRING)
 	for i in FieldGrid.UPDATE_EVERY * 200:
 		w.step()
 	assert_lt(w.fields.moisture(t), 1.0)

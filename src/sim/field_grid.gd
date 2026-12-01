@@ -1,9 +1,9 @@
 class_name FieldGrid
 extends SimSystem
 ## Farm fields: tiles the player has tilled. Each field tile tracks soil
-## fertility and moisture (0..1). Crops (next task) will draw fertility down;
-## rain and irrigation (later) will push moisture up. For now moisture
-## drifts back toward the land's natural level, and fertility holds.
+## fertility and moisture (0..1). Crops draw fertility down. Moisture drifts
+## toward the land's natural level, shifted by the season (wet spring, dry
+## summer); irrigation will push it up later.
 
 ## Emitted when fields are added or removed, or their values change visibly.
 signal changed
@@ -12,6 +12,14 @@ signal changed
 const UPDATE_EVERY := 30
 ## Fraction of the gap to the natural moisture closed per update.
 const MOISTURE_RELAX := 0.01
+## How each season shifts the moisture soil drifts toward: spring rains,
+## summer heat, fall showers, winter frost (spring, summer, fall, winter).
+const SEASON_MOISTURE: Array[float] = [0.12, -0.15, 0.05, 0.0]
+
+
+## The moisture a field drifts toward in a season.
+static func target_moisture(tile: Vector2i, season: int) -> float:
+	return clampf(Soil.natural_moisture(tile) + SEASON_MOISTURE[season], 0.0, 1.0)
 
 ## Tile -> Vector2(fertility, moisture).
 var fields: Dictionary[Vector2i, Vector2] = {}
@@ -65,8 +73,9 @@ func clear() -> void:
 func tick(world: World) -> void:
 	if world.tick % UPDATE_EVERY != 0 or fields.is_empty():
 		return
+	var season := Calendar.season(world.tick)
 	for tile: Vector2i in fields:
 		var f := fields[tile]
-		f.y += (Soil.natural_moisture(tile) - f.y) * MOISTURE_RELAX
+		f.y += (target_moisture(tile, season) - f.y) * MOISTURE_RELAX
 		fields[tile] = f
 	changed.emit()

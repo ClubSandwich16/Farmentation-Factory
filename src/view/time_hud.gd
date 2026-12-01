@@ -1,6 +1,6 @@
 class_name TimeHud
 extends Label
-## Top-right readout of game time and speed, or PAUSED.
+## Top-right readout of the day, season and time, and the game speed or PAUSED.
 
 @export var runner: SimRunner
 
@@ -8,8 +8,7 @@ extends Label
 func _process(_delta: float) -> void:
 	if runner == null or runner.world == null:
 		return
-	var secs := int(runner.world.seconds())
-	var time := "%d:%02d" % [floori(secs / 60.0), secs % 60]
+	var time := Calendar.label(runner.world.tick)
 	if runner.clock.paused:
 		text = "PAUSED   %s   (Space to resume)" % time
 	else:

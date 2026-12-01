@@ -62,6 +62,10 @@
   the crop's ideal moisture; yield rises with fertility; each harvest uses some fertility. You start
   with 12 wheat and 8 corn seeds; a pockets readout (bottom left) shows what you carry. Save format 6
   stores crops and pockets (format 5 saves get the starting seeds). 11 new tests.
+- Seasons and day-night: a 4-minute day, 3-day seasons, starting on a spring morning. The world is
+  tinted by time of day (HUD isn't). Crops grow 1.2x in summer, 0.7x in fall and rest in winter (set
+  per crop); fields get wetter in spring and drier in summer. Top-right shows "Day 4 · Summer · 14:30".
+  Worked out from the tick count, so no save change. 5 new tests.
 
 ## 2026-11-30
 
