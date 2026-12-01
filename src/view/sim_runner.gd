@@ -8,6 +8,8 @@ signal clock_changed
 
 var clock := SimClock.new()
 var world: World
+## Average milliseconds per tick over recent frames (for the HUD).
+var tick_ms := 0.0
 
 
 ## Starts running `p_world`.
@@ -18,8 +20,14 @@ func setup(p_world: World) -> void:
 func _process(delta: float) -> void:
 	if world == null:
 		return
-	for i in clock.advance(delta):
+	var n := clock.advance(delta)
+	if n == 0:
+		return
+	var t0 := Time.get_ticks_usec()
+	for i in n:
 		world.step()
+	var ms := (Time.get_ticks_usec() - t0) / 1000.0 / n
+	tick_ms = lerpf(tick_ms, ms, 0.1)
 
 
 func _unhandled_input(event: InputEvent) -> void:

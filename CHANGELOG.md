@@ -46,6 +46,12 @@
 - Splitters (key 9, 2 tiles wide): items from the two belts behind are shared between the two belts
   in front, lane by lane, alternating. If one output is missing or backed up everything goes to the
   other, so a splitter with one output belt is a merger (it alternates fairly between inputs). 5 new tests.
+- Stress test (F8): 17 belt loops with 10,259 circulating items. Rendering rebuilt for it: items are
+  drawn in one MultiMesh batch, belt chevrons are one mesh scrolled by a shader, belt beds batch as
+  plain rectangles, and the ground is baked into one small texture per chunk. Debug readout shows
+  sim ms/tick and item-drawing ms. A benchmark test guards the belt sim (10k items < 4 ms/tick;
+  0.3 ms measured here).
+- M1 Belts complete.
 
 ## 2026-11-30
 

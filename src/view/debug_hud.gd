@@ -1,7 +1,10 @@
 extends Label
-## Corner readout of the hovered tile, chunk, zoom and frame rate.
+## Corner readout of the hovered tile, chunk, zoom, frame rate and how long
+## the simulation and item drawing take.
 
 @export var ground: GroundView
+@export var runner: SimRunner
+@export var items: ItemsView
 
 
 func _process(_delta: float) -> void:
@@ -15,4 +18,8 @@ func _process(_delta: float) -> void:
 	if cam:
 		lines.append("Zoom %.2fx" % cam.zoom.x)
 	lines.append("%d FPS" % Engine.get_frames_per_second())
+	if runner and runner.world:
+		lines.append("Sim %.2f ms/tick · %d items on belts" % [runner.tick_ms, runner.world.belts.item_count()])
+	if items:
+		lines.append("Items drawn %d (%.2f ms)" % [items.last_drawn, items.last_prep_ms])
 	text = "\n".join(lines)

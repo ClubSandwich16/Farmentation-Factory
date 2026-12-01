@@ -1,64 +1,93 @@
 class_name BeltView
 extends Node2D
-## Draws what moves on belts: scrolling chevrons on the belt bed and the
-## items on each lane. Redraws every frame; only lines on screen are drawn.
-## (The belt beds themselves are static and drawn by BuildingsView.)
+## Draws the moving chevrons on belts. Each straight belt tile is drawn once
+## (only when belts change); a shader slides the chevrons along, so the cost
+## per frame is one number, however many belts there are.
+## (Belt beds are drawn by BuildingsView; items by ItemsView.)
 
 const CHEVRON := Color(1, 1, 1, 0.16)
-const ITEM_RADIUS := 3.6
-const ITEM_OUTLINE := Color(0, 0, 0, 0.45)
+## Chevrons per tile: the pattern repeats every this many units.
+const PERIOD := BeltLane.UNITS_PER_TILE >> 1
 
 var _world: World
 var _runner: SimRunner
+var _texture: Texture2D
+var _shader_material := ShaderMaterial.new()
 
 
-## Starts drawing the belts of `world`, using `runner` for smooth timing.
+## Starts drawing the belts of `world`, timed by `runner`.
 func setup(world: World, runner: SimRunner) -> void:
 	_world = world
 	_runner = runner
-
-
-func _process(_delta: float) -> void:
+	_texture = _make_chevron_texture()
+	_shader_material.shader = load("res://assets/shaders/belt_scroll.gdshader")
+	material = _shader_material
+	_world.buildings.changed.connect(queue_redraw)
 	queue_redraw()
 
 
-func _visible_world_rect() -> Rect2:
-	var cam := get_viewport().get_camera_2d()
-	var size := get_viewport_rect().size / cam.zoom
-	return Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(TileGrid.TILE_SIZE)
+func _process(_delta: float) -> void:
+	if _world == null:
+		return
+	var t := float(_world.tick) + (0.0 if _runner.clock.paused else _runner.clock.alpha())
+	# All belts share one speed for now; per-tier speeds will need per-tile data.
+	var speed := _world.data.building(&"belt").belt_units_per_tick()
+	_shader_material.set_shader_parameter("scroll", fmod(t * speed, PERIOD) / PERIOD)
 
 
 func _draw() -> void:
 	if _world == null:
 		return
-	var view := _visible_world_rect()
-	var ts := float(TileGrid.TILE_SIZE)
-	var u := float(BeltLane.UNITS_PER_TILE)
-	# Belt-surface scroll, in units, shared by all belts of the same speed.
-	var t := float(_world.tick) + (_runner.clock.alpha() if not _runner.clock.paused else 0.0)
+	# One mesh for every chevron tile: a single draw call however many belts.
+	var mesh := _build_mesh()
+	if mesh:
+		draw_mesh(mesh, _texture, Transform2D.IDENTITY, CHEVRON)
+
+
+## A quad per straight belt tile, with UVs turned so +u runs along the belt.
+func _build_mesh() -> ArrayMesh:
+	var verts := PackedVector2Array()
+	var uvs := PackedVector2Array()
+	var h := TileGrid.TILE_SIZE * 0.5
+	# Tile corners in order: back-left, front-left, front-right, back-right
+	# relative to travel, mapped to uv (0,0) (1,0) (1,1) (0,1).
+	var quad_uv := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
 	for line in _world.belts.lines():
-		var first := TileGrid.tile_to_world(line.tiles[0])
-		var last := TileGrid.tile_to_world(line.tiles[-1])
-		var bounds := Rect2(first, Vector2(ts, ts)).merge(Rect2(last, Vector2(ts, ts)))
-		if not view.intersects(bounds):
-			continue
-		# Two chevrons per tile, sliding forward with the belt.
-		var phase := fmod(t * line.speed, u / 2.0)
-		var total := line.tiles.size() * u
-		var d := phase
-		while d < total:
-			if line.is_hidden_at(d):
-				d += u / 2.0
+		var fwd := Vector2(Facing.to_vector(line.facing))
+		var right := Vector2(-fwd.y, fwd.x)
+		var corners := [(-fwd - right) * h, (fwd - right) * h, (fwd + right) * h, (-fwd + right) * h]
+		for i in line.tiles.size():
+			if line.hidden[i] or (i == 0 and line.is_curve()):
 				continue
-			var p := (line.world_position(BeltLine.LEFT, d) + line.world_position(BeltLine.RIGHT, d)) * 0.5
-			BuildingPainter.draw_chevron_dir(self, p, line.direction_at(d), CHEVRON, 8.0)
-			d += u / 2.0
-		for lane_idx in 2:
-			var lane := line.lanes[lane_idx]
-			var pos := lane.positions()
-			for i in pos.size():
-				if not line.underground.is_empty() and line.is_hidden_at(pos[i]):
-					continue
-				var p := line.world_position(lane_idx, pos[i])
-				draw_circle(p, ITEM_RADIUS + 1.0, ITEM_OUTLINE)
-				draw_circle(p, ITEM_RADIUS, lane.items[i].color)
+			var b := _world.buildings.building_at(line.tiles[i])
+			if b == null or b.def.is_underpass():
+				continue
+			var c := TileGrid.tile_center(line.tiles[i])
+			for k in [0, 1, 2, 0, 2, 3]:
+				verts.append(c + corners[k])
+				uvs.append(quad_uv[k])
+	if verts.is_empty():
+		return null
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## One faint chevron pointing right (+x), on a transparent tile.
+static func _make_chevron_texture() -> Texture2D:
+	var s := 32
+	var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	for y in s:
+		for x in s:
+			# Distance from a ">" shape centred in the tile.
+			var dy := absf(y + 0.5 - s * 0.5)
+			var tip_x := s * 0.62 - dy * 0.75
+			var d := absf(x + 0.5 - tip_x)
+			if dy < s * 0.28 and d < 2.2:
+				img.set_pixel(x, y, Color(1, 1, 1, clampf(2.2 - d, 0.0, 1.0)))
+	return ImageTexture.create_from_image(img)

@@ -23,6 +23,7 @@ Controls so far:
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
 | Change what an item source makes | Click it (with no building selected) |
+| Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 
 ## Run the tests

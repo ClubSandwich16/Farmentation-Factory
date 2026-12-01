@@ -108,7 +108,8 @@ static func _draw_facing_arrow(ci: CanvasItem, body: Rect2, facing: int, color: 
 
 
 ## A belt tile: dark bed running edge to edge along the travel direction,
-## lighter side rails, and a faint line between the two lanes.
+## lighter side rails, and a faint line between the two lanes. Rectangles
+## only, so thousands of belts batch into a few draw calls.
 static func draw_belt(ci: CanvasItem, rect: Rect2, facing: int, color: Color) -> void:
 	var along_x := Facing.to_vector(facing).x != 0
 	var side_inset := 2.0
@@ -122,11 +123,11 @@ static func draw_belt(ci: CanvasItem, rect: Rect2, facing: int, color: Color) ->
 	if along_x:
 		ci.draw_rect(Rect2(bed.position.x, bed.position.y, bed.size.x, w), rail)
 		ci.draw_rect(Rect2(bed.position.x, bed.end.y - w, bed.size.x, w), rail)
-		ci.draw_line(Vector2(bed.position.x, c.y), Vector2(bed.end.x, c.y), Color(1, 1, 1, 0.08 * color.a), 1.0)
+		ci.draw_rect(Rect2(bed.position.x, c.y - 0.5, bed.size.x, 1.0), Color(1, 1, 1, 0.08 * color.a))
 	else:
 		ci.draw_rect(Rect2(bed.position.x, bed.position.y, w, bed.size.y), rail)
 		ci.draw_rect(Rect2(bed.end.x - w, bed.position.y, w, bed.size.y), rail)
-		ci.draw_line(Vector2(c.x, bed.position.y), Vector2(c.x, bed.end.y), Color(1, 1, 1, 0.08 * color.a), 1.0)
+		ci.draw_rect(Rect2(c.x - 0.5, bed.position.y, 1.0, bed.size.y), Color(1, 1, 1, 0.08 * color.a))
 
 
 ## A curved belt tile: items come in travelling `curve_from` and leave

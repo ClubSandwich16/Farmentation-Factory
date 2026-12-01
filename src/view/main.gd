@@ -11,6 +11,7 @@ extends Node2D
 @onready var _belt_view: BeltView = $Belts
 @onready var _test_items: TestItemTool = $TestItemTool
 @onready var _inserter_view: InserterView = $Inserters
+@onready var _items_view: ItemsView = $Items
 
 ## The running game world (simulation state).
 var world: World
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_belt_view.setup(world, _runner)
 	_test_items.setup(world)
 	_inserter_view.setup(world, _runner)
+	_items_view.setup(world)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -34,6 +36,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("game_load"):
 		quick_load()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("stress_test"):
+		stress_test()
 		get_viewport().set_input_as_handled()
 
 
@@ -44,6 +49,14 @@ func quick_save() -> void:
 		_toast.say("Game saved  (%d buildings)" % world.buildings.count())
 	else:
 		_toast.say("Could not save: %s" % error_string(err), true)
+
+
+## Builds the belt stress test (loops packed with 10,000+ items) just below
+## and right of the screen centre, and says how many items it added.
+func stress_test() -> void:
+	var at := TileGrid.world_to_tile(get_viewport().get_camera_2d().get_screen_center_position())
+	var added := StressLayout.build(world, at + Vector2i(-20, -60))
+	_toast.say("Stress test: %d items on belts. Zoom out to see it all." % added)
 
 
 ## Loads the quick-save slot into the world and says so.

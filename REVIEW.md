@@ -154,6 +154,26 @@ the two inputs take turns. If an output backs up, the splitter sends everything 
 **Not yet:** priority (prefer one output) and filters (send one item type one way). The doc
 lists them with splitters; I'd add them as a later task once there's a UI to set them.
 
+## Also today: the 10,000-item stress test (M1 is done)
+
+**Try it:** press **F8** (fn+F8 on the Mac). 17 belt loops appear above the screen centre with
+10,259 items circling. Zoom out to see them all, and watch the top-left readout: **FPS**,
+**Sim ms/tick** and **Items drawn (ms)**.
+
+**Measured here** (a cloud Linux box with *software* graphics, no GPU): the belt simulation
+takes **0.3 ms per tick** for 10k items, and preparing the items for drawing takes **2–3.5 ms**
+per frame. Both fit easily in the 16.7 ms a 60 FPS frame allows. I couldn't measure real FPS
+here because there's no GPU, so **please check the FPS readout on your Mac.** If it's under
+60 with the stress test on screen, tell me the numbers in the doc and I'll dig in.
+
+**What changed to get there:** items are now one batched draw (a MultiMesh) instead of
+two circles each; belt chevrons are drawn once into a single mesh and a shader slides them;
+belt beds are plain rectangles that batch; and the grass is baked into one tiny texture per
+32x32 chunk. Draw calls with the stress test fell from ~3,200 to ~400. Curved belts no longer
+show chevrons, a small trade-off.
+
+**M1 Belts is complete,** another good point to merge `dev` into `main`.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
