@@ -237,3 +237,29 @@ turning circle is how a train turns round, as on a real railway.
   run trains on; big curves would look grander. Happy with tight?
 - **Rail can't cross a road** yet (one building per tile). A level crossing piece can come with
   trains or later.
+
+## 10. Locomotives and wagons (M5)
+
+**Try it:**
+
+1. Lay a loop of rail (a rectangle is easiest).
+2. Rail tab → **Locomotive**. Press **R** until it points along the track and click: it covers two
+   tiles, from the click backwards.
+3. Rail tab → **Cargo wagon**, and click the rail tile right behind the locomotive: it couples on.
+   Add another.
+4. Click the train (nothing in hand) and press **Go**. It speeds up and runs round the loop; the
+   cars bend through the corners. **Stop** brakes it.
+5. While it's stopped, put a chest and an inserter beside the track pointing at a wagon: the
+   inserter loads it. Point an inserter away from a wagon to unload it.
+
+A train runs straight on at junctions and stops at a dead end or behind another train. Trains
+can't reverse, so give them loops. Right-click a train to remove it.
+
+**Next** is stations and schedules, so trains run between stops and wait there to load and unload;
+then signals so several trains can share track safely.
+
+**Your call**
+
+- **Cars are 2 tiles long** (Factorio's are about 7). Short cars suit tight curves and small
+  bases; longer would look more like real trains. Fine?
+- **Removing a train removes all of it** (and its cargo). Uncoupling single cars could come later.

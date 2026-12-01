@@ -55,7 +55,11 @@ func _process(_delta: float) -> void:
 		lines.append("Click it to send trucks somewhere")
 	elif b.def.rail:
 		lines[0] = _world.rails.shape_name(b.origin)
-		lines.append("Rail joins up with the rails next to it. Trains come next.")
+		var train := _world.trains.train_at(b.origin)
+		if train:
+			lines.append("A train with %d car(s) is here. Click it for details." % train.cars.size())
+		else:
+			lines.append("Rail joins up with the rails next to it")
 	elif b.def.road:
 		lines.append("Trucks drive on roads; you can walk on them too")
 	elif b.def.is_fluid():

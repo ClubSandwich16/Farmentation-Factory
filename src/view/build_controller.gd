@@ -19,6 +19,8 @@ signal building_clicked(b: PlacedBuilding)
 signal planter_changed(crop: CropDef)
 ## Emitted when a hand action is tried on a tile the farmer can't reach.
 signal out_of_reach
+## Emitted when a train is clicked with nothing in hand.
+signal train_clicked(t: TrainSystem.Train)
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
@@ -208,8 +210,8 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		elif mb.pressed and selected == null:
 			_click_building()
 		elif mb.pressed and selected:
-			# Underpasses go one click at a time; dragging would lay a row of them.
-			_painting = not selected.is_underpass()
+			# Underpasses and train cars go one click at a time.
+			_painting = not selected.is_underpass() and selected.train_part == &""
 			_last_painted = Vector2i(1 << 30, 1 << 30)
 			_drag_belt = null
 			_try_place()
@@ -226,7 +228,10 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_right_press_pos = mb.position
 		elif _right_press_pos != null:
 			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
-				if _world.buildings.remove_at(_cursor_tile) == null:
+				var train := _world.trains.train_at(_cursor_tile)
+				if train:
+					_world.trains.remove(train)  # Trains come off before the rail under them.
+				elif _world.buildings.remove_at(_cursor_tile) == null:
 					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
 
@@ -239,6 +244,12 @@ func _reach() -> bool:
 ## Click with nothing in hand: tells the HUD which building (or none) was
 ## clicked, so it can open the info panel.
 func _click_building() -> void:
+	var train := _world.trains.train_at(_cursor_tile)
+	if train:
+		building_clicked.emit(null)
+		train_clicked.emit(train)
+		return
+	train_clicked.emit(null)
 	building_clicked.emit(_world.buildings.building_at(_cursor_tile))
 
 
@@ -250,6 +261,9 @@ func _try_place() -> void:
 		_drag_belts_to(_cursor_tile)
 		return
 	_last_painted = _cursor_tile
+	if selected.train_part != &"":
+		_world.place_car(selected, _cursor_tile, _ghost_facing())
+		return
 	var b := _world.place(selected, ghost_origin(), _ghost_facing())
 	if selected.is_belt():
 		_drag_belt = b

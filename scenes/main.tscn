@@ -1,4 +1,4 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=33 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -30,6 +30,8 @@
 [ext_resource type="Script" path="res://src/view/minimap.gd" id="28_minimap"]
 [ext_resource type="Script" path="res://src/view/fluid_view.gd" id="29_fluids"]
 [ext_resource type="Script" path="res://src/view/truck_view.gd" id="30_trucks"]
+[ext_resource type="Script" path="res://src/view/train_view.gd" id="31_trains"]
+[ext_resource type="Script" path="res://src/view/train_panel.gd" id="32_trainpanel"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -72,6 +74,9 @@ script = ExtResource("21_machines")
 
 [node name="Inserters" type="Node2D" parent="."]
 script = ExtResource("14_inserters")
+
+[node name="Trains" type="Node2D" parent="."]
+script = ExtResource("31_trains")
 
 [node name="Trucks" type="Node2D" parent="."]
 script = ExtResource("30_trucks")
@@ -186,3 +191,6 @@ script = ExtResource("27_crafting")
 
 [node name="Minimap" type="Control" parent="UI"]
 script = ExtResource("28_minimap")
+
+[node name="TrainPanel" type="PanelContainer" parent="UI"]
+script = ExtResource("32_trainpanel")

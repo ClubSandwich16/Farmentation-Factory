@@ -20,6 +20,20 @@ var _inserters: Array[PlacedBuilding] = []
 var _dirty := true
 
 
+## Trains, so inserters can load and unload stopped wagons (set by World).
+var trains: TrainSystem
+
+
+## The building, or stopped wagon, on `tile`.
+func _target(tile: Vector2i) -> PlacedBuilding:
+	var b := _grid.building_at(tile)
+	if b == null and trains:
+		b = trains.storage_at(tile)
+	elif b and b.def.rail and trains:
+		b = trains.storage_at(tile)
+	return b
+
+
 func _init(grid: BuildingGrid, belts: BeltSystem) -> void:
 	_grid = grid
 	_belts = belts
@@ -83,11 +97,11 @@ func _step(b: PlacedBuilding) -> void:
 
 ## Takes an item from behind, but only if the drop side could ever take it.
 func _pick(b: PlacedBuilding) -> ItemDef:
-	var front := _grid.building_at(b.front_tile())
+	var front := _target(b.front_tile())
 	if front == null or not (front.def.is_belt() or Storage.holds_items(front)):
 		return null
 	var back_tile := b.origin - Facing.to_vector(b.facing)
-	var back := _grid.building_at(back_tile)
+	var back := _target(back_tile)
 	if back == null:
 		return null
 	if back.def.is_belt():
@@ -108,7 +122,7 @@ func _pick(b: PlacedBuilding) -> ItemDef:
 ## Puts the held item down in front. Returns true if it went.
 func _drop(b: PlacedBuilding, item: ItemDef) -> bool:
 	var front_tile := b.front_tile()
-	var front := _grid.building_at(front_tile)
+	var front := _target(front_tile)
 	if front == null:
 		return false
 	if front.def.is_belt():

@@ -77,6 +77,12 @@
   junction showing every way through, a dead end gets a red buffer stop. `RailSystem` finds routes on
   (tile, direction) so trains can never reverse on the spot (a loop lets them turn round). Hover a rail
   to see its shape. The farmer can walk over rails. 6 new tests.
+- Locomotives and wagons (M5): put a Locomotive on rail (R to face it along the track), then Cargo
+  wagons right behind it to couple them on. Each car is 2 tiles long and follows the track round curves.
+  Click a train for its panel: cars, speed, wagon contents and Go / Stop. Running trains speed up to 7
+  tiles/s, go straight on at junctions where they can, and stop at the end of the line or right behind
+  another train. Inserters load and unload wagons (20 slots) while the train stands still. Right-click a
+  train to remove it. Save format 16 stores trains. 8 new tests.
 
 ## 2026-12-01
 

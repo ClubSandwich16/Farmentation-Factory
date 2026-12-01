@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 15
+const FORMAT_VERSION := 16
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -73,6 +73,7 @@ static func to_dict(world: World) -> Dictionary:
 		"pockets": world.pockets.to_data(),
 		"player": _player_to_data(world.player),
 		"trucks": _trucks_to_data(world.trucks),
+		"trains": _trains_to_data(world.trains),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
@@ -229,6 +230,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
+	_load_trains(world, d.get("trains"))
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -307,6 +309,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		15:
+			# Format 16 added trains. Older worlds had none.
+			d["trains"] = []
 		14:
 			# Format 15 added trucks. Older worlds had none.
 			d["trucks"] = []
@@ -374,6 +379,61 @@ static func _load_player(world: World, raw: Variant) -> void:
 	if not p.queue.is_empty():
 		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
 	p.queue_changed.emit()
+
+
+## Trains: their cars (with wagon cargo), the track they cover and how far
+## along the head is.
+static func _trains_to_data(ts: TrainSystem) -> Array:
+	var out := []
+	for t in ts.trains:
+		var cars := []
+		for c in t.cars:
+			cars.append({"id": String(c.def.id), "cargo": c.cargo.inventory.to_data() if c.cargo else []})
+		var trail := []
+		for tile in t.trail:
+			trail.append([tile.x, tile.y])
+		out.append({"cars": cars, "trail": trail, "offset": snappedf(t.offset, 0.0001),
+			"speed": snappedf(t.speed, 0.0001), "running": t.running})
+	return out
+
+
+## Puts trains back. A train whose cars no longer exist, or whose track
+## record is damaged, is dropped.
+static func _load_trains(world: World, raw: Variant) -> void:
+	world.trains.clear()
+	if not raw is Array:
+		return
+	for e: Variant in raw:
+		if not e is Dictionary:
+			continue
+		var d: Dictionary = e
+		var t := TrainSystem.Train.new()
+		var ok := true
+		for rc: Variant in d.get("cars", []):
+			var def := world.data.building(StringName(str((rc as Dictionary).get("id", "")))) if rc is Dictionary else null
+			if def == null or def.train_part == &"":
+				ok = false
+				break
+			var car := TrainSystem.Car.new()
+			car.def = def
+			if def.inventory_slots > 0:
+				car.cargo = PlacedBuilding.new(0, def, Vector2i.ZERO, 0)
+				var cg: Variant = (rc as Dictionary).get("cargo")
+				if cg is Array:
+					_load_inventory(car.cargo.inventory, cg, world.data)
+			t.cars.append(car)
+		for rt: Variant in d.get("trail", []):
+			if rt is Array and (rt as Array).size() == 2:
+				t.trail.append(Vector2i(_as_int(rt[0], 0), _as_int(rt[1], 0)))
+		if not ok or t.cars.is_empty() or t.trail.size() != t.cars.size() * TrainSystem.CAR_LENGTH + 1:
+			continue
+		var off: Variant = d.get("offset")
+		t.offset = clampf(float(off), 0.0, 0.999) if off is float or off is int else 0.5
+		var sp: Variant = d.get("speed")
+		t.speed = clampf(float(sp), 0.0, TrainSystem.MAX_SPEED) if sp is float or sp is int else 0.0
+		t.running = d.get("running") == true
+		world.trains.trains.append(t)
+	world.trains.trains_changed.emit()
 
 
 ## Trucks: home stop, where they are, what they carry and what they're doing.

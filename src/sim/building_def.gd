@@ -121,3 +121,8 @@ func is_fluid() -> bool:
 
 ## A rail tile: trains run on it; it joins up with neighbouring rails.
 @export var rail: bool = false
+
+
+## Train cars: &"locomotive" or &"wagon". They go on rail as vehicles, not
+## as buildings on the grid (see TrainSystem).
+@export var train_part: StringName = &""

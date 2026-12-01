@@ -29,8 +29,10 @@ var contracts: ContractSystem
 var fluids: FluidSystem
 ## Roads, truck stops and trucks.
 var trucks: TruckSystem
-## Rail track (trains come in M5).
+## Rail track.
 var rails: RailSystem
+## Trains on the rails.
+var trains: TrainSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -71,6 +73,9 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	trucks = TruckSystem.new(buildings)
 	add_system(trucks)
 	rails = RailSystem.new(buildings)
+	trains = TrainSystem.new(buildings, rails)
+	add_system(trains)
+	inserters.trains = trains
 	field_tools = FieldToolSystem.new(buildings, fields, crops, belts, data)
 	add_system(field_tools)
 	for a in data.starting_items:
@@ -85,6 +90,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 ## True if `def` can be built at `origin`: the footprint must be free of
 ## buildings and fields, and on land you can build on (not water or trees).
 func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
+	if def.train_part != &"":
+		return trains.can_place(def, origin, facing)
 	if not buildings.can_place(def, origin, facing):
 		return false
 	for tile in BuildingGrid.footprint_tiles(origin, def.footprint(facing if def.rotatable else Facing.NORTH)):
@@ -93,6 +100,11 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 	if def.fluid_role == &"water_pump" and terrain.ground_at(origin - Facing.to_vector(facing)) != Terrain.Ground.WATER:
 		return false  # Water pumps stand on the shore with their back to the water.
 	return true
+
+
+## Puts a locomotive or wagon on the rail at `tile` (see TrainSystem.place).
+func place_car(def: BuildingDef, tile: Vector2i, facing: int) -> TrainSystem.Train:
+	return trains.place(def, tile, facing)
 
 
 ## Builds `def` if the space is free (see can_place). Returns it or null.

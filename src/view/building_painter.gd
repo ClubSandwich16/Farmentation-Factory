@@ -25,6 +25,12 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.splitter:
 		draw_splitter(ci, rect, facing, def.color * tint)
 		return
+	if def.train_part != &"":
+		# The car stretches back from this tile, against the way it faces.
+		var f := Vector2(Facing.to_vector(facing))
+		var head := rect.get_center() + f * rect.size.x * 0.45
+		draw_car(ci, def, head - f * rect.size.x * TrainSystem.CAR_LENGTH * 0.5, f, rect.size.x, tint, null)
+		return
 	if def.road:
 		draw_road(ci, rect, 0b1111 if ghost else 0, def.color * tint)
 		return
@@ -497,3 +503,35 @@ static func _rail_piece(ci: CanvasItem, rect: Rect2, a: int, b: int, ties: Color
 	else:
 		ci.draw_arc(corner, r - g, a0, a_end, 12, steel, 2.0)
 		ci.draw_arc(corner, r + g, a0, a_end, 12, steel, 2.0)
+
+
+## One train car centred on `at`, pointing along `f` (unit vector).
+## `cargo` (wagons) shows the first few items on its deck.
+static func draw_car(ci: CanvasItem, def: BuildingDef, at: Vector2, f: Vector2, tile_px: float, tint: Color, cargo: Inventory) -> void:
+	var side := Vector2(-f.y, f.x)
+	var half_len := tile_px * (TrainSystem.CAR_LENGTH * 0.5 - 0.1)
+	var half_w := tile_px * 0.34
+	var col := def.color * tint
+	var dark := def.color.darkened(0.4) * tint
+	var shadow := Color(0, 0, 0, 0.25 * tint.a)
+	var corners := func(c: Vector2, hl: float, hw: float) -> PackedVector2Array:
+		return PackedVector2Array([c + f * hl + side * hw, c + f * hl - side * hw, c - f * hl - side * hw, c - f * hl + side * hw])
+	ci.draw_colored_polygon(corners.call(at + Vector2(3, 4), half_len, half_w), shadow)
+	ci.draw_colored_polygon(corners.call(at, half_len + 1.5, half_w + 1.5), dark)
+	ci.draw_colored_polygon(corners.call(at, half_len, half_w), col)
+	if def.train_part == &"locomotive":
+		# Long boiler ahead, cab behind, chimney at the front.
+		ci.draw_colored_polygon(corners.call(at - f * half_len * 0.55, half_len * 0.4, half_w * 0.9), Color(0.2, 0.2, 0.22) * tint)
+		ci.draw_colored_polygon(corners.call(at + f * half_len * 0.2, half_len * 0.6, half_w * 0.55), col.lightened(0.2))
+		ci.draw_circle(at + f * half_len * 0.7, half_w * 0.32, Color(0.15, 0.15, 0.15) * tint)
+		ci.draw_line(at + f * half_len + side * half_w * 0.6, at + f * half_len - side * half_w * 0.6, Color(0.95, 0.85, 0.4) * tint, 3.0)
+	else:
+		# Planked sides and the cargo on top.
+		for k in 3:
+			var p := at + f * half_len * (-0.6 + 0.6 * k)
+			ci.draw_line(p + side * half_w, p - side * half_w, dark, 1.5)
+		if cargo:
+			var items := cargo.summary()
+			for k in mini(items.size(), 4):
+				var item: ItemDef = items[k][0]
+				ci.draw_circle(at + f * half_len * (-0.66 + 0.44 * k), half_w * 0.45, item.color * tint)

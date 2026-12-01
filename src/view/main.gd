@@ -29,6 +29,8 @@ extends Node2D
 @onready var _minimap: Minimap = $UI/Minimap
 @onready var _fluid_view: FluidView = $FluidView
 @onready var _truck_view: TruckView = $Trucks
+@onready var _train_view: TrainView = $Trains
+@onready var _train_panel: TrainPanel = $UI/TrainPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -47,6 +49,12 @@ func _ready() -> void:
 	_minimap.setup(world, _ground, _camera)
 	_fluid_view.setup(world)
 	_truck_view.setup(world)
+	_train_view.setup(world)
+	_train_panel.setup(world)
+	_build.train_clicked.connect(_train_panel.open)
+	_build.building_clicked.connect(func(b: PlacedBuilding) -> void:
+		if b:
+			_train_panel.close_panel())
 	_build.out_of_reach.connect(func() -> void: _toast.say("Too far away: walk closer (WASD)", true))
 	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))
 	_buildings_view.setup(world)

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"cargo_wagon"
+display_name = "Cargo wagon"
+color = Color(0.48, 0.36, 0.24, 1)
+category = &"rail"
+look = &"wagon"
+inventory_slots = 20
+train_part = &"wagon"
