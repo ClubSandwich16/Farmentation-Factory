@@ -19,6 +19,8 @@ Controls so far:
 | Place | Left click, or hold and drag to place a row |
 | Remove | Right click a building (right-drag still pans) |
 | Leave build mode | Q or Esc |
+| Pause / resume | Space |
+| Game speed | + / − (0.5x, 1x, 2x, 4x) |
 
 ## Run the tests
 

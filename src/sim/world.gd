@@ -1,13 +1,41 @@
 class_name World
 extends RefCounted
 ## Everything that makes up one game world. Grows as systems land
-## (belts, fields, the fixed tick); saves will serialise this object.
+## (belts, fields, machines); saves will serialise this object.
+##
+## Time only moves through `step()`, one fixed tick at a time, so the same
+## inputs always give the same result whatever the frame rate.
+
+## Emitted after each tick.
+signal ticked(tick: int)
 
 ## Building data the player can choose from.
 var catalog: BuildingCatalog
 ## Which buildings stand where.
 var buildings := BuildingGrid.new()
+## Ticks run since the world began.
+var tick := 0
+
+var _systems: Array[SimSystem] = []
 
 
 func _init(p_catalog: BuildingCatalog = null) -> void:
 	catalog = p_catalog if p_catalog else BuildingCatalog.load_default()
+
+
+## Registers a system to run every tick, after those already added.
+func add_system(system: SimSystem) -> void:
+	_systems.append(system)
+
+
+## Advances the world by exactly one tick.
+func step() -> void:
+	tick += 1
+	for system in _systems:
+		system.tick(self)
+	ticked.emit(tick)
+
+
+## Game time since the world began, in seconds.
+func seconds() -> float:
+	return tick * SimClock.TICK_SECONDS

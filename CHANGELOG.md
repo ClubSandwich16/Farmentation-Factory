@@ -8,6 +8,9 @@
   workbench (2x1), hand mill (2x2), kiln (2x2). No behaviour yet, just footprints.
 - Sim: `BuildingDef`, `BuildingCatalog`, `Facing`, `BuildingGrid` (placement rules), `World`.
 - 12 new unit tests for placement, rotation, removal and the building data.
+- Fixed-tick simulation: `SimClock` turns frame time into 60 ticks per second whatever the frame
+  rate, with pause and 0.5x–4x speed; `World.step()` runs registered `SimSystem`s in order.
+  Space pauses, + / − change speed, game time and speed show top right. 10 new tests.
 
 ## 2026-11-30
 

@@ -25,10 +25,26 @@ standing up. Buildings snap to the grid and the ghost stays centred on the curso
 "Data definitions for items, recipes and buildings" is still its own roadmap task; tonight
 added only the building part it needed.
 
+## Also today: the fixed-tick simulation loop
+
+The game now has a heartbeat. The simulation advances in fixed steps of 1/60 s
+("ticks"), separate from how fast the screen redraws. A slow Mac and a fast PC
+run the same number of ticks per game second, which matters once belts and
+machines count things. Nothing uses ticks yet; belts will be the first.
+
+**Try it:** watch the clock top right. Press **Space** to pause (it says PAUSED),
+**+** and **−** to change speed (0.5x, 1x, 2x, 4x) and watch the clock speed up.
+Building still works while paused, on purpose, so you can plan.
+
+**Under the hood:** `SimClock` (sim) decides how many ticks to run each frame and
+drops the backlog after a long hitch (over 8 ticks in one frame), so the game slows
+down rather than freezing. `SimRunner` (view) calls `World.step()` that many times.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **Space to pause** is a common builder-game choice; Factorio doesn't pause by default. Easy to rebind.
 - Nothing is saved yet: built things vanish when you quit (save/load is a later M0 task).

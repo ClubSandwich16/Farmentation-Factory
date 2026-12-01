@@ -4,6 +4,7 @@ extends Node2D
 @onready var _buildings_view: BuildingsView = $Buildings
 @onready var _build: BuildController = $BuildController
 @onready var _toolbar: BuildToolbar = $UI/BuildToolbar
+@onready var _runner: SimRunner = $SimRunner
 
 ## The running game world (simulation state).
 var world: World
@@ -14,3 +15,4 @@ func _ready() -> void:
 	_buildings_view.setup(world.buildings)
 	_build.setup(world)
 	_toolbar.setup(world.catalog)
+	_runner.setup(world)
