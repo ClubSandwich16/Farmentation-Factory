@@ -227,6 +227,20 @@ doesn't want bran, so it builds up in the grinder until its output is full, and 
 stops. Add a second inserter from the grinder to a chest to carry bran away. That's the
 "backed-up co-products stall the line" idea from the design doc.
 
+## Also today: seed drills and harvesters (M2)
+
+**Try it:** till a row (H), then from the end of the build bar place a **Seed drill** (green)
+on the grass at one end of the row, **facing along it** (R). Feed it wheat seeds: a chest with
+wheat and an inserter pointing into the drill (or an item source set to wheat). A little cart
+drives up the row planting, and comes back. Place a **Harvester** (orange) at the end of
+another row the same way, with a belt or chest **behind** it. When crops ripen its cart drives out,
+collects them and they come out onto the belt. Speed up with + to watch a full cycle.
+Click a seed drill to switch it between wheat and corn.
+
+**Simplified on purpose:** carts work one straight row each (up to 16 tiles, stopping at the
+first non-field tile) and don't need fuel or animals yet. The doc mentions carts "pulled along
+rows" and later tractors, so feed and paths can come in a later pass.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it

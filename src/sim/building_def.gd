@@ -60,6 +60,14 @@ func swing_ticks() -> int:
 @export var splitter: bool = false
 
 
+## Field carts: &"seed_drill" or &"harvester"; empty for everything else.
+@export var field_tool: StringName = &""
+## How many field tiles in front a field cart works.
+@export var row_length: int = 16
+## Field cart speed in tiles per second.
+@export var cart_speed: float = 2.0
+
+
 ## True if this building is an underpass (a belt that goes underground).
 func is_underpass() -> bool:
 	return underground_reach > 0

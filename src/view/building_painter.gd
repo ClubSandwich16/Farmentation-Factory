@@ -85,6 +85,18 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var dir := Vector2.RIGHT.rotated(TAU * k / 8.0)
 				ci.draw_line(c + dir * short * 0.18, c + dir * short * 0.32, dark, 2.0)
 			ci.draw_circle(c, short * 0.1, dark)
+		&"seed_drill":
+			# Seed hopper: a funnel pointing down the row.
+			var tip := c + fwd * short * 0.3
+			var back := c - fwd * short * 0.2
+			var sd := Vector2(-fwd.y, fwd.x) * short * 0.28
+			ci.draw_colored_polygon(PackedVector2Array([tip, back + sd, back - sd]), light)
+		&"harvester":
+			# Reel: stripes across the front.
+			var sd2 := Vector2(-fwd.y, fwd.x) * short * 0.32
+			for k in 3:
+				var p := c + fwd * short * (0.05 + k * 0.12)
+				ci.draw_line(p - sd2, p + sd2, dark, 2.0)
 		&"inserter":
 			# Just the base; the arm is drawn by InserterView because it moves.
 			pass

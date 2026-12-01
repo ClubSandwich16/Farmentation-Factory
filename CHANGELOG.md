@@ -71,6 +71,10 @@
   feed only the current recipe's ingredients (two crafts' worth) and take products out, choosing what
   the next building wants. Click a machine to change recipe. Progress bars and product swatches on
   machines; hover for status and contents. Save format 7 stores machine contents and progress. 10 new tests.
+- Seed drills and harvesters (M2): stand at the end of a field row facing along it and send a cart up
+  to 16 tiles and back. The drill plants its crop from seeds an inserter feeds it (click to switch
+  crop); the harvester picks ripe crops into a 4-slot hopper and unloads out of its back onto a belt
+  or into a chest or machine. Save format 8 stores cart trips. 6 new tests.
 
 ## 2026-11-30
 

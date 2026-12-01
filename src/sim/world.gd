@@ -21,6 +21,8 @@ var sources: SourceSystem
 var inserters: InserterSystem
 ## Runs crafting machines.
 var machines: MachineSystem
+## Runs seed drills and harvesters.
+var field_tools: FieldToolSystem
 ## Tilled farm fields and their soil.
 var fields := FieldGrid.new()
 ## Crops growing on the fields.
@@ -47,6 +49,8 @@ func _init(p_data: GameData = null) -> void:
 	add_system(fields)
 	crops = CropSystem.new(fields)
 	add_system(crops)
+	field_tools = FieldToolSystem.new(buildings, fields, crops, belts, data)
+	add_system(field_tools)
 	for a in data.starting_items:
 		pockets.insert(a.item, a.amount)
 

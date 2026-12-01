@@ -61,6 +61,16 @@ func _process(_delta: float) -> void:
 			lines.append("  %s × %d" % [pair[0].display_name, pair[1]])
 		if summary.size() > 8:
 			lines.append("  …and %d more kinds" % (summary.size() - 8))
+	elif b.def.field_tool != &"":
+		var tiles := _world.field_tools.row(b).size()
+		lines.append("Works the %d field tile(s) in front, up to %d" % [tiles, b.def.row_length])
+		if b.def.field_tool == &"seed_drill":
+			var crop := _world.field_tools.crop_for(b)
+			lines.append("Plants %s · seeds: %d · click to change crop" % [crop.display_name if crop else "?", b.inventory.count(crop.item) if crop else 0])
+			lines.append("Feed it seeds with an inserter")
+		else:
+			lines.append("Hopper: " + _contents(b.inventory))
+			lines.append("Unloads out of its back onto a belt or into a chest")
 	elif b.machine:
 		var r := _world.machines.recipe_for(b)
 		lines.append("Making: " + (r.describe() if r else "nothing"))

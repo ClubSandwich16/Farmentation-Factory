@@ -26,7 +26,7 @@ Controls so far:
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
-| Change what an item source makes, or a machine's recipe | Click it (with nothing selected) |
+| Change what an item source makes, a machine's recipe, or a seed drill's crop | Click it (with nothing selected) |
 | Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 

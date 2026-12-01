@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 7
+const FORMAT_VERSION := 8
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -45,7 +45,7 @@ static func to_dict(world: World) -> Dictionary:
 				"crafting": b.machine.crafting,
 				"progress": b.machine.progress,
 			}
-		if b.def.is_inserter() and (b.phase != 0 or b.hand != null):
+		if (b.def.is_inserter() or b.def.field_tool != &"") and (b.phase != 0 or b.hand != null):
 			entry["arm"] = [b.phase, b.progress, String(b.hand.id) if b.hand else ""]
 		list.append(entry)
 	var belt_items: Array = []
@@ -167,7 +167,10 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			b.machine.crafting = md.get("crafting") == true and b.machine.recipe != null
 			b.machine.progress = maxi(0, _as_int(md.get("progress"), 0)) if b.machine.crafting else 0
 		var arm: Variant = raw_e.get("arm")
-		if b.def.is_inserter() and arm is Array and (arm as Array).size() == 3:
+		if b.def.field_tool != &"" and arm is Array and (arm as Array).size() == 3:
+			b.phase = clampi(_as_int(arm[0], 0), 0, 2)
+			b.progress = clampi(_as_int(arm[1], 0), 0, b.def.row_length * FieldToolSystem.UNITS)
+		elif b.def.is_inserter() and arm is Array and (arm as Array).size() == 3:
 			b.phase = clampi(_as_int(arm[0], 0), 0, 3)
 			b.progress = clampi(_as_int(arm[1], 0), 0, b.def.swing_ticks())
 			b.hand = world.data.item(StringName(str(arm[2])))
@@ -240,6 +243,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		4:
 			# Format 5 added tilled fields. Format 4 worlds had none.
 			d["fields"] = []
+		7:
+			# Format 8 lets "arm" also hold a field cart's trip (phase, position).
+			pass
 		6:
 			# Format 7 added optional "machine" (input, output, progress) on buildings.
 			pass

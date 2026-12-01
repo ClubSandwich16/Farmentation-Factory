@@ -209,6 +209,12 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 ## machines to their next recipe.
 func _click_building() -> void:
 	var b := _world.buildings.building_at(_cursor_tile)
+	if b and b.def.field_tool == &"seed_drill" and _world.data.crops.size() > 1:
+		var crops := _world.data.crops
+		var i := crops.find(_world.field_tools.crop_for(b))
+		_world.buildings.set_setting(b, crops[(i + 1) % crops.size()].item.id)
+		get_viewport().set_input_as_handled()
+		return
 	if b and b.machine:
 		# Machines cycle through the recipes they can run.
 		var options := _world.data.recipes_for(b.def)

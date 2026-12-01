@@ -18,6 +18,7 @@ extends Node2D
 @onready var _pockets: PocketsHud = $UI/PocketsHud
 @onready var _day_night: DayNight = $DayNight
 @onready var _machine_view: MachineView = $Machines
+@onready var _cart_view: FieldToolView = $Carts
 
 ## The running game world (simulation state).
 var world: World
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_pockets.setup(world)
 	_day_night.setup(_runner)
 	_machine_view.setup(world)
+	_cart_view.setup(world)
 	_info.soil = _soil
 
 
