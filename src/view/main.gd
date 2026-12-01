@@ -26,6 +26,7 @@ extends Node2D
 @onready var _player_view: PlayerView = $Player
 @onready var _camera: CameraController = $Camera
 @onready var _crafting: CraftingPanel = $UI/CraftingPanel
+@onready var _minimap: Minimap = $UI/Minimap
 
 ## The running game world (simulation state).
 var world: World
@@ -41,6 +42,7 @@ func _ready() -> void:
 	_camera.follow = world.player
 	_camera.snap_to_player()
 	_crafting.setup(world)
+	_minimap.setup(world, _ground, _camera)
 	_build.out_of_reach.connect(func() -> void: _toast.say("Too far away: walk closer (WASD)", true))
 	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))
 	_buildings_view.setup(world)
@@ -76,6 +78,9 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("craft_menu"):
 		_crafting.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("map_toggle"):
+		_minimap.toggle_size()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("game_save"):
 		quick_save()

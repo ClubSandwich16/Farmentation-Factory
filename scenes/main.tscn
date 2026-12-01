@@ -1,4 +1,4 @@
-[gd_scene load_steps=28 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -27,6 +27,7 @@
 [ext_resource type="Script" path="res://src/view/deposit_view.gd" id="25_deposits"]
 [ext_resource type="Script" path="res://src/view/player_view.gd" id="26_player"]
 [ext_resource type="Script" path="res://src/view/crafting_panel.gd" id="27_crafting"]
+[ext_resource type="Script" path="res://src/view/minimap.gd" id="28_minimap"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -174,3 +175,6 @@ script = ExtResource("24_goal")
 
 [node name="CraftingPanel" type="PanelContainer" parent="UI"]
 script = ExtResource("27_crafting")
+
+[node name="Minimap" type="Control" parent="UI"]
+script = ExtResource("28_minimap")

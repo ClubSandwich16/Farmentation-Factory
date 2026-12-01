@@ -35,6 +35,12 @@
   for a refund. A finished craft waits if the inventory is full.
 - Save format 12 stores the farmer's position and craft queue; format 11 saves put them at the start.
   15 new tests.
+- Minimap (M3): top right, about 250 tiles across, centred on the farmer: ground, water, forests,
+  fields, buildings (in their colour), the farmer as an arrow and the on-screen area as a frame.
+  M opens a big map (about 680 tiles across). Click or drag on either to look there; walking snaps
+  back. It reuses the ground view's baked chunk textures and bakes missing ones a few per frame.
+  3 new tests.
+- M3 World complete.
 
 ## 2026-12-01
 

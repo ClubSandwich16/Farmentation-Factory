@@ -23,6 +23,7 @@ Controls so far:
 | Plant seeds on fields | P (again, or R, switches wheat / corn), then click or drag |
 | Harvest ripe crops | Click or drag over them with nothing in hand |
 | Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on); within reach of the farmer |
+| Map | Minimap top right; M for the big map; click or drag on it to look there |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
 | Contracts | Goal shown top centre; build a Contract board (Storage tab) and click it to hand items over, or feed it with inserters |

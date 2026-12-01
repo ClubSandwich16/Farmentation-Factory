@@ -12,7 +12,7 @@ const CHUNK_LINE := Color(0, 0, 0, 0.22)
 const HOVER_FILL := Color(1, 1, 1, 0.14)
 const HOVER_EDGE := Color(1, 1, 1, 0.75)
 ## Forget baked chunks beyond this many (they're cheap to bake again).
-const MAX_CACHED_CHUNKS := 600
+const MAX_CACHED_CHUNKS := 1500
 
 ## Tile under the mouse, or null when the mouse is off the window.
 var hovered_tile: Variant = null
@@ -57,8 +57,13 @@ func _visible_world_rect() -> Rect2:
 	return Rect2(cam.get_screen_center_position() - size * 0.5, size)
 
 
-## The baked shading for one chunk.
-func _chunk_texture(chunk: Vector2i) -> Texture2D:
+## True if a chunk's ground is already baked (cheap to draw).
+func has_chunk_texture(chunk: Vector2i) -> bool:
+	return _chunk_textures.has(chunk)
+
+
+## The baked ground of one chunk, one pixel per tile (baked on first use).
+func chunk_texture(chunk: Vector2i) -> Texture2D:
 	var tex: Texture2D = _chunk_textures.get(chunk)
 	if tex:
 		return tex
@@ -86,7 +91,7 @@ func _draw() -> void:
 	for cy in range(c0.y, c1.y + 1):
 		for cx in range(c0.x, c1.x + 1):
 			var chunk := Vector2i(cx, cy)
-			draw_texture_rect(_chunk_texture(chunk), Rect2(TileGrid.tile_to_world(chunk * cs), Vector2(cs, cs) * ts), false)
+			draw_texture_rect(chunk_texture(chunk), Rect2(TileGrid.tile_to_world(chunk * cs), Vector2(cs, cs) * ts), false)
 
 	# Tile lines, faded out as the camera zooms out so the view stays calm.
 	var line_alpha := clampf((zoom - 0.35) / 0.4, 0.0, 1.0)

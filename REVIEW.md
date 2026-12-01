@@ -89,3 +89,18 @@ says to walk closer.
   at a workbench, like Factorio)? That would make wood, stone and clay matter right away.
   I didn't add it without asking since it changes how every test world is built.
 - **Reach of 9 tiles** for hand work, none for building. Factorio uses about 10 for both.
+
+## 4. Minimap (M3 is done)
+
+**Try it:** the map sits top right and follows the farmer: rivers, lakes, forests (dark),
+hills (grey), your fields (brown) and buildings (their colour). The white frame is what's
+on screen; the yellow arrow is the farmer. Press **M** for a big map; click or drag on it to
+look at that spot (walk to snap back). New land fills in over a few frames when you first
+open the big map.
+
+**M3 World is complete,** so this is a good point to merge `dev` into `main`.
+
+**Your call**
+
+- The map only shows land the game has generated around you; there's no fog of war or
+  "explored" memory. Factorio shows only what you've explored. Want that?
