@@ -1,7 +1,7 @@
 # Extra session — 2026-12-01 evening
 
 You asked me to run the nightly routine and keep going. Everything is on `dev`;
-each task was pushed on its own once tests (181) and the smoke run passed.
+each task was pushed on its own once the tests and the smoke run passed.
 The notes from this morning's build are in git history (`git log REVIEW.md`).
 
 ## 1. Generated land from a seed (M3)
@@ -47,9 +47,6 @@ feed them in. The hand crafting that uses them properly comes with the player ch
 
 **Your call**
 
-- **Hand gathering is a stand-in** until the player character (next task) walks over and
-  works. Fine to keep "hold the mouse" as the way to gather, or should it need the character
-  to stand next to it?
 - **Amounts are placeholders**: a tree gives 3–6 logs, stone and clay tiles 50–300. Factorio
   ore patches hold far more; I kept them small because there's no miner building yet.
 - **Trees block building.** Rock and stone/clay deposits don't (later quarries and clay pits
@@ -58,3 +55,37 @@ feed them in. The hand crafting that uses them properly comes with the player ch
   blocky zoomed in. The art pass (M7) can smooth the edges between ground types.
 - **Every launch is a new world.** Until the main menu (M7) there's no "new game" screen;
   quick-load brings back your saved world.
+
+## 3. The farmer: walking, inventory and hand crafting (M3)
+
+**What changed:** there's a farmer in a straw hat. **WASD / arrow keys now walk the farmer**
+instead of sliding the camera, and the camera follows them (Factorio-style). Right- or
+middle-drag (or two fingers on the trackpad) still looks around; as soon as you walk, the
+camera glides back.
+
+- **Walls:** water and buildings block the farmer; belts and underpasses can be walked over.
+  If you build something on top of yourself you can always walk out.
+- **Reach:** gathering, harvesting, the hoe and planting work within **9 tiles** of the
+  farmer. A faint white ring shows the reach while a hand tool is out. Building placement
+  has *no* reach limit (yet), so you can still build anywhere on screen.
+- **Inventory:** the pockets are now a 30-slot inventory (bottom left).
+- **Hand crafting:** press **E**. Click *Saw planks* to make 2 planks from 1 log (right-click
+  makes 5). The ingredients leave your inventory straight away; crafts finish one by one
+  (a progress bar shows) at half a workbench's speed. Click a queued craft to cancel and get
+  the ingredients back.
+
+**Try it:** walk west or east until you find trees, hold the mouse on one to chop a few logs,
+press **E** and saw them into planks. Chop with the farmer too far away and a message
+says to walk closer.
+
+**Your call**
+
+- **WASD changed meaning** (walk, not pan). It's how Factorio does it, but it's a big feel
+  change, so say if you'd rather keep a free camera with a "follow farmer" toggle.
+- **The farmer moves on game time**, so pausing (Space) freezes them and 4x speed makes them
+  run 4x. Simplest and keeps saves exact; walking could use real time instead.
+- **Only two hand recipes** (planks, stone tools) because buildings are still free to place.
+  The big next question for the economy: **should buildings cost items** (crafted by hand or
+  at a workbench, like Factorio)? That would make wood, stone and clay matter right away.
+  I didn't add it without asking since it changes how every test world is built.
+- **Reach of 9 tiles** for hand work, none for building. Factorio uses about 10 for both.
