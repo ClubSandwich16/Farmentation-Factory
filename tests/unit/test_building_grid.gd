@@ -97,18 +97,3 @@ func test_changed_signal_fires_on_place_and_remove():
 	grid.place(chest, Vector2i(0, 0), Facing.NORTH)  # Blocked: no signal.
 	grid.remove_at(Vector2i(0, 0))
 	assert_signal_emit_count(grid, "changed", 2)
-
-
-func test_default_catalog_is_valid():
-	var cat := BuildingCatalog.load_default()
-	assert_not_null(cat)
-	assert_gt(cat.buildings.size(), 0)
-	var ids := {}
-	for def in cat.buildings:
-		assert_ne(def.id, &"", "every building needs an id")
-		assert_false(ids.has(def.id), "duplicate id %s" % def.id)
-		ids[def.id] = true
-		assert_true(def.size.x >= 1 and def.size.y >= 1, "%s has a positive size" % def.id)
-		assert_ne(def.display_name, "", "%s has a display name" % def.id)
-	assert_not_null(cat.find(&"chest"))
-	assert_null(cat.find(&"nope"))

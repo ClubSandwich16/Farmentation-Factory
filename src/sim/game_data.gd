@@ -1,0 +1,99 @@
+class_name GameData
+extends Resource
+## All game content in one place: items, recipes and buildings.
+##
+## Lives in `data/game_data.tres`, which lists the individual `.tres` files.
+## To add content: make the item/recipe/building `.tres`, then append it here.
+## `problems()` checks that everything fits together; a unit test runs it.
+
+const DEFAULT_PATH := "res://data/game_data.tres"
+
+@export var items: Array[ItemDef] = []
+@export var recipes: Array[RecipeDef] = []
+## Buildings in toolbar order.
+@export var buildings: Array[BuildingDef] = []
+
+
+## Loads the game's content from `data/`.
+static func load_default() -> GameData:
+	return load(DEFAULT_PATH) as GameData
+
+
+## The item with this id, or null.
+func item(id: StringName) -> ItemDef:
+	for d in items:
+		if d.id == id:
+			return d
+	return null
+
+
+## The recipe with this id, or null.
+func recipe(id: StringName) -> RecipeDef:
+	for d in recipes:
+		if d.id == id:
+			return d
+	return null
+
+
+## The building with this id, or null.
+func building(id: StringName) -> BuildingDef:
+	for d in buildings:
+		if d.id == id:
+			return d
+	return null
+
+
+## Recipes that `def` can run, in list order.
+func recipes_for(def: BuildingDef) -> Array[RecipeDef]:
+	var out: Array[RecipeDef] = []
+	for r in recipes:
+		if def.crafting_categories.has(r.category):
+			out.append(r)
+	return out
+
+
+## Everything wrong with the data, as readable sentences. Empty means all good.
+func problems() -> PackedStringArray:
+	var out := PackedStringArray()
+	_check_ids(items, "item", out)
+	_check_ids(recipes, "recipe", out)
+	_check_ids(buildings, "building", out)
+	var categories := {}
+	for b in buildings:
+		if b.size.x < 1 or b.size.y < 1:
+			out.append("Building %s has a size below 1x1." % b.id)
+		for c in b.crafting_categories:
+			categories[c] = true
+	for r in recipes:
+		if r.time <= 0.0:
+			out.append("Recipe %s has no craft time." % r.id)
+		if r.outputs.is_empty():
+			out.append("Recipe %s makes nothing." % r.id)
+		if not categories.has(r.category):
+			out.append("Recipe %s needs a '%s' building, but none has that category." % [r.id, r.category])
+		for a in r.inputs + r.outputs:
+			if a == null or a.item == null:
+				out.append("Recipe %s has an empty ingredient." % r.id)
+			elif item(a.item.id) != a.item:
+				out.append("Recipe %s uses %s, which is not in the items list." % [r.id, a.item.id])
+			elif a.amount < 1:
+				out.append("Recipe %s has %d of %s." % [r.id, a.amount, a.item.id])
+	for i in items:
+		if i.stack_size < 1:
+			out.append("Item %s has a stack size below 1." % i.id)
+	return out
+
+
+static func _check_ids(defs: Array, kind: String, out: PackedStringArray) -> void:
+	var seen := {}
+	for d in defs:
+		if d == null:
+			out.append("A %s slot is empty." % kind)
+			continue
+		if d.id == &"":
+			out.append("A %s has no id." % kind)
+		elif seen.has(d.id):
+			out.append("Two %ss share the id %s." % [kind, d.id])
+		seen[d.id] = true
+		if d.display_name.is_empty():
+			out.append("The %s %s has no display name." % [kind, d.id])

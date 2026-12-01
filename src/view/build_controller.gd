@@ -36,9 +36,9 @@ func setup(world: World) -> void:
 
 ## Picks the building at toolbar slot `index` (0-based); picking the same one again puts it away.
 func select_index(index: int) -> void:
-	if _world == null or index < 0 or index >= _world.catalog.buildings.size():
+	if _world == null or index < 0 or index >= _world.data.buildings.size():
 		return
-	var def := _world.catalog.buildings[index]
+	var def := _world.data.buildings[index]
 	select(null if def == selected else def)
 
 

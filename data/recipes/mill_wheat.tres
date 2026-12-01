@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_tjhq8"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="2_vkjmm"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="3_fsljf"]
+[ext_resource type="Resource" path="res://data/items/bran.tres" id="4_ld224"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="5_1ey6f"]
+
+[sub_resource type="Resource" id="Resource_72dk7"]
+script = ExtResource("1_tjhq8")
+item = ExtResource("2_vkjmm")
+amount = 4
+
+[sub_resource type="Resource" id="Resource_1juvd"]
+script = ExtResource("1_tjhq8")
+item = ExtResource("3_fsljf")
+amount = 3
+
+[sub_resource type="Resource" id="Resource_i2ij6"]
+script = ExtResource("1_tjhq8")
+item = ExtResource("4_ld224")
+
+[resource]
+script = ExtResource("5_1ey6f")
+id = &"mill_wheat"
+display_name = "Mill wheat"
+category = &"milling"
+time = 2.0
+inputs = Array[ExtResource("1_tjhq8")]([SubResource("Resource_72dk7")])
+outputs = Array[ExtResource("1_tjhq8")]([SubResource("Resource_1juvd"), SubResource("Resource_i2ij6")])

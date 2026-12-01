@@ -1,0 +1,49 @@
+class_name BuildingInfo
+extends PanelContainer
+## Small card next to the mouse describing the building under it:
+## its name and the recipes it can run. Shown only outside build mode.
+
+@export var controller: BuildController
+
+var _world: World
+var _label: Label
+
+
+## Starts describing buildings in `world`.
+func setup(world: World) -> void:
+	_world = world
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_label = Label.new()
+	_label.add_theme_font_size_override("font_size", 14)
+	add_child(_label)
+	hide()
+
+
+func _process(_delta: float) -> void:
+	if _world == null:
+		return
+	var b: PlacedBuilding = null
+	if controller.selected == null:
+		b = _world.buildings.building_at(TileGrid.world_to_tile(controller.get_global_mouse_position()))
+	if b == null:
+		hide()
+		return
+	var lines := PackedStringArray([b.def.display_name])
+	var recipes := _world.data.recipes_for(b.def)
+	if recipes.is_empty():
+		lines.append("Storage. Holds items (coming with M1).")
+	else:
+		lines.append("Can make:")
+		for r in recipes:
+			lines.append("  " + r.describe())
+	_label.text = "\n".join(lines)
+	reset_size()
+	var pos := get_viewport().get_mouse_position() + Vector2(18, 18)
+	var view := get_viewport_rect().size
+	# Keep the card on screen near the right and bottom edges.
+	if pos.x + size.x > view.x:
+		pos.x = view.x - size.x - 4
+	if pos.y + size.y > view.y:
+		pos.y = view.y - size.y - 4
+	position = pos
+	show()

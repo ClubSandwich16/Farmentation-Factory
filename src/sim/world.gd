@@ -9,8 +9,8 @@ extends RefCounted
 ## Emitted after each tick.
 signal ticked(tick: int)
 
-## Building data the player can choose from.
-var catalog: BuildingCatalog
+## All content definitions: items, recipes, buildings.
+var data: GameData
 ## Which buildings stand where.
 var buildings := BuildingGrid.new()
 ## Ticks run since the world began.
@@ -19,8 +19,8 @@ var tick := 0
 var _systems: Array[SimSystem] = []
 
 
-func _init(p_catalog: BuildingCatalog = null) -> void:
-	catalog = p_catalog if p_catalog else BuildingCatalog.load_default()
+func _init(p_data: GameData = null) -> void:
+	data = p_data if p_data else GameData.load_default()
 
 
 ## Registers a system to run every tick, after those already added.

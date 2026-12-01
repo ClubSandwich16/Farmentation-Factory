@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GameData" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_r4uws"]
+[ext_resource type="Resource" path="res://data/buildings/chest.tres" id="2_4ls4r"]
+[ext_resource type="Resource" path="res://data/buildings/workbench.tres" id="3_xbtbc"]
+[ext_resource type="Resource" path="res://data/buildings/hand_mill.tres" id="4_028tp"]
+[ext_resource type="Resource" path="res://data/buildings/kiln.tres" id="5_t72jb"]
+[ext_resource type="Script" path="res://src/sim/item_def.gd" id="6_4dg1r"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="7_1qin8"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="8_5vau3"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="9_nx75h"]
+[ext_resource type="Resource" path="res://data/items/corn_meal.tres" id="10_y2ecj"]
+[ext_resource type="Resource" path="res://data/items/bran.tres" id="11_hk146"]
+[ext_resource type="Resource" path="res://data/items/log.tres" id="12_ct2cd"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="13_pg0xh"]
+[ext_resource type="Resource" path="res://data/items/stone.tres" id="14_sudy3"]
+[ext_resource type="Resource" path="res://data/items/clay.tres" id="15_d2i17"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="16_wjy3c"]
+[ext_resource type="Resource" path="res://data/items/stone_tools.tres" id="17_o0qo7"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="18_hxihq"]
+[ext_resource type="Resource" path="res://data/recipes/mill_wheat.tres" id="19_wmfrq"]
+[ext_resource type="Resource" path="res://data/recipes/mill_corn.tres" id="20_x34ux"]
+[ext_resource type="Resource" path="res://data/recipes/saw_planks.tres" id="21_42erl"]
+[ext_resource type="Resource" path="res://data/recipes/stone_tools.tres" id="22_0wlxu"]
+[ext_resource type="Resource" path="res://data/recipes/fire_bricks.tres" id="23_h7ofl"]
+[ext_resource type="Script" path="res://src/sim/game_data.gd" id="24_8ri8c"]
+
+[resource]
+script = ExtResource("24_8ri8c")
+items = Array[ExtResource("6_4dg1r")]([ExtResource("7_1qin8"), ExtResource("8_5vau3"), ExtResource("9_nx75h"), ExtResource("10_y2ecj"), ExtResource("11_hk146"), ExtResource("12_ct2cd"), ExtResource("13_pg0xh"), ExtResource("14_sudy3"), ExtResource("15_d2i17"), ExtResource("16_wjy3c"), ExtResource("17_o0qo7")])
+recipes = Array[ExtResource("18_hxihq")]([ExtResource("19_wmfrq"), ExtResource("20_x34ux"), ExtResource("21_42erl"), ExtResource("22_0wlxu"), ExtResource("23_h7ofl")])
+buildings = Array[ExtResource("1_r4uws")]([ExtResource("2_4ls4r"), ExtResource("3_xbtbc"), ExtResource("4_028tp"), ExtResource("5_t72jb")])

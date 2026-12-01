@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_def.gd" id="1_06x4t"]
+
+[resource]
+script = ExtResource("1_06x4t")
+id = &"corn"
+display_name = "Corn"
+color = Color(0.98, 0.8, 0.2, 1)

@@ -11,6 +11,10 @@
 - Fixed-tick simulation: `SimClock` turns frame time into 60 ticks per second whatever the frame
   rate, with pause and 0.5x–4x speed; `World.step()` runs registered `SimSystem`s in order.
   Space pauses, + / − change speed, game time and speed show top right. 10 new tests.
+- Content as data: `ItemDef`, `RecipeDef` (inputs, outputs, time, category) and `GameData`
+  (`data/game_data.tres`) replace the building-only catalog. 11 items and 5 recipes for tier 1;
+  milling makes bran as a co-product. `GameData.problems()` checks the data, and a test runs it.
+- Hover a building (outside build mode) to see what it can make; toolbar buttons have the same tooltip.
 
 ## 2026-11-30
 

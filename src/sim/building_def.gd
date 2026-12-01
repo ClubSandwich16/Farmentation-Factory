@@ -18,6 +18,8 @@ extends Resource
 @export var color: Color = Color(0.6, 0.5, 0.4)
 ## Which simple drawing the view uses for its details, e.g. &"crate".
 @export var look: StringName = &"box"
+## Which recipe categories it can run, e.g. [&"milling"]. Empty = no crafting.
+@export var crafting_categories: Array[StringName] = []
 
 
 ## Footprint in tiles after rotating (east and west swap width and height).

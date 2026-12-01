@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://src/view/build_toolbar.gd" id="7_toolbar"]
 [ext_resource type="Script" path="res://src/view/sim_runner.gd" id="8_runner"]
 [ext_resource type="Script" path="res://src/view/time_hud.gd" id="9_time"]
+[ext_resource type="Script" path="res://src/view/building_info.gd" id="10_info"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -68,3 +69,9 @@ theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_font_sizes/font_size = 15
 script = ExtResource("9_time")
 runner = NodePath("../../SimRunner")
+
+[node name="BuildingInfo" type="PanelContainer" parent="UI" node_paths=PackedStringArray("controller")]
+visible = false
+mouse_filter = 2
+script = ExtResource("10_info")
+controller = NodePath("../../BuildController")

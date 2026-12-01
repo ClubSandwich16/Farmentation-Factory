@@ -9,3 +9,4 @@ display_name = "Workbench"
 size = Vector2i(2, 1)
 color = Color(0.55, 0.42, 0.3, 1)
 look = &"bench"
+crafting_categories = Array[StringName]([&"crafting"])

@@ -40,6 +40,23 @@ Building still works while paused, on purpose, so you can plan.
 drops the backlog after a long hitch (over 8 ticks in one frame), so the game slows
 down rather than freezing. `SimRunner` (view) calls `World.step()` that many times.
 
+## Also today: items, recipes and building data
+
+All content is now data in `data/`: 11 items (`data/items/`), 5 recipes
+(`data/recipes/`) and the 4 buildings, tied together by `data/game_data.tres`. You can
+open any `.tres` in Godot's Inspector and change numbers without touching code.
+Buildings say which recipe *categories* they run (the hand mill does "milling"),
+and each recipe has one category, so new machines can reuse recipes.
+
+**Try it:** press **Q** to leave build mode and hover a placed building. A card lists
+what it can make, e.g. *4 Wheat → 3 Flour + 1 Bran (2.0 s)*. The toolbar buttons
+show the same as a tooltip. Machines don't run yet; that's "Machines that run recipes" in M2.
+
+**Recipe numbers are placeholders.** Milling makes bran as a co-product (about 75%
+flour), following the doc's co-product idea. You know real yields far better, so tweak freely.
+`GameData.problems()` (run by the tests) catches broken data such as a recipe using an item
+that isn't listed, or a category no building runs.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it

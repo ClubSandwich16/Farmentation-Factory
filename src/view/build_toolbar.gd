@@ -13,8 +13,8 @@ var _defs: Array[BuildingDef] = []
 var _hint: Label
 
 
-## Builds one button per building in `catalog`.
-func setup(catalog: BuildingCatalog) -> void:
+## Builds one button per building in `data`.
+func setup(data: GameData) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -39,8 +39,8 @@ func setup(catalog: BuildingCatalog) -> void:
 	row.add_theme_constant_override("separation", 6)
 	column.add_child(row)
 
-	for i in catalog.buildings.size():
-		var def := catalog.buildings[i]
+	for i in data.buildings.size():
+		var def := data.buildings[i]
 		var b := Button.new()
 		b.text = "%d  %s" % [i + 1, def.display_name]
 		b.toggle_mode = true
@@ -49,6 +49,10 @@ func setup(catalog: BuildingCatalog) -> void:
 		b.custom_minimum_size = Vector2(120, 40)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.icon = _swatch(def.color)
+		var tip := PackedStringArray(["%s (%dx%d)" % [def.display_name, def.size.x, def.size.y]])
+		for r in data.recipes_for(def):
+			tip.append(r.describe())
+		b.tooltip_text = "\n".join(tip)
 		b.pressed.connect(controller.select_index.bind(i))
 		row.add_child(b)
 		_buttons.append(b)
