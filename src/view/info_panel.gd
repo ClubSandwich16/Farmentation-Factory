@@ -13,6 +13,7 @@ var _bar: ProgressBar
 var _choices: GridContainer
 var _choice_label: Label
 var _action: Button
+var _action2: Button
 
 
 ## Builds the panel for `world`. Starts hidden.
@@ -53,10 +54,33 @@ func setup(world: World) -> void:
 	box.add_child(_choices)
 	_action = Button.new()
 	_action.focus_mode = Control.FOCUS_NONE
-	_action.text = "Hand over from pockets"
-	_action.pressed.connect(func() -> void: _world.contracts.deliver_from(_world.pockets))
+	_action.pressed.connect(_on_action)
 	box.add_child(_action)
+	_action2 = Button.new()
+	_action2.focus_mode = Control.FOCUS_NONE
+	_action2.pressed.connect(_on_action2)
+	box.add_child(_action2)
 	hide()
+
+
+## The main button: hand items to a contract board, or add a truck at a stop.
+func _on_action() -> void:
+	var b := _building
+	if b == null:
+		return
+	if b.def.contract_board:
+		_world.contracts.deliver_from(_world.pockets)
+	elif b.def.truck_stop:
+		_world.trucks.add_truck(b)
+
+
+## The second button: remove a truck from a stop.
+func _on_action2() -> void:
+	var b := _building
+	if b and b.def.truck_stop:
+		var ts := _world.trucks.trucks_of(b)
+		if not ts.is_empty():
+			_world.trucks.remove_truck(ts[-1])
 
 
 ## Shows the panel for `b` (null closes it).
@@ -117,6 +141,12 @@ func _options_for(b: PlacedBuilding) -> Array:
 		for c in _world.data.crops:
 			out.append([c.display_name, c])
 		return ["Plants", out]
+	if b.def.truck_stop:
+		out.append(["Nowhere (wait)", &"none"])
+		for st in _world.trucks.stops():
+			if st != b:
+				out.append([_world.trucks.stop_name(st), st])
+		return ["Trucks from here deliver to", out]
 	return ["", []]
 
 
@@ -130,6 +160,8 @@ func _choose(value: Variant) -> void:
 		_world.buildings.set_setting(b, (value as ItemDef).id)
 	elif value is CropDef:
 		_world.buildings.set_setting(b, (value as CropDef).item.id)
+	elif b.def.truck_stop:
+		_world.trucks.set_destination(b, value if value is PlacedBuilding else null)
 
 
 func _current_choice(b: PlacedBuilding) -> Variant:
@@ -139,6 +171,9 @@ func _current_choice(b: PlacedBuilding) -> Variant:
 		return _world.sources.item_for(b)
 	if b.def.field_tool == &"seed_drill":
 		return _world.field_tools.crop_for(b)
+	if b.def.truck_stop:
+		var dest := _world.trucks.destination_of(b)
+		return dest if dest else &"none"
 	return null
 
 
@@ -152,7 +187,16 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board
+	_action.visible = b.def.contract_board or b.def.truck_stop
+	_action2.visible = b.def.truck_stop
+	if b.def.contract_board:
+		_action.text = "Hand over from inventory"
+	elif b.def.truck_stop:
+		var n := _world.trucks.trucks_of(b).size()
+		_action.text = "Add a truck  (%d / %d)" % [n, TruckSystem.MAX_PER_STOP]
+		_action.disabled = n >= TruckSystem.MAX_PER_STOP or _world.trucks.road_tile_of(b) == null
+		_action2.text = "Remove a truck"
+		_action2.disabled = n == 0
 	if b.machine:
 		var r := _world.machines.recipe_for(b)
 		lines.append(r.describe() if r else "No recipe")
@@ -201,6 +245,9 @@ func _refresh() -> void:
 		_bar.value = InserterSystem.arm_position(b)
 	elif b.def.item_source:
 		lines.append("Makes items from nothing (testing aid)")
+	elif b.def.truck_stop:
+		_title.text = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
+		lines.append_array(TruckInfo.lines_for(_world, b))
 	elif b.inventory:
 		lines.append("%d / %d slots used" % [b.inventory.used_slots(), b.inventory.size()])
 		for pair: Array in b.inventory.summary():

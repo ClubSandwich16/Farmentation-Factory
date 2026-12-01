@@ -193,3 +193,31 @@ crafts; pipe its steepwater into a feed mixer's back and it clears.
   that takes fluids from a tank could buy it. Which do you prefer?
 - **Strict co-products** (the open question in the doc): I kept them strict, and gave each one a
   use instead of a trash bin. Still want a void option for early game?
+
+## 8. Roads and trucks with routes (M4 is done)
+
+**What changed:** **Road** (Logistics 5) and **Truck stop** (Logistics 6). Roads join up as you
+drag them (with dashed centre lines) and you can walk on them.
+
+**Try it:**
+
+1. Put down two truck stops some way apart and drag a road between them so it touches both.
+2. Fill the first stop: a chest of corn and an inserter pointing into it, or an item source.
+3. **Click the first stop.** Under *Trucks from here deliver to*, pick *Stop 2*, then press
+   **Add a truck**. A red truck loads up, drives the road (on the right-hand side), unloads at
+   Stop 2 and comes back. Click either stop to see what each truck is doing.
+4. Take things out of Stop 2 with an inserter onto a belt and you have a full delivery line.
+5. Remove a road tile while a truck is out: it waits, and carries on once you put the road back.
+
+**Rules (placeholders):** trucks carry 10 slots and move 12 items a second at stops. A truck leaves
+when it's full, or when the stop has had nothing more to give for 2 s. Up to 6 trucks per stop.
+
+**M4 Fluids and the wet mill is complete,** another good point to merge `dev` into `main`.
+
+**Your call**
+
+- **No traffic yet:** trucks drive through each other. Proper traffic (queueing, junction rules)
+  is a chunk of work; is it worth it before trains, which need the same ideas for signals?
+- **No fuel:** the doc says trucks use fuel. Want them to need fuel (logs, later ethanol)?
+- **Routes are A↔B.** A truck serves one home stop and one destination. Multi-stop schedules
+  could come with train stations (M5), sharing the same schedule screen.

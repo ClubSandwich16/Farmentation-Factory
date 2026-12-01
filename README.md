@@ -26,6 +26,7 @@ Controls so far:
 | Map | Minimap top right; M for the big map; click or drag on it to look there |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
+| Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Contracts | Goal shown top centre; build a Contract board (Storage tab) and click it to hand items over, or feed it with inserters |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |

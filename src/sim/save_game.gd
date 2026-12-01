@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 14
+const FORMAT_VERSION := 15
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -72,6 +72,7 @@ static func to_dict(world: World) -> Dictionary:
 		"crops": _crops_to_data(world.crops),
 		"pockets": world.pockets.to_data(),
 		"player": _player_to_data(world.player),
+		"trucks": _trucks_to_data(world.trucks),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
@@ -227,6 +228,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				world.contracts.delivered[StringName(str(k))] = maxi(0, _as_int(dl[k], 0))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
+	_load_trucks(world, d.get("trucks"))
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -305,6 +307,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		14:
+			# Format 15 added trucks. Older worlds had none.
+			d["trucks"] = []
 		13:
 			# Format 14 added optional machine "fluid" [in buffer, out buffer].
 			pass
@@ -369,6 +374,47 @@ static func _load_player(world: World, raw: Variant) -> void:
 	if not p.queue.is_empty():
 		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
 	p.queue_changed.emit()
+
+
+## Trucks: home stop, where they are, what they carry and what they're doing.
+static func _trucks_to_data(ts: TruckSystem) -> Array:
+	var out := []
+	for t in ts.trucks:
+		var tile := TileGrid.world_to_tile(t.position)
+		out.append({"home": t.home_uid, "x": tile.x, "y": tile.y, "state": t.state, "cargo": t.cargo.to_data()})
+	return out
+
+
+## Puts trucks back. A truck that was driving sets off again from where it
+## was; one whose home stop is gone is dropped.
+static func _load_trucks(world: World, raw: Variant) -> void:
+	world.trucks.clear()
+	if not raw is Array:
+		return
+	for e: Variant in raw:
+		if not e is Dictionary:
+			continue
+		var d: Dictionary = e
+		var home: PlacedBuilding = world.buildings.buildings.get(_as_int(d.get("home"), -1))
+		if home == null or not home.def.truck_stop:
+			continue
+		var t := TruckSystem.Truck.new()
+		t.home_uid = home.uid
+		var tile := Vector2i(_as_int(d.get("x"), 0), _as_int(d.get("y"), 0))
+		t.position = TileGrid.tile_center(tile)
+		t.path = [tile]
+		var state := clampi(_as_int(d.get("state"), 0), 0, TruckSystem.State.STUCK) as TruckSystem.State
+		var cargo: Variant = d.get("cargo")
+		if cargo is Array:
+			_load_inventory(t.cargo, cargo, world.data)
+		world.trucks.trucks.append(t)
+		if state == TruckSystem.State.TO_DEST or state == TruckSystem.State.TO_HOME:
+			world.trucks.depart(t, home, state)  # Sets off again from where it was.
+		else:
+			t.state = state
+			if t.cargo.total() > 0:
+				t.retry = TruckSystem.State.TO_DEST
+	world.trucks.trucks_changed.emit()
 
 
 ## Gathered deposits as [[x, y, amount taken], ...], sorted for stable files.

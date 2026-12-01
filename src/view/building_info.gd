@@ -49,6 +49,12 @@ func _process(_delta: float) -> void:
 		if spot:
 			lines.append("Line of %d belts carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
 		lines.append("Hold I over a belt to drop test items")
+	elif b.def.truck_stop:
+		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
+		lines.append_array(TruckInfo.lines_for(_world, b))
+		lines.append("Click it to send trucks somewhere")
+	elif b.def.road:
+		lines.append("Trucks drive on roads; you can walk on them too")
 	elif b.def.is_fluid():
 		lines.append_array(FluidInfo.lines_for(_world, b))
 	elif b.def.is_inserter():

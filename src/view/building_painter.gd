@@ -25,6 +25,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.splitter:
 		draw_splitter(ci, rect, facing, def.color * tint)
 		return
+	if def.road:
+		draw_road(ci, rect, 0b1111 if ghost else 0, def.color * tint)
+		return
 	if def.fluid_role == &"pipe":
 		# Placed pipes are drawn with their real connections by BuildingsView.
 		draw_pipe(ci, rect, 0b1111 if ghost else 0, def.color * tint)
@@ -193,6 +196,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_line(c - Vector2(short * 0.25, short * 0.25), c + Vector2(short * 0.25, short * 0.25), dark, 3.0)
 			ci.draw_line(c + Vector2(short * 0.25, -short * 0.25), c - Vector2(short * 0.25, -short * 0.25), dark, 3.0)
 			ci.draw_circle(c, short * 0.07, dark)
+		&"truck_stop":
+			# A loading bay: a platform with hazard stripes along its edge.
+			ci.draw_rect(body.grow(-short * 0.12), light)
+			var stripe := Color(0.15, 0.15, 0.15) * tint
+			for k in 5:
+				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
+				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
+			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
 		&"sprinkler":
 			# A post with a spinning head.
 			ci.draw_circle(c, short * 0.22, light)
@@ -404,3 +415,19 @@ static func draw_pipe(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> v
 	ci.draw_circle(c + Vector2(2, 3), w * 0.75, SHADOW)
 	ci.draw_circle(c, w * 0.75, dark)
 	ci.draw_circle(c, w * 0.75 - 1.5, color)
+
+
+## A road tile: asphalt edge to edge, with a dashed centre line toward each
+## connected side (`mask` has a bit per Facing).
+static func draw_road(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> void:
+	ci.draw_rect(rect, color)
+	ci.draw_rect(rect.grow(-1.0), color.lightened(0.05))
+	var c := rect.get_center()
+	var half := rect.size.x * 0.5
+	var line := Color(0.92, 0.85, 0.45, 0.85 * color.a)
+	if mask == 0:
+		ci.draw_circle(c, 2.0, line)
+	for f in 4:
+		if mask & (1 << f):
+			var d := Vector2(Facing.to_vector(f))
+			ci.draw_line(c + d * half * 0.15, c + d * half * 0.65, line, 2.0)

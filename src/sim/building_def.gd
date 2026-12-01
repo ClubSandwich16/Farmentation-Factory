@@ -111,3 +111,9 @@ func footprint(rotation: int) -> Vector2i:
 ## True if this building is part of fluid handling at all.
 func is_fluid() -> bool:
 	return fluid_role != &""
+
+
+## A road tile: trucks drive on it and the farmer can walk on it.
+@export var road: bool = false
+## A truck stop: storage that trucks load from and unload into. Must touch a road.
+@export var truck_stop: bool = false

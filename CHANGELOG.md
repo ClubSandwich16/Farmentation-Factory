@@ -64,6 +64,13 @@
   oil (fluid, piped out the front). Feed mixer: 2 fiber + 1 germ meal + 10 steepwater -> 4 corn gluten
   feed. Contract 7 asks for 40 corn gluten feed. A machine stopped because a product (item or fluid)
   can't get out shows a blinking red badge, and its card says a co-product is backing up. 4 new tests.
+- Roads and trucks (M4): roads (Logistics 5) join up with dashed centre lines, and the farmer can walk
+  on them. Truck stops (Logistics 6, 2x2, 12 slots) are storage that inserters fill and empty; they use
+  the first road touching them. Click a stop to choose where its trucks deliver and to add (up to 6) or
+  remove trucks. A truck loads at its home stop (12 items/s, 10 slots) until full, or until the stop has
+  run dry for 2 s, takes the shortest road to the destination, unloads, and comes back. If the road is
+  cut it waits and retries every second. Trucks don't block each other yet. Save format 15 stores
+  trucks. 10 new tests.
 
 ## 2026-12-01
 

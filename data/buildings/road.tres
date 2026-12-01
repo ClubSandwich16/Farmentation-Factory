@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"road"
+display_name = "Road"
+rotatable = false
+color = Color(0.36, 0.35, 0.33, 1)
+category = &"logistics"
+look = &"road"
+road = true
