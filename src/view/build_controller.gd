@@ -17,6 +17,8 @@ signal hoe_changed(active: bool)
 signal building_clicked(b: PlacedBuilding)
 ## Emitted when the planter is picked up, put away, or switches crop.
 signal planter_changed(crop: CropDef)
+## Emitted when a hand action is tried on a tile the farmer can't reach.
+signal out_of_reach
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
@@ -127,15 +129,17 @@ func _process(_delta: float) -> void:
 	var tile := TileGrid.world_to_tile(get_global_mouse_position())
 	if tile != _cursor_tile:
 		_cursor_tile = tile
-		if _harvesting:
+		if _harvesting and _reach():
 			_world.crops.harvest(_cursor_tile, _world.pockets)
 		if _gathering:
 			_world.gathering.start(_world, _cursor_tile)
 		if _painting:
 			if hoe:
-				_world.till(_cursor_tile)
+				if _reach():
+					_world.till(_cursor_tile)
 			elif planter:
-				_world.crops.plant(_cursor_tile, planter, _world.pockets)
+				if _reach():
+					_world.crops.plant(_cursor_tile, planter, _world.pockets)
 			else:
 				_try_place()
 	# One ghost is cheap to draw, and outline widths follow the camera zoom.
@@ -180,21 +184,26 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
 		if mb.pressed and hoe:
 			_painting = true
-			_world.till(_cursor_tile)
+			if _reach():
+				_world.till(_cursor_tile)
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and planter:
 			_painting = true
-			_world.crops.plant(_cursor_tile, planter, _world.pockets)
+			if _reach():
+				_world.crops.plant(_cursor_tile, planter, _world.pockets)
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null and _world.crops.is_ripe(_cursor_tile):
 			# Nothing in hand: click or drag over ripe crops to harvest them.
 			_harvesting = true
-			_world.crops.harvest(_cursor_tile, _world.pockets)
+			if _reach():
+				_world.crops.harvest(_cursor_tile, _world.pockets)
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null and _world.buildings.building_at(_cursor_tile) == null \
-				and _world.gathering.start(_world, _cursor_tile):
+				and _world.terrain.deposit_at(_cursor_tile) != Terrain.Deposit.NONE:
 			# Nothing in hand: hold on trees, stone or clay to gather it.
 			_gathering = true
+			if not _world.gathering.start(_world, _cursor_tile):
+				out_of_reach.emit()
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null:
 			_click_building()
@@ -220,6 +229,11 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 				if _world.buildings.remove_at(_cursor_tile) == null:
 					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
+
+
+## True if the tile under the cursor is within the farmer's reach.
+func _reach() -> bool:
+	return _world.player.can_reach(_cursor_tile)
 
 
 ## Click with nothing in hand: tells the HUD which building (or none) was
@@ -279,7 +293,7 @@ func _draw() -> void:
 	if planter:
 		var pr := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
 		var can_plant := _world.fields.has(_cursor_tile) and _world.crops.crop_at(_cursor_tile) == null \
-				and _world.pockets.count(planter.item) > 0
+				and _world.pockets.count(planter.item) > 0 and _reach()
 		var tint := planter.stage_colors[0]
 		tint.a = 0.45
 		draw_rect(pr, tint if can_plant else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
@@ -287,7 +301,7 @@ func _draw() -> void:
 		return
 	if hoe:
 		var r := Rect2(TileGrid.tile_to_world(_cursor_tile), Vector2(ts, ts))
-		var can := _world.buildings.building_at(_cursor_tile) == null and _world.terrain.can_till(_cursor_tile)
+		var can := _world.buildings.building_at(_cursor_tile) == null and _world.terrain.can_till(_cursor_tile) and _reach()
 		draw_rect(r, HOE_OK if can else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
 		draw_rect(r, OUTLINE_OK if can else OUTLINE_BLOCKED, false, 2.0 / zoom)
 		return

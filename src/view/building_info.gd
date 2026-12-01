@@ -123,8 +123,10 @@ func _show_soil() -> void:
 	if dep:
 		lines.append("%s  ·  %s" % [dep.display_name, biome])
 		lines.append("%d %s left" % [_world.terrain.deposit_left(tile), dep.item.display_name.to_lower()])
-		if not controller.hoe:
-			lines.append("Hold the mouse on it to %s (into your pockets)" % dep.verb.to_lower())
+		if not _world.player.can_reach(tile):
+			lines.append("Too far to reach: walk closer (WASD)")
+		elif not controller.hoe:
+			lines.append("Hold the mouse on it to %s (into your inventory)" % dep.verb.to_lower())
 		if dep.kind == Terrain.Deposit.TREES:
 			lines.append("Clear the trees to build or farm here")
 		if not overlay:

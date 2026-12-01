@@ -24,6 +24,17 @@
   Stops when the deposit is used up or pockets are full. Hovering a deposit shows what and how much.
 - Save format 11 stores how much of each deposit was gathered (only that; the land comes from the
   seed). Format 10 saves migrate. `tools/screenshot.gd` captures the game for a seed. 10 new tests.
+- Player character (M3): a farmer in a straw hat who walks with WASD / arrows (5.5 tiles/s) and
+  the camera follows. Water and solid buildings block walking; belts and underpasses don't, and you
+  can always walk out of something built on top of you. Right/middle drag still looks around; walking
+  snaps the camera back. Hand actions (gather, harvest, hoe, plant) need the farmer within 9 tiles;
+  a faint ring shows the reach while a hand tool is out. Building placement has no reach limit.
+- Inventory: the pockets are now the farmer's 30-slot inventory.
+- Hand crafting: E opens a panel of recipes marked `by_hand` in their data (saw planks, stone tools so
+  far). Queuing takes the ingredients; crafts finish one by one at half a workbench's speed; cancel
+  for a refund. A finished craft waits if the inventory is full.
+- Save format 12 stores the farmer's position and craft queue; format 11 saves put them at the start.
+  15 new tests.
 
 ## 2026-12-01
 

@@ -12,6 +12,8 @@ extends Resource
 @export var category: StringName
 ## Seconds of game time for one craft at normal speed.
 @export var time: float = 1.0
+## True if the player can also craft it by hand (slower than a building).
+@export var by_hand: bool = false
 @export var inputs: Array[ItemAmount] = []
 ## More than one output = co-products, which are always made together.
 @export var outputs: Array[ItemAmount] = []

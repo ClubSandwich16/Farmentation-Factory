@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 11
+const FORMAT_VERSION := 12
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -64,6 +64,7 @@ static func to_dict(world: World) -> Dictionary:
 		"fields": _fields_to_data(world.fields),
 		"crops": _crops_to_data(world.crops),
 		"pockets": world.pockets.to_data(),
+		"player": _player_to_data(world.player),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
@@ -143,6 +144,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		if raw is Array and (raw as Array).size() == 3 and _as_int(raw[2], 0) > 0:
 			mined[Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0))] = _as_int(raw[2], 0)
 	world.terrain.restore_mined(mined)
+	_load_player(world, d.get("player"))
 	world.gathering.stop()
 	world.buildings.clear()
 	world.belts.clear_items()
@@ -282,6 +284,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		11:
+			# Format 12 added the player character (position, hand-craft queue).
+			# Older worlds put the farmer at the start.
+			d["player"] = {"x": TileGrid.TILE_SIZE * 0.5, "y": TileGrid.TILE_SIZE * 0.5, "queue": []}
 		10:
 			# Format 11 added "mined" (how much of each deposit was gathered).
 			d["mined"] = []
@@ -303,6 +309,39 @@ static func _fields_to_data(fields: FieldGrid) -> Array:
 		var v: Vector2 = fields.fields[t]
 		out.append([t.x, t.y, snappedf(v.x, 0.0001), snappedf(v.y, 0.0001)])
 	return out
+
+
+## The farmer: position, facing and the hand-craft queue (recipe ids).
+static func _player_to_data(p: Player) -> Dictionary:
+	var q := []
+	for r in p.queue:
+		q.append(String(r.id))
+	return {"x": snappedf(p.position.x, 0.01), "y": snappedf(p.position.y, 0.01), "queue": q, "progress": p.craft_progress}
+
+
+## Puts the farmer back. A missing or damaged entry leaves them at the start.
+static func _load_player(world: World, raw: Variant) -> void:
+	var p := world.player
+	p.teleport(Vector2(TileGrid.TILE_SIZE * 0.5, TileGrid.TILE_SIZE * 0.5))
+	p.queue.clear()
+	p.craft_progress = 0
+	p.move_input = Vector2.ZERO
+	if not raw is Dictionary:
+		return
+	var d: Dictionary = raw
+	var x: Variant = d.get("x")
+	var y: Variant = d.get("y")
+	if (x is float or x is int) and (y is float or y is int) and is_finite(float(x)) and is_finite(float(y)):
+		p.teleport(Vector2(float(x), float(y)))
+	var q: Variant = d.get("queue")
+	if q is Array:
+		for id: Variant in q:
+			var r := world.data.recipe(StringName(str(id)))
+			if r and p.queue.size() < Player.MAX_QUEUE:
+				p.queue.append(r)
+	if not p.queue.is_empty():
+		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
+	p.queue_changed.emit()
 
 
 ## Gathered deposits as [[x, y, amount taken], ...], sorted for stable files.

@@ -23,6 +23,9 @@ extends Node2D
 @onready var _goal: GoalHud = $UI/GoalHud
 @onready var _ground: GroundView = $Ground
 @onready var _deposits: DepositView = $Deposits
+@onready var _player_view: PlayerView = $Player
+@onready var _camera: CameraController = $Camera
+@onready var _crafting: CraftingPanel = $UI/CraftingPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -34,6 +37,12 @@ func _ready() -> void:
 	_ground.setup(world.terrain)
 	_deposits.setup(world.terrain)
 	world.gathering.stopped.connect(func(reason: String) -> void: _toast.say(reason, true))
+	_player_view.setup(world, _build)
+	_camera.follow = world.player
+	_camera.snap_to_player()
+	_crafting.setup(world)
+	_build.out_of_reach.connect(func() -> void: _toast.say("Too far away: walk closer (WASD)", true))
+	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))
 	_buildings_view.setup(world)
 	_build.setup(world)
 	_toolbar.setup(world.data)
@@ -59,8 +68,16 @@ func _ready() -> void:
 	_info.soil = _soil
 
 
+func _process(_delta: float) -> void:
+	# WASD / arrows walk the farmer (the sim moves them on its next ticks).
+	world.player.move_input = Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("game_save"):
+	if event.is_action_pressed("craft_menu"):
+		_crafting.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("game_save"):
 		quick_save()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("game_load"):
@@ -94,6 +111,8 @@ func quick_save() -> void:
 ## and right of the screen centre, and says how many items it added.
 func stress_test() -> void:
 	var at := TileGrid.world_to_tile(get_viewport().get_camera_2d().get_screen_center_position())
+	# Stand clear of the loops so the farmer isn't boxed in.
+	world.player.teleport(TileGrid.tile_center(at + Vector2i(-24, -60)))
 	var added := StressLayout.build(world, at + Vector2i(-20, -60))
 	_toast.say("Stress test: %d items on belts. Zoom out to see it all." % added)
 
@@ -106,6 +125,7 @@ func quick_load() -> void:
 		return
 	for w in report.warnings:
 		push_warning(w)
+	_camera.snap_to_player()
 	var msg := "Game loaded  (%d buildings)" % world.buildings.count()
 	if not report.warnings.is_empty():
 		msg += "  ·  %d skipped" % report.warnings.size()

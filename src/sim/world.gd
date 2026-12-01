@@ -27,15 +27,17 @@ var field_tools: FieldToolSystem
 var contracts: ContractSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
+## The farmer: position, walking and hand crafting. Carries `pockets`.
+var player: Player
 ## The generated land: height, ground type and natural soil, from a seed.
 var terrain: Terrain
 ## Tilled farm fields and their soil.
 var fields: FieldGrid
 ## Crops growing on the fields.
 var crops: CropSystem
-## The farmer's pockets: seeds to plant and what they harvest by hand.
-## (Becomes the player inventory when the player character arrives in M3.)
-var pockets := Inventory.new(20)
+## The farmer's inventory ("pockets"): seeds, harvests, gathered resources,
+## crafts. Carried by `player`.
+var pockets := Inventory.new(30)
 ## Ticks run since the world began.
 var tick := 0
 
@@ -62,6 +64,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(field_tools)
 	for a in data.starting_items:
 		pockets.insert(a.item, a.amount)
+	player = Player.new(pockets)
+	add_system(player)
 	contracts = ContractSystem.new(data, buildings, pockets)
 	add_system(contracts)
 	add_system(gathering)
@@ -90,6 +94,15 @@ func till(tile: Vector2i) -> bool:
 	if buildings.building_at(tile) != null or not terrain.can_till(tile):
 		return false
 	return fields.till(tile)
+
+
+## True if the farmer can't walk onto `tile`: water, or a building that
+## isn't a belt or underpass.
+func blocks_walking(tile: Vector2i) -> bool:
+	var b := buildings.building_at(tile)
+	if b != null and not b.def.is_belt():
+		return true
+	return terrain.ground_at(tile) == Terrain.Ground.WATER
 
 
 ## Registers a system to run every tick, after those already added.

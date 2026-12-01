@@ -24,6 +24,7 @@ script = ExtResource("5_k4aut")
 id = &"stone_tools"
 display_name = "Stone tools"
 category = &"crafting"
+by_hand = true
 time = 3.0
 inputs = Array[ExtResource("1_35rha")]([SubResource("Resource_13jto"), SubResource("Resource_fjyhw")])
 outputs = Array[ExtResource("1_35rha")]([SubResource("Resource_iwoje")])

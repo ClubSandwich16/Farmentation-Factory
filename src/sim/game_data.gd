@@ -80,6 +80,15 @@ func buildings_in(category: StringName) -> Array[BuildingDef]:
 	return out
 
 
+## Recipes the player can craft by hand, in list order.
+func hand_recipes() -> Array[RecipeDef]:
+	var out: Array[RecipeDef] = []
+	for r in recipes:
+		if r.by_hand:
+			out.append(r)
+	return out
+
+
 ## Recipes that `def` can run, in list order.
 func recipes_for(def: BuildingDef) -> Array[RecipeDef]:
 	var out: Array[RecipeDef] = []

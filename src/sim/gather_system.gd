@@ -1,7 +1,7 @@
 class_name GatherSystem
 extends SimSystem
 ## Gathering resources by hand: while the player holds the mouse on a
-## deposit (trees, stone, clay), one item comes off it every
+## deposit within the farmer's reach (trees, stone, clay), one item comes off it every
 ## DepositDef.gather_time game seconds and goes into their pockets. Runs on
 ## game ticks, so it pauses and speeds up with the game.
 
@@ -17,9 +17,10 @@ var progress := 0
 
 
 ## Starts (or moves) gathering to `tile`. Returns false if there's nothing
-## to gather there. Moving to another tile starts its work from zero.
+## to gather there or it's out of the farmer's reach. Moving to another tile
+## starts its work from zero.
 func start(world: World, tile: Vector2i) -> bool:
-	if world.terrain.deposit_at(tile) == Terrain.Deposit.NONE:
+	if world.terrain.deposit_at(tile) == Terrain.Deposit.NONE or not world.player.can_reach(tile):
 		stop()
 		return false
 	if target != tile:
@@ -54,6 +55,10 @@ func tick(world: World) -> void:
 	var def := world.data.deposit(world.terrain.deposit_at(tile))
 	if def == null:
 		stop()
+		return
+	if not world.player.can_reach(tile):
+		stop()
+		stopped.emit("Too far away: walk closer")
 		return
 	progress += 1
 	if progress < ticks_for(def):

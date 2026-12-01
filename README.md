@@ -12,16 +12,18 @@ Controls so far:
 
 | Action | Input |
 | --- | --- |
-| Pan | W A S D or arrow keys, right/middle-mouse drag, two-finger trackpad scroll |
+| Walk (the camera follows) | W A S D or arrow keys |
+| Look around | Right/middle-mouse drag or two-finger trackpad scroll (walk again to snap back) |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
 | Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Storage), then 1–9 or click |
 | Rotate | R (Shift+R turns the other way) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
-| Hoe: till farm fields | H, then click or drag (right-click a field to untill it) |
+| Hoe: till farm fields | H, then click or drag within reach (right-click a field to untill it) |
 | Plant seeds on fields | P (again, or R, switches wheat / corn), then click or drag |
 | Harvest ripe crops | Click or drag over them with nothing in hand |
-| Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on) |
+| Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on); within reach of the farmer |
+| Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
 | Contracts | Goal shown top centre; build a Contract board (Storage tab) and click it to hand items over, or feed it with inserters |
 | Leave build mode / put the hoe away | Q or Esc |

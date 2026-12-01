@@ -1,8 +1,7 @@
 class_name PocketsHud
 extends Control
-## The inventory bar: the farmer's pockets as a grid of slots (bottom left),
-## each showing the item's colour and how many. Stands in for the player
-## inventory until the player character arrives in M3.
+## The inventory bar: what the farmer carries, as a grid of slots (bottom
+## left), each showing the item's colour and how many.
 
 const SLOT := 34.0
 const GAP := 4.0
@@ -33,7 +32,7 @@ func _draw() -> void:
 	if _world == null:
 		return
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(0, 12), "Pockets", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+	draw_string(font, Vector2(0, 12), "Inventory  (E: craft)", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
 	var inv := _world.pockets
 	for i in inv.size():
 		@warning_ignore("integer_division")

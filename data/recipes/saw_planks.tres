@@ -19,5 +19,6 @@ script = ExtResource("4_s1vbx")
 id = &"saw_planks"
 display_name = "Saw planks"
 category = &"crafting"
+by_hand = true
 inputs = Array[ExtResource("1_kuree")]([SubResource("Resource_rhv05")])
 outputs = Array[ExtResource("1_kuree")]([SubResource("Resource_ibxyk")])

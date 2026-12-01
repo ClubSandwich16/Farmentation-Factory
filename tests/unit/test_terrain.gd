@@ -220,6 +220,7 @@ func test_gathering_by_hand_fills_pockets_and_uses_up_the_deposit():
 	var tree: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.TREES)
 	var logs := data.item(&"log")
 	var size := w.terrain.deposit_left(tree)
+	w.player.teleport(TileGrid.tile_center(tree) + Vector2(40, 0))
 	assert_true(w.gathering.start(w, tree))
 	var per := GatherSystem.ticks_for(data.deposit(Terrain.Deposit.TREES))
 	for i in per - 1:
@@ -240,8 +241,9 @@ func test_gathering_stops_when_pockets_are_full():
 	var stone: Variant = _find(w.terrain, func(t: Vector2i) -> bool: return w.terrain.deposit_at(t) == Terrain.Deposit.STONE)
 	assert_not_null(stone)
 	var bread := data.item(&"bread")
-	w.pockets.insert(bread, bread.stack_size * 20)  # Fill every slot.
+	w.pockets.insert(bread, bread.stack_size * w.pockets.size())  # Fill every slot.
 	var left := w.terrain.deposit_left(stone)
+	w.player.teleport(TileGrid.tile_center(stone))
 	watch_signals(w.gathering)
 	w.gathering.start(w, stone)
 	for i in GatherSystem.ticks_for(data.deposit(Terrain.Deposit.STONE)) + 2:
