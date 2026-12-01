@@ -42,6 +42,20 @@ func _process(_delta: float) -> void:
 		if spot:
 			lines.append("Line of %d belts carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
 		lines.append("Hold I over a belt to drop test items")
+	elif b.def.item_source:
+		var item := _world.sources.item_for(b)
+		lines.append("Makes %s from nothing (testing aid)" % (item.display_name if item else "?"))
+		lines.append("Pushes onto a belt or into a chest in front")
+		lines.append("Click it to change the item")
+	elif b.inventory:
+		lines.append("%d / %d slots used" % [b.inventory.used_slots(), b.inventory.size()])
+		var summary := b.inventory.summary()
+		if summary.is_empty():
+			lines.append("Empty")
+		for pair: Array in summary.slice(0, 8):
+			lines.append("  %s × %d" % [pair[0].display_name, pair[1]])
+		if summary.size() > 8:
+			lines.append("  …and %d more kinds" % (summary.size() - 8))
 	elif recipes.is_empty():
 		lines.append("Storage. Holds items (coming with M1).")
 	else:

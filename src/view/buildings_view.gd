@@ -5,13 +5,14 @@ extends Node2D
 
 var _grid: BuildingGrid
 var _belts: BeltSystem
+var _world: World
 
 
-## Starts drawing `grid` and redraws whenever it changes. `belts` tells it
-## which belt tiles are curves.
-func setup(grid: BuildingGrid, belts: BeltSystem) -> void:
-	_grid = grid
-	_belts = belts
+## Starts drawing `world`'s buildings and redraws whenever they change.
+func setup(world: World) -> void:
+	_world = world
+	_grid = world.buildings
+	_belts = world.belts
 	_grid.changed.connect(queue_redraw)
 	queue_redraw()
 
@@ -31,3 +32,7 @@ func _draw() -> void:
 				BuildingPainter.draw_belt_curve(self, rect, b.facing, spot.line.curve_from, b.def.color)
 				continue
 		BuildingPainter.draw(self, b.def, rect, b.facing)
+		if b.def.item_source:
+			var item := _world.sources.item_for(b)
+			if item:
+				BuildingPainter.draw_item_disc(self, rect.get_center(), item.color, rect.size.x * 0.22)

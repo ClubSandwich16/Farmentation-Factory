@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 2
+const FORMAT_VERSION := 3
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -27,13 +27,18 @@ static func to_dict(world: World) -> Dictionary:
 	uids.sort()  # Stable order so the same world always saves the same file.
 	for uid: int in uids:
 		var b: PlacedBuilding = world.buildings.buildings[uid]
-		list.append({
+		var entry := {
 			"uid": b.uid,
 			"id": String(b.def.id),
 			"x": b.origin.x,
 			"y": b.origin.y,
 			"facing": b.facing,
-		})
+		}
+		if b.setting != &"":
+			entry["setting"] = String(b.setting)
+		if b.inventory and b.inventory.total() > 0:
+			entry["inventory"] = b.inventory.to_data()
+		list.append(entry)
 	var belt_items: Array = []
 	for e: Array in world.belts.all_items():
 		var tile: Vector2i = e[0]
@@ -91,7 +96,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		if check.restore(def, origin, facing, uid) == null:
 			report.warnings.append("Skipped a %s at %d, %d that overlapped another building." % [def.display_name, origin.x, origin.y])
 			continue
-		entries.append([def, origin, facing, uid])
+		entries.append([def, origin, facing, uid, e])
 
 	var raw_items: Variant = d.get("belt_items", [])
 	if not raw_items is Array:
@@ -100,8 +105,16 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 
 	world.buildings.clear()
 	world.belts.clear_items()
+	var lost_stacks := 0
 	for e: Array in entries:
-		world.buildings.restore(e[0], e[1], e[2], e[3])
+		var b := world.buildings.restore(e[0], e[1], e[2], e[3])
+		var raw_e: Dictionary = e[4]
+		b.setting = StringName(str(raw_e.get("setting", "")))
+		var inv: Variant = raw_e.get("inventory")
+		if b.inventory and inv is Array:
+			lost_stacks += _load_inventory(b.inventory, inv, world.data)
+	if lost_stacks > 0:
+		report.warnings.append("%d stack(s) in chests couldn't be put back." % lost_stacks)
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -156,9 +169,29 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 		1:
 			# Format 2 added items on belts. Format 1 saves had none.
 			d["belt_items"] = []
+		2:
+			# Format 3 added optional "setting" and "inventory" on buildings.
+			# Format 2 saves had neither, so there is nothing to change.
+			pass
 		_:
 			push_error("No migration from save format %d" % from_version)
 	return d
+
+
+## Fills `inv` from saved slot data. Returns how many stacks were dropped.
+static func _load_inventory(inv: Inventory, slots: Array, data: GameData) -> int:
+	var lost := 0
+	for slot: Variant in slots:
+		if slot == null:
+			continue
+		if not slot is Array or (slot as Array).size() != 2:
+			lost += 1
+			continue
+		var item := data.item(StringName(str(slot[0])))
+		var n := _as_int(slot[1], 0)
+		if item == null or n <= 0 or inv.insert(item, n) < n:
+			lost += 1
+	return lost
 
 
 ## JSON numbers come back as floats; this reads them as ints safely.

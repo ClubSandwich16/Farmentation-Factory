@@ -9,6 +9,11 @@ var def: BuildingDef
 var origin: Vector2i
 ## One of the Facing constants.
 var facing: int
+## Storage, for buildings with inventory slots; otherwise null.
+var inventory: Inventory
+## A per-building choice: for an item source, the id of the item it makes.
+## (Machines will use it for their recipe.)
+var setting: StringName = &""
 
 
 func _init(p_uid: int, p_def: BuildingDef, p_origin: Vector2i, p_facing: int) -> void:
@@ -16,11 +21,18 @@ func _init(p_uid: int, p_def: BuildingDef, p_origin: Vector2i, p_facing: int) ->
 	def = p_def
 	origin = p_origin
 	facing = p_facing
+	if def.inventory_slots > 0:
+		inventory = Inventory.new(def.inventory_slots)
 
 
 ## Footprint size in tiles, after rotation.
 func size() -> Vector2i:
 	return def.footprint(facing)
+
+
+## The tile just in front of the building's facing side (for 1x1 buildings).
+func front_tile() -> Vector2i:
+	return origin + Facing.to_vector(facing)
 
 
 ## Every tile this building covers.

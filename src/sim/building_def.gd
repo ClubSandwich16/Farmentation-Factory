@@ -32,6 +32,12 @@ func is_belt() -> bool:
 	return belt_speed > 0.0
 
 
+## Storage slots (chests). 0 means it stores nothing.
+@export var inventory_slots: int = 0
+## A testing building that makes items from nothing and pushes them out its front.
+@export var item_source: bool = false
+
+
 ## True if this building is an underpass (a belt that goes underground).
 func is_underpass() -> bool:
 	return underground_reach > 0

@@ -15,6 +15,8 @@ var data: GameData
 var buildings := BuildingGrid.new()
 ## Moves items along belts.
 var belts: BeltSystem
+## Runs the testing item sources.
+var sources: SourceSystem
 ## Ticks run since the world began.
 var tick := 0
 
@@ -25,6 +27,8 @@ func _init(p_data: GameData = null) -> void:
 	data = p_data if p_data else GameData.load_default()
 	belts = BeltSystem.new(buildings)
 	add_system(belts)
+	sources = SourceSystem.new(buildings, belts, data)
+	add_system(sources)
 
 
 ## Registers a system to run every tick, after those already added.

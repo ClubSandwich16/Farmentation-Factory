@@ -34,6 +34,11 @@
   underground between them, under anything built on top. Pairing comes from the layout
   (entrance, exit, entrance...), so saves need no change. The ghost shows whether you're placing
   an entrance or an exit and draws the tunnel it would make. 7 new tests.
+- Chests now have 16 slots (`Inventory`: stacks by item stack size). Hover one to see its contents.
+- Item source (key 7, testing aid): makes its chosen item from nothing and pushes it out its
+  front, filling a belt on both lanes (or side-loading a crossing belt) or a chest. Click it to
+  change the item.
+- Save format 3: buildings save their setting and chest contents; format 2 saves migrate. 11 new tests.
 
 ## 2026-11-30
 

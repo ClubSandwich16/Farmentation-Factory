@@ -97,6 +97,28 @@ func would_exit_from(tile: Vector2i, facing: int, def: BuildingDef) -> Variant:
 	return null
 
 
+## Puts `item` onto the belt at `to` as if pushed in from the neighbouring tile
+## `from` (by a source, and later an inserter or machine). A belt running
+## away from `from` takes it at its start on lane `lane`; a belt running
+## across takes it on its near lane, mid-tile. Returns false if there's no
+## belt, it faces `from`, or there's no room.
+func offer(from: Vector2i, to: Vector2i, item: ItemDef, lane: int = BeltLine.LEFT) -> bool:
+	var spot := spot_at(to)
+	if spot == null:
+		return false
+	var line := spot.line
+	var push := to - from
+	var f := Facing.to_vector(line.facing)
+	var start := spot.index * BeltLane.UNITS_PER_TILE
+	if f == push:
+		return line.lanes[lane].insert(item, start + BeltLane.END_MARGIN)
+	if f == -push:
+		return false
+	var left := Vector2i(f.y, -f.x)
+	var near := BeltLine.LEFT if from == to + left else BeltLine.RIGHT
+	return line.lanes[near].insert(item, start + (BeltLane.UNITS_PER_TILE >> 1))
+
+
 ## Every item on belts as [tile, lane, offset, ItemDef], for saving. `offset`
 ## counts from the start of `tile` along its line; it is over 255 for items
 ## underground, which are listed under their entrance.

@@ -89,6 +89,12 @@ func set_facing(b: PlacedBuilding, facing: int) -> bool:
 	return true
 
 
+## Changes a building's setting (e.g. what an item source makes).
+func set_setting(b: PlacedBuilding, value: StringName) -> void:
+	b.setting = value
+	changed.emit()
+
+
 ## Removes every building.
 func clear() -> void:
 	buildings.clear()

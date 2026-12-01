@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_ur77p"]
+
+[resource]
+script = ExtResource("1_ur77p")
+id = &"item_source"
+display_name = "Item source"
+color = Color(0.45, 0.35, 0.62, 1)
+look = &"source"
+item_source = true

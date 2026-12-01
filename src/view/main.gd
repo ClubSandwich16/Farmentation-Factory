@@ -17,7 +17,7 @@ var world: World
 
 func _ready() -> void:
 	world = World.new()
-	_buildings_view.setup(world.buildings, world.belts)
+	_buildings_view.setup(world)
 	_build.setup(world)
 	_toolbar.setup(world.data)
 	_runner.setup(world)

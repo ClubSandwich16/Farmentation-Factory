@@ -98,7 +98,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed and selected:
+		if mb.pressed and selected == null:
+			_click_building()
+		elif mb.pressed and selected:
 			# Underpasses go one click at a time; dragging would lay a row of them.
 			_painting = not selected.is_underpass()
 			_last_painted = Vector2i(1 << 30, 1 << 30)
@@ -115,6 +117,17 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
 				_world.buildings.remove_at(_cursor_tile)
 			_right_press_pos = null
+
+
+## Click with nothing in hand: item sources cycle to the next item.
+func _click_building() -> void:
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null or not b.def.item_source or _world.data.items.is_empty():
+		return
+	var items := _world.data.items
+	var current := items.find(_world.sources.item_for(b))
+	_world.buildings.set_setting(b, items[(current + 1) % items.size()].id)
+	get_viewport().set_input_as_handled()
 
 
 ## Places the selected building under the cursor, once per tile while dragging.

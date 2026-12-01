@@ -123,12 +123,23 @@ entrance, exit, entrance, exit. An exit has to be within 5 tiles of its entrance
 it becomes a new entrance. An entrance without an exit is a dead end: items wait inside.
 Underpasses place one per click (no dragging).
 
+## Also today: chests and an item source (M1)
+
+**Try it:** press **7** (Item source, purple), place it facing a belt, and the belt fills
+up completely, both lanes. Click the source (with nothing selected) to cycle what it makes;
+the dot on top shows the item. Point a source into a chest (**1**) and hover the chest:
+it fills to 16 stacks (800 wheat). A source next to the *side* of a belt only fills
+the near lane.
+
+Chests can't take items off belts yet. That's what inserters (the next task) are for.
+
 **Your call**
 
 - **Right-click to remove** (Factorio-style) shares the button with right-drag panning. If it
   feels fiddly, alternatives are a dedicated remove key (X) or holding right to sweep-remove.
 - **The rotation carries over** when you switch buildings (rotate the mill east, pick the kiln,
   it's east too). Factorio does this; say if you'd rather each building start facing north.
+- **The item source is a testing tool.** I'd hide it from the normal build bar before the demo (a debug/creative menu instead). OK?
 - **Underpass pairing is automatic** from the layout. Factorio lets you flip an underpass between entrance and exit by hand. Say if you want that; it would need a save-format bump.
 - **Drag sets belt direction** (Factorio-style). If you'd rather R always win, that's a one-line change.
 - **Space to pause** is a common builder-game choice; Factorio doesn't pause by default. Easy to rebind.

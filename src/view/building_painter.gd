@@ -70,6 +70,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_circle(c, short * 0.08, dark)
 			# Handle pointing the way the mill faces.
 			ci.draw_line(c, c + fwd * short * 0.42, dark, 3.0)
+		&"source":
+			# A hopper shape: the item colour is drawn on top by the view.
+			ci.draw_circle(c, short * 0.30, dark)
 		&"kiln":
 			ci.draw_circle(c, short * 0.36, light)
 			ci.draw_arc(c, short * 0.36, 0, TAU, 32, dark, 2.0)
@@ -169,6 +172,12 @@ static func draw_underpass(ci: CanvasItem, rect: Rect2, facing: int, role: int, 
 			Vector2(absf(fwd.y), absf(fwd.x)) * (rect.size.x - 10.0) + Vector2(absf(fwd.x), absf(fwd.y)) * 4.0)
 	ci.draw_rect(mouth, Color(0.08, 0.08, 0.09, color.a))
 	draw_chevron(ci, c, facing, Color(1, 1, 1, 0.55 * color.a), 6.0)
+
+
+## A round item swatch with a dark rim, as items are drawn on belts.
+static func draw_item_disc(ci: CanvasItem, at: Vector2, color: Color, radius: float) -> void:
+	ci.draw_circle(at, radius + 1.0, Color(0, 0, 0, 0.45))
+	ci.draw_circle(at, radius, color)
 
 
 ## A ">" shaped mark at `at` pointing toward `facing`, `size` px across.
