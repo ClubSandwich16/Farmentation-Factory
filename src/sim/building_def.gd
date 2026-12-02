@@ -130,3 +130,7 @@ func is_fluid() -> bool:
 ## A train station: stands beside rail; trains with it in their schedule stop
 ## with their head on the rail next to it.
 @export var train_station: bool = false
+
+## Rail signals: &"block" (let a train into the block ahead only if it's
+## empty) or &"chain" (also only if it could leave that block again).
+@export var rail_signal: StringName = &""

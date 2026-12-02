@@ -53,6 +53,15 @@ func _process(_delta: float) -> void:
 		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))
 		lines.append("Click it to send trucks somewhere")
+	elif b.def.rail_signal != &"":
+		if _world.rails.signal_rail(b) == null:
+			lines.append("Not beside rail: build it next to the track")
+		elif b.def.rail_signal == &"chain":
+			lines.append("Lets a train in only if the block ahead is empty")
+			lines.append("and it could leave by the next signal. Use before junctions.")
+		else:
+			lines.append("Splits the track into blocks: one train per block")
+		lines.append("Track is split into %d block(s)" % _world.rails.block_count())
 	elif b.def.train_station:
 		lines[0] = _world.trains.station_name(b)
 		if _world.trains.station_rail(b) == null:

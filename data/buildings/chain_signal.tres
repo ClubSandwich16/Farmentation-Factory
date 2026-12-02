@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"chain_signal"
+display_name = "Chain signal"
+rotatable = false
+color = Color(0.30, 0.36, 0.50, 1)
+category = &"rail"
+look = &"rail_signal"
+rail_signal = &"chain"

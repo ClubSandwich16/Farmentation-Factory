@@ -90,6 +90,12 @@
   stop with its locomotive's front at the station, wait, then go on. It reports when there's no way
   along the track, skips removed stations and waits behind other trains. Save format 17 stores
   schedules. 7 new tests.
+- Block and chain signals (M5): Rail signal and Chain signal (Rail tab) stand beside the track and split
+  it into blocks. A train may only pass a signal if the block beyond is empty (and then claims it); at a
+  chain signal it also needs the block after the next signal on its way to be free, so it never stops
+  inside a junction. Works for scheduled and free-running trains. Lamps show green or red; chain signals
+  have a blue ring. Hovering a signal shows how many blocks the track is split into. 6 new tests.
+- M5 Trains complete.
 
 ## 2026-12-01
 

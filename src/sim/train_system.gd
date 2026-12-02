@@ -15,6 +15,11 @@ extends SimSystem
 ## brakes to stop with its head at the station, waits until the rule is met,
 ## then sets off for the one after, round and round.
 ##
+## Signals: a train may only move onto a signal's tile if the block beyond
+## is free (no other train in it or heading into it); it then claims that
+## block. At a chain signal it must also be able to get out again: the block
+## after the next signal on its way must be free too.
+##
 ## Wagons carry cargo. Each wagon has a PlacedBuilding (not on the grid) that
 ## holds its inventory, so inserters load and unload it like a chest while
 ## the train stands still.
@@ -28,6 +33,8 @@ const CAR_LENGTH := 2
 const MAX_SPEED := 7.0
 const ACCELERATION := 2.5
 const BRAKING := 6.0
+## Furthest a chain signal looks along the track for the next signal.
+const MAX_LOOKAHEAD := 300
 
 
 ## How long a train waits at a station.
@@ -119,6 +126,8 @@ var _grid: BuildingGrid
 var _rails: RailSystem
 ## Tile -> the train covering it (rebuilt every tick).
 var _occupied: Dictionary[Vector2i, Train] = {}
+## Block -> the train in it or let into it (rebuilt every tick).
+var _claims: Dictionary[int, Train] = {}
 
 
 func _init(grid: BuildingGrid, rails: RailSystem) -> void:
@@ -314,7 +323,7 @@ func status(t: Train) -> String:
 	if t.no_path:
 		return "No way along the track to %s" % name
 	if t.speed <= 0.0:
-		return "Waiting for the track ahead to clear (to %s)" % name
+		return "Waiting at a signal or behind a train (to %s)" % name
 	return "Heading to %s" % name
 
 
@@ -366,7 +375,7 @@ func _run_schedule(t: Train, now: int) -> void:
 		t.last_cargo = t.cargo_total()
 		return
 	t.next = t.route[1] if t.route.size() > 1 else null
-	if t.next != null and _occupied.has(t.next) and _occupied[t.next] != t:
+	if t.next != null and not _may_enter(t, t.next, _after(t, t.next)):
 		t.speed = 0.0
 		return
 	var limit := sqrt(2.0 * BRAKING * 0.6 * maxf(to_go, 0.0)) + 0.3
@@ -381,7 +390,7 @@ func _run_schedule(t: Train, now: int) -> void:
 		t.route.pop_front()
 		_occupied[t.trail[0]] = t
 		t.next = t.route[1] if t.route.size() > 1 else null
-		if t.next != null and _occupied.has(t.next) and _occupied[t.next] != t:
+		if t.next != null and not _may_enter(t, t.next, _after(t, t.next)):
 			t.speed = 0.0
 			break
 	if t.route.size() == 1:
@@ -422,7 +431,7 @@ func _move(t: Train) -> void:
 			return
 	if t.next == null or not _rails.is_rail(t.next):
 		t.next = _choose_exit(t)
-	var blocked: bool = t.next == null or (_occupied.has(t.next) and _occupied[t.next] != t)
+	var blocked := not _may_enter(t, t.next, _after(t, t.next))
 	if blocked:
 		# The way on is the end of the line or another train: stop here.
 		t.speed = 0.0
@@ -436,7 +445,7 @@ func _move(t: Train) -> void:
 		t.trail.pop_back()
 		_occupied[t.trail[0]] = t
 		t.next = _choose_exit(t)
-		if t.next == null or (_occupied.has(t.next) and _occupied[t.next] != t):
+		if not _may_enter(t, t.next, _after(t, t.next)):
 			t.speed = 0.0
 			break
 
@@ -455,9 +464,105 @@ func _choose_exit(t: Train) -> Variant:
 
 func _index() -> void:
 	_occupied.clear()
+	_claims.clear()
 	for t in trains:
 		for tile in t.trail:
 			_occupied[tile] = t
+			var b := _rails.block_of(tile)
+			if b >= 0:
+				_claims[b] = t
+		# A train standing on a signal tile has been let into the block ahead.
+		if t.next != null and _rails.signal_at(t.trail[0]) != &"":
+			var nb := _rails.block_of(t.next)
+			if nb >= 0:
+				_claims[nb] = t
+
+
+## True if a train is in, or has been let into, block `b`.
+func block_claimed(b: int) -> bool:
+	return _claims.has(b)
+
+
+## True if train `t` may move its head onto `nxt`; `after` is the tile it
+## means to go to after that (or null). At a signal this checks the block
+## ahead (and, for a chain signal, the way out of it) and claims it.
+func _may_enter(t: Train, nxt: Variant, after: Variant) -> bool:
+	if nxt == null:
+		return false
+	if _occupied.has(nxt) and _occupied[nxt] != t:
+		return false
+	var kind := _rails.signal_at(nxt)
+	if kind == &"" or after == null:
+		return true
+	var b := _rails.block_of(after)
+	if b < 0:
+		return true
+	if _claims.has(b) and _claims[b] != t:
+		return false
+	if kind == &"chain" and not _way_out_clear(t, nxt, after, 4):
+		return false
+	_claims[b] = t
+	return true
+
+
+## For a chain signal: follow the train's way from `after` through the block
+## to the next signal; true if the block beyond that is free (looking
+## further on through more chain signals, up to `depth`). Walks only as far
+## as that next signal.
+func _way_out_clear(t: Train, from_tile: Vector2i, after: Vector2i, depth: int) -> bool:
+	var ri := t.route.find(after)
+	var on_route := ri > 0 and t.route[ri - 1] == from_tile
+	var prev := from_tile
+	var cur := after
+	for i in MAX_LOOKAHEAD:
+		var nxt: Variant
+		if on_route:
+			ri += 1
+			nxt = t.route[ri] if ri < t.route.size() else null
+		else:
+			var heading := cur - prev
+			var exits := _rails.exits(cur, heading)
+			nxt = null if exits.is_empty() else cur + (heading if exits.has(heading) else exits[0])
+		if nxt == null:
+			return true  # The end of its way: nothing more to wait for.
+		var kind := _rails.signal_at(nxt)
+		if kind != &"":
+			var beyond: Variant = _next_after(t, cur, nxt, on_route, ri)
+			if beyond == null:
+				return true
+			var b := _rails.block_of(beyond)
+			if b >= 0 and _claims.has(b) and _claims[b] != t:
+				return false
+			if kind == &"chain" and depth > 0:
+				return _way_out_clear(t, nxt, beyond, depth - 1)
+			return true
+		prev = cur
+		cur = nxt
+	return true
+
+
+## The tile after `sig` on a train's way (`ri` is `sig`'s index in the route
+## when following the route).
+func _next_after(t: Train, before: Vector2i, sig: Vector2i, on_route: bool, ri: int) -> Variant:
+	if on_route:
+		return t.route[ri + 1] if ri + 1 < t.route.size() else null
+	var heading := sig - before
+	var exits := _rails.exits(sig, heading)
+	return null if exits.is_empty() else sig + (heading if exits.has(heading) else exits[0])
+
+
+## The tile a train will go to after `nxt` (its route, or straight on).
+func _after(t: Train, nxt: Variant) -> Variant:
+	if nxt == null:
+		return null
+	var i := t.route.find(nxt)
+	if i >= 0 and i + 1 < t.route.size():
+		return t.route[i + 1]
+	var heading: Vector2i = nxt - t.trail[0]
+	var exits := _rails.exits(nxt, heading)
+	if exits.is_empty():
+		return null
+	return nxt + (heading if exits.has(heading) else exits[0])
 
 
 ## The train whose last tile is right next to `tile` along the track, so a

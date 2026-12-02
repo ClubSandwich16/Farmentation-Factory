@@ -287,3 +287,30 @@ each second. A removed station is skipped.
   wagons will be takes a moment; a painted platform showing wagon spots would help. Want that?
 - **Station names are numbers** (Station 1, 2…, in build order). Renaming stations would need a
   text box; worth it now?
+
+## 12. Block and chain signals (M5 is done)
+
+**What changed:** **Rail signal** and **Chain signal** in the Rail tab. Put one beside the track
+(like a station) and it splits the track into **blocks**. The rule is one train per block: a train
+stops at a red signal until the block beyond is empty. Lamps are green or red; chain signals have a
+blue ring.
+
+**Try it:** build a big loop, put four rail signals round it (one per side), and put two trains on
+it with Go. They follow each other round, each waiting at a red signal when the one ahead is too
+close. Without the signals, the back one just stops behind the front one.
+
+**Chain signals** are for junctions: a chain signal only lets a train in if it could also get out
+past the next signal. Put chain signals on the way *into* a junction and plain signals on the way
+*out*, and trains never park across a crossing and block the others, the classic Factorio rule.
+
+**M5 Trains is complete.** Good time to merge `dev` into `main`.
+
+**Your call**
+
+- **Signals work in both directions** (Factorio's are one-way, placed on the right of the track).
+  Two-way is easier for one-track loops; one-way allows double track with passing. Want one-way?
+- **Trains stop dead at red signals** rather than braking smoothly toward them (they brake
+  smoothly at stations). Easy to smooth later.
+- **Deadlocks are possible** when blocks are laid out so two trains each wait for the other (e.g.
+  a cross-track joining two halves of a loop into one block). That's realistic train-game
+  behaviour, but a "deadlock" warning in the train panel could help.

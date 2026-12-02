@@ -213,6 +213,11 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
 				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
 			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
+		&"rail_signal":
+			# A mast with a lamp housing (TrainView lights the lamp).
+			ci.draw_rect(Rect2(c + Vector2(-2, -2), Vector2(4, short * 0.42)), dark)
+			ci.draw_circle(c - Vector2(0, short * 0.08), short * 0.26, Color(0.12, 0.12, 0.13) * tint)
+			ci.draw_arc(c - Vector2(0, short * 0.08), short * 0.26, 0, TAU, 20, light, 2.5)
 		&"train_station":
 			# A platform sign: a post with a blue board and a white stripe.
 			ci.draw_rect(Rect2(c + Vector2(-2, -2), Vector2(4, short * 0.4)), dark)
