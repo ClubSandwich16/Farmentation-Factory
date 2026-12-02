@@ -219,6 +219,8 @@ func tick(_world: World) -> void:
 				_run_pump(b)
 			&"sprinkler":
 				_run_sprinkler(b, _world)
+			&"sprayer":
+				_run_sprayer(b)
 	for net in networks:
 		# Smooth over about a second for the readouts.
 		net.rate_in = lerpf(net.rate_in, net._in_tick * SimClock.TICK_RATE, 0.05)
@@ -274,6 +276,17 @@ func _run_sprinkler(b: PlacedBuilding, world: World) -> void:
 					_fields.set_soil(t, _fields.fertility(t), minf(IRRIGATE_MAX, m + IRRIGATE_STEP))
 
 
+## Sprayers just need water flowing; ThreatSystem does the spraying.
+func _run_sprayer(b: PlacedBuilding) -> void:
+	var net: Network = _by_uid.get(b.uid)
+	var need := b.def.fluid_rate * SimClock.TICK_SECONDS
+	if net == null or net.fluid == null or net.fluid.id != &"water" or net.amount < need:
+		b.phase = 0
+		return
+	net.take(need)
+	b.phase = 1
+
+
 ## Before a rebuild: every building keeps its share of its old network.
 func _save_shares() -> void:
 	for net in networks:
@@ -290,7 +303,7 @@ func _rebuild_if_dirty() -> void:
 	_by_uid.clear()
 	_actors.clear()
 	for b: PlacedBuilding in _grid.buildings.values():
-		if b.def.fluid_role in [&"water_pump", &"pump", &"sprinkler"]:
+		if b.def.fluid_role in [&"water_pump", &"pump", &"sprinkler", &"sprayer"]:
 			_actors.append(b)
 		if b.def.fluid_capacity <= 0.0 or _by_uid.has(b.uid):
 			continue

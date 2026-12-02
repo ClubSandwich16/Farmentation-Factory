@@ -116,6 +116,11 @@
   get bacteria after a craft, likelier the longer since cleaning; a contaminated machine stops and shows
   a green bubbling badge until you click it and press Clean. Warnings pop up the first time each happens.
   Save format 19. 11 new tests.
+- Defences (M6): a Defense tab. Fence (joins up; animals now find paths round fences and water and give
+  up on crops they can't reach, so a fenced field is safe). Trap (catches an animal that steps on it,
+  re-arms after 30 s). Scare turret (fires blanks at animals within 7 tiles; they run home). Sprayer
+  (2 water/s through pipes; clears pests within 3 tiles and keeps them off). Sprayer and turret need the
+  new Crop protection research (after Pipes); fence and trap are available from the start. 7 new tests.
 
 ## 2026-12-01
 

@@ -142,3 +142,9 @@ func is_fluid() -> bool:
 ## Chance scale of bacteria getting in after each craft (0 = never). Wet
 ## steeping is riskiest; see ThreatSystem.
 @export var contamination_risk: float = 0.0
+
+## Defences against wildlife: &"fence" (animals can't cross), &"trap"
+## (catches an animal that steps on it) or &"turret" (scares animals away).
+@export var defense: StringName = &""
+## How far (tiles) a turret or sprayer reaches.
+@export var defense_radius: int = 0

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"sprayer"
+display_name = "Sprayer"
+rotatable = false
+color = Color(0.40, 0.62, 0.50, 1)
+category = &"defense"
+look = &"sprayer"
+fluid_role = &"sprayer"
+fluid_capacity = 20.0
+fluid_rate = 2.0
+defense_radius = 3

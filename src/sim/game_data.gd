@@ -88,7 +88,7 @@ func crop(id: StringName) -> CropDef:
 
 
 ## Building menu tabs, in order: [category id, title].
-const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"storage", "Storage"]]
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"defense", "Defense"], [&"storage", "Storage"]]
 
 
 ## Buildings in one menu category, in data order.
@@ -185,7 +185,7 @@ func problems() -> PackedStringArray:
 	for b in buildings:
 		if b.fluid_output and fluid(b.fluid_output.id) != b.fluid_output:
 			out.append("Building %s makes a fluid that isn't in the fluids list." % b.id)
-		if b.fluid_role in [&"pump", &"water_pump", &"sprinkler"] and b.fluid_rate <= 0.0:
+		if b.fluid_role in [&"pump", &"water_pump", &"sprinkler", &"sprayer"] and b.fluid_rate <= 0.0:
 			out.append("Building %s moves or uses fluid but has no fluid rate." % b.id)
 	_check_ids(deposits, "deposit", out)
 	for kind in Terrain.Deposit.values():

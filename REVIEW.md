@@ -368,3 +368,28 @@ sprayers and turrets are the next task, then a difficulty setting (including off
 **nuisance that costs output, never a shutdown of everything**: pests halve harvests, animals eat a
 few plants, a contaminated machine stops until a click. Want it harsher (e.g. contamination spreading
 along pipes, pests destroying crops) or gentler?
+
+## 15. Fences, traps, sprayers and turrets (M6)
+
+**What changed:** a **Defense** tab.
+
+- **Fence** joins up with its neighbours. Animals now walk *round* fences and water; if they can't
+  reach any crop they give up and go home, so a fully fenced field is safe. Leave a gap and they'll
+  find it.
+- **Trap**: catches the animal that steps on it (the jaws snap shut), re-arms after 30 s. Put them
+  on the way in from the woods, or in a fence gap.
+- **Scare turret** (research *Crop protection*): fires blanks (a yellow flash) at any animal within 7
+  tiles, which turns tail and runs home.
+- **Sprayer** (research *Crop protection*): pipe water to it; while it has water (a green ring
+  pulses out) it clears pests within 3 tiles and keeps new ones away. Its ghost shows its reach.
+
+**Try it:** fence round a field and watch a boar give up; leave a one-tile gap with a trap in it.
+
+**Your call**
+
+- **Turrets are non-lethal** (blanks), in keeping with "light combat". Want real turrets later
+  for bigger creatures near polluted land, as the doc says?
+- **Fences don't need a gate** because the farmer can walk over... actually the farmer is blocked
+  by fences (they're buildings). You can step out by walking out of a fence placed on you, and
+  remove a fence tile with right-click to get in. A gate piece (farmer passes, animals don't)
+  would be the proper fix; want it?

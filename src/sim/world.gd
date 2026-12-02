@@ -91,7 +91,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(gathering)
 	research = ResearchSystem.new(data, buildings)
 	add_system(research)
-	threats = ThreatSystem.new(crops, fields, terrain, machines)
+	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)
 	add_system(threats)
 
 
