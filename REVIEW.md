@@ -400,3 +400,23 @@ untick pests, wildlife or contamination one at a time. Turning something off cle
 
 **M6 Threats and research is complete.** Next is M7, the Steam demo: art pass, sound, main menu,
 tutorial, GodotSteam and export builds. The main menu task will move difficulty into new-game options.
+
+## 17. Art pass: item icons (first M7 task)
+
+**What changed:** items are no longer coloured dots. Each has a small flat icon in its own colour:
+a **corn cob**, a **wheat ear**, **sacks** of flour and meal, a **loaf**, **planks**, a **log**, a
+**rock**, **bricks**, a **lump of clay**, **tools**, white **starch** and golden **gluten meal**
+mounds, **kernels** (steeped corn, germ), **strands** (bran, fibre), **feed pellets** and a
+**gluten** blob. They show everywhere: on belts, in the inventory, in machine corners, in
+inserter hands, on trucks and wagons.
+
+**Try it:** run a belt of mixed items and zoom in and out; open the inventory (bottom left).
+
+**About the buildings:** every building already got its own drawn look as it was added, so this
+pass went to items, which needed it most. **Tell me which buildings look weakest to you** and I'll
+redo those (the doc comments are the place).
+
+**Your call**
+
+- Belts still look the same at every zoom; a zoomed-out view could hide items for speed and
+  clarity (Factorio keeps them). Fine as is?

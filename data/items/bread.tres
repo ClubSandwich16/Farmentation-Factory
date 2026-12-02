@@ -7,3 +7,4 @@ script = ExtResource("1_vdjle")
 id = &"bread"
 display_name = "Bread"
 color = Color(0.8, 0.55, 0.28, 1)
+icon = &"loaf"

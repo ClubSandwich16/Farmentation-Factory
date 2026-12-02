@@ -43,7 +43,7 @@ func _draw() -> void:
 		var summary := t.cargo.summary()
 		for k in mini(summary.size(), 3):
 			var item: ItemDef = summary[k][0]
-			draw_circle(back + f * length * (0.14 + 0.2 * k), width * 0.28, item.color)
+			ItemIcons.draw_item(self, item, back + f * length * (0.14 + 0.2 * k), width * 0.36)
 
 
 ## A rectangle of `length` along `f` and `width` across, starting at `start`.

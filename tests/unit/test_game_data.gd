@@ -77,3 +77,9 @@ func test_problems_catches_broken_data():
 	assert_string_contains(text, "not in the items list")
 	assert_string_contains(text, "makes nothing")
 	assert_string_contains(text, "'nowhere' building")
+
+
+func test_every_item_has_a_known_icon():
+	var data := GameData.load_default()
+	for item in data.items:
+		assert_true(ItemIcons.SHAPES.has(item.icon), "%s has icon '%s'" % [item.id, item.icon])

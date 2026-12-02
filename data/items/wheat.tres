@@ -7,3 +7,4 @@ script = ExtResource("1_11lrc")
 id = &"wheat"
 display_name = "Wheat"
 color = Color(0.88, 0.75, 0.4, 1)
+icon = &"ear"

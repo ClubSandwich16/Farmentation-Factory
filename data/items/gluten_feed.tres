@@ -7,3 +7,4 @@ script = ExtResource("1_item")
 id = &"gluten_feed"
 display_name = "Corn gluten feed"
 color = Color(0.70, 0.58, 0.30, 1)
+icon = &"pellets"

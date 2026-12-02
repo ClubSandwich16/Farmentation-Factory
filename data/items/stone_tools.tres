@@ -8,3 +8,4 @@ id = &"stone_tools"
 display_name = "Stone tools"
 stack_size = 10
 color = Color(0.55, 0.58, 0.62, 1)
+icon = &"tools"

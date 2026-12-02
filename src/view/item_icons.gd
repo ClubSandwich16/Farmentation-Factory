@@ -1,0 +1,223 @@
+class_name ItemIcons
+extends RefCounted
+## Flat vector icons for items, drawn in code from each item's `icon` shape
+## and colour (ItemDef). Used directly by the HUD and machine views, and
+## rendered once into an atlas for the batched belt items (see atlas()).
+
+## Every icon shape ItemIcons can draw.
+const SHAPES: Array[StringName] = [&"cob", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
+	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob"]
+## Pixel size of one icon cell in the atlas.
+const CELL := 64
+const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
+
+static var _atlas_viewport: SubViewport
+static var _atlas_index: Dictionary[StringName, int] = {}
+static var _atlas_columns := 8
+
+
+## Draws `item`'s icon centred on `at`, about `radius` px from centre to edge.
+static func draw_item(ci: CanvasItem, item: ItemDef, at: Vector2, radius: float) -> void:
+	draw_shape(ci, item.icon, at, radius, item.color)
+
+
+## Draws icon `shape` centred on `at` with size `radius`, coloured `color`.
+static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: float, color: Color) -> void:
+	var r := radius
+	var dark := color.darkened(0.35)
+	var light := color.lightened(0.3)
+	var line := maxf(1.0, r * 0.12)
+	match shape:
+		&"cob":
+			# A corn cob with kernels and two green husk leaves.
+			var husk := Color(0.42, 0.62, 0.28)
+			_poly(ci, [at + Vector2(-r * 0.15, r * 0.9), at + Vector2(-r * 0.75, r * 0.1), at + Vector2(-r * 0.2, r * 0.3)], husk)
+			_poly(ci, [at + Vector2(r * 0.15, r * 0.9), at + Vector2(r * 0.75, r * 0.1), at + Vector2(r * 0.2, r * 0.3)], husk.darkened(0.15))
+			_ellipse(ci, at + Vector2(0, -r * 0.1), Vector2(r * 0.42, r * 0.85), OUTLINE, line)
+			_ellipse(ci, at + Vector2(0, -r * 0.1), Vector2(r * 0.42, r * 0.85), color, 0.0)
+			for row in 5:
+				for col in 2:
+					var p := at + Vector2((col - 0.5) * r * 0.36, -r * 0.7 + row * r * 0.3)
+					ci.draw_circle(p, r * 0.1, light)
+		&"ear":
+			# A wheat ear: a stalk with grains in a herringbone.
+			ci.draw_line(at + Vector2(0, r * 0.95), at + Vector2(0, -r * 0.2), dark, line * 1.4)
+			for k in 4:
+				var y := -r * 0.75 + k * r * 0.32
+				for s in [-1, 1]:
+					var c := at + Vector2(s * r * 0.22, y)
+					_ellipse_rot(ci, c, Vector2(r * 0.16, r * 0.3), s * 0.5, color)
+			_ellipse(ci, at + Vector2(0, -r * 0.88), Vector2(r * 0.13, r * 0.22), color, 0.0)
+		&"sack":
+			# A tied sack: body, neck and a band.
+			var body := [at + Vector2(-r * 0.7, r * 0.85), at + Vector2(r * 0.7, r * 0.85), at + Vector2(r * 0.8, r * 0.1),
+				at + Vector2(r * 0.45, -r * 0.45), at + Vector2(-r * 0.45, -r * 0.45), at + Vector2(-r * 0.8, r * 0.1)]
+			_poly_outlined(ci, body, color, line)
+			_poly_outlined(ci, [at + Vector2(-r * 0.3, -r * 0.45), at + Vector2(r * 0.3, -r * 0.45), at + Vector2(r * 0.4, -r * 0.9), at + Vector2(-r * 0.4, -r * 0.9)], color.darkened(0.1), line)
+			ci.draw_line(at + Vector2(-r * 0.34, -r * 0.5), at + Vector2(r * 0.34, -r * 0.5), dark, line * 1.5)
+			ci.draw_line(at + Vector2(-r * 0.6, r * 0.35), at + Vector2(r * 0.6, r * 0.35), light, line)
+		&"loaf":
+			# A domed loaf with three slashes.
+			_ellipse(ci, at + Vector2(0, r * 0.1), Vector2(r * 0.95, r * 0.65), OUTLINE, line)
+			_ellipse(ci, at + Vector2(0, r * 0.1), Vector2(r * 0.95, r * 0.65), color, 0.0)
+			_ellipse(ci, at + Vector2(0, -r * 0.05), Vector2(r * 0.75, r * 0.4), light, 0.0)
+			for k in 3:
+				var x := (k - 1) * r * 0.42
+				ci.draw_line(at + Vector2(x - r * 0.12, r * 0.15), at + Vector2(x + r * 0.12, -r * 0.25), dark, line * 1.3)
+		&"plank":
+			# A board at a slant, with grain.
+			var a := Vector2(1, -0.45).normalized()
+			var s := Vector2(-a.y, a.x)
+			var pts := [at - a * r * 0.95 - s * r * 0.32, at + a * r * 0.95 - s * r * 0.32, at + a * r * 0.95 + s * r * 0.32, at - a * r * 0.95 + s * r * 0.32]
+			_poly_outlined(ci, pts, color, line)
+			ci.draw_line(at - a * r * 0.7, at + a * r * 0.3, dark, line)
+			ci.draw_line(at - a * r * 0.2 + s * r * 0.15, at + a * r * 0.75 + s * r * 0.15, dark, line)
+		&"log":
+			# A log seen end-on at the front: bark side, then rings.
+			_poly_outlined(ci, [at + Vector2(-r * 0.2, -r * 0.6), at + Vector2(r * 0.95, -r * 0.6), at + Vector2(r * 0.95, r * 0.6), at + Vector2(-r * 0.2, r * 0.6)], dark, line)
+			ci.draw_circle(at + Vector2(-r * 0.25, 0), r * 0.66, OUTLINE)
+			ci.draw_circle(at + Vector2(-r * 0.25, 0), r * 0.6, color.lightened(0.35))
+			ci.draw_arc(at + Vector2(-r * 0.25, 0), r * 0.38, 0, TAU, 20, dark, line * 0.8)
+			ci.draw_circle(at + Vector2(-r * 0.25, 0), r * 0.1, dark)
+		&"rock":
+			var pts := [at + Vector2(-r * 0.9, r * 0.5), at + Vector2(-r * 0.6, -r * 0.4), at + Vector2(0, -r * 0.8),
+				at + Vector2(r * 0.7, -r * 0.45), at + Vector2(r * 0.9, r * 0.4), at + Vector2(r * 0.2, r * 0.8)]
+			_poly_outlined(ci, pts, color, line)
+			_poly(ci, [at + Vector2(-r * 0.5, -r * 0.3), at + Vector2(0, -r * 0.65), at + Vector2(r * 0.15, -r * 0.1)], light)
+		&"brick":
+			# Two bricks stacked, offset.
+			for k in 2:
+				var o := at + Vector2((k - 0.5) * r * 0.3, (k - 0.5) * r * 0.9)
+				_poly_outlined(ci, [o + Vector2(-r * 0.75, -r * 0.38), o + Vector2(r * 0.75, -r * 0.38), o + Vector2(r * 0.75, r * 0.38), o + Vector2(-r * 0.75, r * 0.38)], color if k == 0 else color.darkened(0.12), line)
+				ci.draw_line(o + Vector2(-r * 0.6, -r * 0.18), o + Vector2(-r * 0.1, -r * 0.18), light, line)
+		&"lump":
+			# A soft lump of clay.
+			_ellipse(ci, at + Vector2(0, r * 0.15), Vector2(r * 0.9, r * 0.6), OUTLINE, line)
+			_ellipse(ci, at + Vector2(0, r * 0.15), Vector2(r * 0.9, r * 0.6), color, 0.0)
+			ci.draw_circle(at + Vector2(-r * 0.1, -r * 0.25), r * 0.45, color.lightened(0.08))
+			ci.draw_circle(at + Vector2(-r * 0.3, -r * 0.35), r * 0.14, light)
+		&"tools":
+			# A hammer and a chisel crossed.
+			ci.draw_line(at + Vector2(-r * 0.7, r * 0.8), at + Vector2(r * 0.4, -r * 0.3), Color(0.55, 0.38, 0.22), line * 2.4)
+			_poly_outlined(ci, [at + Vector2(r * 0.05, -r * 0.75), at + Vector2(r * 0.8, 0), at + Vector2(r * 0.55, r * 0.25), at + Vector2(-r * 0.2, -r * 0.5)], color, line)
+			ci.draw_line(at + Vector2(r * 0.7, r * 0.8), at + Vector2(-r * 0.5, -r * 0.5), dark, line * 2.0)
+		&"powder":
+			# A mound of fine powder with a sparkle.
+			_poly_outlined(ci, [at + Vector2(-r * 0.95, r * 0.7), at + Vector2(-r * 0.4, -r * 0.2), at + Vector2(0, -r * 0.6),
+				at + Vector2(r * 0.45, -r * 0.2), at + Vector2(r * 0.95, r * 0.7)], color, line)
+			ci.draw_circle(at + Vector2(-r * 0.15, -r * 0.25), r * 0.13, Color(1, 1, 1, 0.9))
+			ci.draw_line(at + Vector2(-r * 0.6, r * 0.45), at + Vector2(r * 0.55, r * 0.45), dark.lerp(color, 0.5), line)
+		&"kernel":
+			# A kernel: a rounded wedge with a germ spot.
+			_poly_outlined(ci, [at + Vector2(0, r * 0.9), at + Vector2(-r * 0.6, r * 0.1), at + Vector2(-r * 0.55, -r * 0.55),
+				at + Vector2(0, -r * 0.8), at + Vector2(r * 0.55, -r * 0.55), at + Vector2(r * 0.6, r * 0.1)], color, line)
+			_ellipse(ci, at + Vector2(0, r * 0.15), Vector2(r * 0.22, r * 0.38), light, 0.0)
+		&"strands":
+			# Bran or fibre: loose wavy strands.
+			for k in 4:
+				var y := -r * 0.6 + k * r * 0.4
+				var pts := PackedVector2Array()
+				for i in 7:
+					var x := -r * 0.85 + i * r * 0.28
+					pts.append(at + Vector2(x, y + sin(i * 1.3 + k) * r * 0.12))
+				ci.draw_polyline(pts, OUTLINE, line * 2.4)
+				ci.draw_polyline(pts, color, line * 1.4)
+		&"pellets":
+			# A little heap of feed pellets.
+			for k in 6:
+				var p := at + Vector2(((k % 3) - 1) * r * 0.5 + (0.25 * r if k >= 3 else 0.0), (0.35 if k < 3 else -0.15) * r)
+				ci.draw_circle(p, r * 0.3, OUTLINE)
+				ci.draw_circle(p, r * 0.26, color if k % 2 == 0 else color.darkened(0.1))
+			ci.draw_circle(at + Vector2(0, -r * 0.6), r * 0.3, OUTLINE)
+			ci.draw_circle(at + Vector2(0, -r * 0.6), r * 0.26, light)
+		&"blob":
+			# A glossy blob (wet gluten).
+			ci.draw_circle(at + Vector2(0, r * 0.1), r * 0.82, OUTLINE)
+			ci.draw_circle(at + Vector2(0, r * 0.1), r * 0.76, color)
+			ci.draw_circle(at + Vector2(r * 0.35, -r * 0.4), r * 0.3, color)
+			ci.draw_circle(at + Vector2(-r * 0.25, -r * 0.2), r * 0.18, Color(1, 1, 1, 0.7))
+		_:
+			ci.draw_circle(at, r + 1.0, OUTLINE)
+			ci.draw_circle(at, r, color)
+
+
+## A texture holding every item's icon in a grid of CELL px cells, drawn by
+## the GPU once (a SubViewport parented under `owner`). Use cell_of() to find
+## an item's cell. Returns null in a headless run.
+static func atlas(owner: Node, items: Array[ItemDef]) -> Texture2D:
+	if DisplayServer.get_name() == "headless":
+		return null
+	if _atlas_viewport == null or not is_instance_valid(_atlas_viewport):
+		_atlas_index.clear()
+		var rows := ceili(float(items.size()) / _atlas_columns)
+		_atlas_viewport = SubViewport.new()
+		_atlas_viewport.size = Vector2i(_atlas_columns * CELL, maxi(1, rows) * CELL)
+		_atlas_viewport.transparent_bg = true
+		_atlas_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+		var painter := AtlasPainter.new()
+		painter.items = items
+		painter.columns = _atlas_columns
+		_atlas_viewport.add_child(painter)
+		owner.add_child(_atlas_viewport)
+		for i in items.size():
+			_atlas_index[items[i].id] = i
+	return _atlas_viewport.get_texture()
+
+
+## Atlas cell (column, row) of an item.
+static func cell_of(item: ItemDef) -> Vector2:
+	var i: int = _atlas_index.get(item.id, 0)
+	return Vector2(i % _atlas_columns, floori(float(i) / _atlas_columns))
+
+
+## Atlas grid size in cells.
+static func grid() -> Vector2:
+	var rows := ceili(float(_atlas_index.size()) / _atlas_columns)
+	return Vector2(_atlas_columns, maxi(1, rows))
+
+
+## Draws the atlas once.
+class AtlasPainter:
+	extends Node2D
+	var items: Array[ItemDef] = []
+	var columns := 8
+
+	func _draw() -> void:
+		var cell := float(ItemIcons.CELL)
+		for i in items.size():
+			var c := Vector2((i % columns) + 0.5, floori(float(i) / columns) + 0.5) * cell
+			ItemIcons.draw_item(self, items[i], c, cell * 0.46)
+
+
+static func _poly(ci: CanvasItem, pts: Array, color: Color) -> void:
+	ci.draw_colored_polygon(PackedVector2Array(pts), color)
+
+
+static func _poly_outlined(ci: CanvasItem, pts: Array, color: Color, line: float) -> void:
+	var p := PackedVector2Array(pts)
+	ci.draw_colored_polygon(p, color)
+	p.append(p[0])
+	ci.draw_polyline(p, OUTLINE, line)
+
+
+static func _ellipse(ci: CanvasItem, c: Vector2, radii: Vector2, color: Color, outline_width: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 20:
+		var a := TAU * i / 20.0
+		pts.append(c + Vector2(cos(a) * radii.x, sin(a) * radii.y))
+	if outline_width > 0.0:
+		var grown := PackedVector2Array()
+		for i in 20:
+			var a := TAU * i / 20.0
+			grown.append(c + Vector2(cos(a) * (radii.x + outline_width), sin(a) * (radii.y + outline_width)))
+		ci.draw_colored_polygon(grown, color)
+	else:
+		ci.draw_colored_polygon(pts, color)
+
+
+static func _ellipse_rot(ci: CanvasItem, c: Vector2, radii: Vector2, angle: float, color: Color) -> void:
+	var pts := PackedVector2Array()
+	for i in 16:
+		var a := TAU * i / 16.0
+		pts.append(c + Vector2(cos(a) * radii.x, sin(a) * radii.y).rotated(angle))
+	ci.draw_colored_polygon(pts, color)

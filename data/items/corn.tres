@@ -7,3 +7,4 @@ script = ExtResource("1_06x4t")
 id = &"corn"
 display_name = "Corn"
 color = Color(0.98, 0.8, 0.2, 1)
+icon = &"cob"

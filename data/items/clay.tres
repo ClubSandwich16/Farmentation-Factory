@@ -7,3 +7,4 @@ script = ExtResource("1_rcr02")
 id = &"clay"
 display_name = "Clay"
 color = Color(0.72, 0.5, 0.38, 1)
+icon = &"lump"

@@ -7,3 +7,4 @@ script = ExtResource("1_fhinb")
 id = &"brick"
 display_name = "Brick"
 color = Color(0.72, 0.32, 0.24, 1)
+icon = &"brick"

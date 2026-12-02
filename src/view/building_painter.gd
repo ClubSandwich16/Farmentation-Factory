@@ -422,7 +422,7 @@ static func draw_inserter_arm(ci: CanvasItem, center: Vector2, facing: int, t: f
 	ci.draw_circle(center, 3.5, color.darkened(0.35))
 	ci.draw_circle(elbow, 2.0, color.darkened(0.35))
 	if item:
-		draw_item_disc(ci, hand, item.color, 3.6)
+		ItemIcons.draw_item(ci, item, hand, 5.0)
 	else:
 		ci.draw_circle(hand, 2.2, color.darkened(0.4))
 
@@ -586,7 +586,7 @@ static func draw_car(ci: CanvasItem, def: BuildingDef, at: Vector2, f: Vector2, 
 			var items := cargo.summary()
 			for k in mini(items.size(), 4):
 				var item: ItemDef = items[k][0]
-				ci.draw_circle(at + f * half_len * (-0.66 + 0.44 * k), half_w * 0.45, item.color * tint)
+				ItemIcons.draw_item(ci, item, at + f * half_len * (-0.66 + 0.44 * k), half_w * 0.55)
 
 
 ## A fence tile: a post in the middle and rails to each neighbouring fence

@@ -42,5 +42,5 @@ func _draw() -> void:
 		var item := inv.items[i]
 		if item == null:
 			continue
-		BuildingPainter.draw_item_disc(self, r.get_center() - Vector2(0, 3), item.color, 8.0)
+		ItemIcons.draw_item(self, item, r.get_center() - Vector2(0, 3), 9.0)
 		draw_string(font, r.position + Vector2(2, SLOT - 3), str(inv.counts[i]), HORIZONTAL_ALIGNMENT_RIGHT, SLOT - 4, 12, Color.WHITE)

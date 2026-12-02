@@ -52,4 +52,4 @@ func _draw() -> void:
 		if b.def.item_source:
 			var item := _world.sources.item_for(b)
 			if item:
-				BuildingPainter.draw_item_disc(self, rect.get_center(), item.color, rect.size.x * 0.22)
+				ItemIcons.draw_item(self, item, rect.get_center(), rect.size.x * 0.26)

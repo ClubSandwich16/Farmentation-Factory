@@ -2,10 +2,30 @@ class_name ItemsView
 extends Node2D
 ## Draws every item on belts in one batch (a MultiMesh: one draw call for
 ## all items) instead of one circle per item, so 10,000+ items stay cheap.
-## Rebuilds the instance buffer every frame from the belt lanes.
+## Rebuilds the instance buffer every frame from the belt lanes. Each item
+## shows its icon from an atlas drawn once at start (ItemIcons); in a headless
+## run, where there's no GPU to draw it, items fall back to tinted discs.
 
-const ITEM_PX := 9.0 ## Diameter of an item on screen at zoom 1, in world px.
-const FLOATS_PER_ITEM := 12 ## 8 for a 2D transform + 4 for the colour.
+const ITEM_PX := 16.0 ## Size of an item on screen at zoom 1, in world px.
+const FLOATS_PER_ITEM := 16 ## 8 for a 2D transform, 4 colour, 4 custom (atlas cell).
+
+## Picks each item's cell out of the icon atlas (ItemIcons.atlas).
+const ATLAS_SHADER := """
+shader_type canvas_item;
+uniform vec2 grid = vec2(8.0, 4.0);
+varying vec2 cell;
+varying vec4 tint;
+void vertex() {
+	cell = INSTANCE_CUSTOM.xy;
+	tint = COLOR;
+}
+void fragment() {
+	// COLOR here already holds a sample of the whole atlas, so start from the
+	// instance colour instead. The quad's V runs bottom-to-top; the atlas
+	// runs top-to-bottom.
+	COLOR = texture(TEXTURE, (cell + vec2(UV.x, 1.0 - UV.y)) / grid) * tint;
+}
+"""
 
 ## Milliseconds the last frame spent preparing item drawing (for the HUD).
 var last_prep_ms := 0.0
@@ -16,6 +36,10 @@ var _world: World
 var _multimesh := MultiMesh.new()
 var _instance := MultiMeshInstance2D.new()
 var _buffer := PackedFloat32Array()
+## True when items are drawn from the icon atlas (false: tinted discs).
+var _icons := false
+## Atlas cell per item id, cached.
+var _cells: Dictionary[StringName, Vector2] = {}
 
 
 ## Starts drawing the items on `world`'s belts.
@@ -25,12 +49,28 @@ func setup(world: World) -> void:
 	mesh.size = Vector2(ITEM_PX, ITEM_PX)
 	_multimesh.transform_format = MultiMesh.TRANSFORM_2D
 	_multimesh.use_colors = true
+	_multimesh.use_custom_data = true
 	_multimesh.mesh = mesh
 	# Items can be anywhere; without this the batch can be culled as off-screen,
 	# because bounds aren't recalculated when the whole buffer is set at once.
 	_multimesh.custom_aabb = AABB(Vector3(-1e7, -1e7, -1), Vector3(2e7, 2e7, 2))
 	_instance.multimesh = _multimesh
-	_instance.texture = _make_disc_texture()
+	var atlas := ItemIcons.atlas(self, world.data.items)
+	_icons = atlas != null
+	if _icons:
+		_instance.texture = atlas
+		# Icons are shrunk a lot on belts: sample smoothly from mipmaps, which
+		# a viewport texture doesn't have, so copy it once it has been drawn.
+		_instance.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		_bake_atlas.call_deferred(atlas)
+		var mat := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = ATLAS_SHADER
+		mat.shader = sh
+		mat.set_shader_parameter("grid", ItemIcons.grid())
+		_instance.material = mat
+	else:
+		_instance.texture = _make_disc_texture()
 	add_child(_instance)
 
 
@@ -64,6 +104,8 @@ func _fill_buffer(view: Rect2) -> int:
 	@warning_ignore("integer_division")
 	var cap := _buffer.size() / FLOATS_PER_ITEM
 	var buf := _buffer
+	var icons := _icons
+	var cells := _cells
 	for line in _world.belts.lines():
 		var first := TileGrid.tile_to_world(line.tiles[0])
 		var last := TileGrid.tile_to_world(line.tiles[line.tiles.size() - 1])
@@ -102,10 +144,19 @@ func _fill_buffer(view: Rect2) -> int:
 				else:
 					buf[o + 3] = bx + sx * pos
 					buf[o + 7] = by + sy * pos
-				var c := items[i].color
-				buf[o + 8] = c.r
-				buf[o + 9] = c.g
-				buf[o + 10] = c.b
+				var item := items[i]
+				if icons:
+					var cell: Vector2 = cells.get(item.id, Vector2(-1, -1))
+					if cell.x < 0.0:
+						cell = ItemIcons.cell_of(item)
+						cells[item.id] = cell
+					buf[o + 12] = cell.x
+					buf[o + 13] = cell.y
+				else:
+					var c := item.color
+					buf[o + 8] = c.r
+					buf[o + 9] = c.g
+					buf[o + 10] = c.b
 				n += 1
 	return n
 
@@ -123,8 +174,25 @@ func _grow(needed: int) -> PackedFloat32Array:
 		var o := i * FLOATS_PER_ITEM
 		_buffer[o] = 1.0
 		_buffer[o + 5] = 1.0
+		# Colour: white (icons keep their own colours; discs are tinted per item).
+		_buffer[o + 8] = 1.0
+		_buffer[o + 9] = 1.0
+		_buffer[o + 10] = 1.0
 		_buffer[o + 11] = 1.0
 	return _buffer
+
+
+## Copies the drawn atlas into a mipmapped texture (after one frame).
+func _bake_atlas(atlas: Texture2D) -> void:
+	await RenderingServer.frame_post_draw
+	var img := atlas.get_image()
+	if img == null or img.is_empty():
+		return
+	# Give see-through pixels their neighbours' colour, so shrunk (mipmapped)
+	# icons don't get dark fringes from the transparent black around them.
+	img.fix_alpha_edges()
+	img.generate_mipmaps()
+	_instance.texture = ImageTexture.create_from_image(img)
 
 
 ## A white disc with a dark rim; instance colours tint the white part.

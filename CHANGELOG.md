@@ -125,6 +125,12 @@
   Normal / Harsh and separate switches for pests, wildlife and contamination. Turning anything off
   clears it at once. Saved with the game. 4 new tests.
 - M6 Threats and research complete.
+- Art pass, items (M7): every item has a flat vector icon instead of a coloured dot: corn cob, wheat ear,
+  sacks (flour, meal), loaf, plank, log, rock, bricks, clay lump, tools, powder mounds (starch, gluten
+  meal), kernels (steeped corn, germ), strands (bran, fibre), feed pellets and a gluten blob, set per item
+  in data (`ItemDef.icon`, drawn by `ItemIcons`). Inventory, machines, inserter hands, chests, trucks and
+  wagons draw them directly. Belt items stay one batched draw: the icons are drawn once into an atlas,
+  copied to a mipmapped texture, and a small shader picks each item's cell. 1 new test.
 
 ## 2026-12-01
 

@@ -7,3 +7,4 @@ script = ExtResource("1_item")
 id = &"germ"
 display_name = "Germ"
 color = Color(0.90, 0.80, 0.55, 1)
+icon = &"kernel"

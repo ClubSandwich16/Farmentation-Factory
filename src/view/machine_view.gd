@@ -35,7 +35,7 @@ func _draw() -> void:
 			continue
 		var r := b.machine.recipe if b.machine.recipe else _world.machines.recipe_for(b)
 		if r and not r.outputs.is_empty():
-			BuildingPainter.draw_item_disc(self, rect.position + Vector2(8, 8), r.outputs[0].item.color, 4.0)
+			ItemIcons.draw_item(self, r.outputs[0].item, rect.position + Vector2(9, 9), 6.0)
 		if b.machine.crafting:
 			var bar := Rect2(rect.position.x + 5, rect.end.y - 8, rect.size.x - 10, 4)
 			draw_rect(bar, BAR_BG)

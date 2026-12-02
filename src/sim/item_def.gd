@@ -11,3 +11,7 @@ extends Resource
 @export var stack_size: int = 50
 ## Colour used for the item's icon on belts and in menus.
 @export var color: Color = Color.WHITE
+## Icon shape drawn in the item's colour (see ItemIcons): &"cob", &"ear",
+## &"sack", &"loaf", &"plank", &"log", &"rock", &"brick", &"lump", &"tools",
+## &"powder", &"kernel", &"strands", &"pellets", &"blob". Empty: a plain disc.
+@export var icon: StringName = &""

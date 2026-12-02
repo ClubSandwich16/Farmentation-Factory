@@ -7,3 +7,4 @@ script = ExtResource("1_oivsr")
 id = &"plank"
 display_name = "Plank"
 color = Color(0.78, 0.6, 0.38, 1)
+icon = &"plank"
