@@ -55,6 +55,8 @@ func _process(_delta: float) -> void:
 		lines.append("Click it to send trucks somewhere")
 	elif b.def.defense == &"fence":
 		lines.append("Wildlife can't get past fences. Close a field in to keep it safe.")
+	elif b.def.defense == &"gate":
+		lines.append("You can walk through; wildlife can't")
 	elif b.def.defense == &"trap":
 		lines.append("Re-arming…" if b.progress > 0 else "Armed: catches an animal that steps on it")
 	elif b.def.defense == &"turret":

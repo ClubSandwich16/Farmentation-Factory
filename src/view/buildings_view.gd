@@ -35,7 +35,7 @@ func _draw() -> void:
 			var mask := 0
 			for f in 4:
 				var n := _world.buildings.building_at(b.origin + Facing.to_vector(f))
-				if n and n.def.defense == &"fence":
+				if n and (n.def.defense == &"fence" or n.def.defense == &"gate"):
 					mask |= 1 << f
 			BuildingPainter.draw_fence(self, rect, mask, b.def.color)
 			continue

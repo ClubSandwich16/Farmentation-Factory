@@ -220,6 +220,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
 				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
 			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
+		&"gate":
+			# Two posts and a crossed swing gate between them.
+			var w := body.size.x * 0.5
+			ci.draw_rect(Rect2(c + Vector2(-w, -4), Vector2(6, 8)), dark)
+			ci.draw_rect(Rect2(c + Vector2(w - 6, -4), Vector2(6, 8)), dark)
+			ci.draw_line(c + Vector2(-w + 6, -3), c + Vector2(w - 6, -3), light, 2.5)
+			ci.draw_line(c + Vector2(-w + 6, 3), c + Vector2(w - 6, 3), light, 2.5)
+			ci.draw_line(c + Vector2(-w + 6, 3), c + Vector2(w - 6, -3), light, 2.0)
 		&"trap":
 			# A ring of steel jaws on a base plate.
 			ci.draw_circle(c, short * 0.32, dark)

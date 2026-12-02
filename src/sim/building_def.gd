@@ -143,7 +143,8 @@ func is_fluid() -> bool:
 ## steeping is riskiest; see ThreatSystem.
 @export var contamination_risk: float = 0.0
 
-## Defences against wildlife: &"fence" (animals can't cross), &"trap"
+## Defences against wildlife: &"fence" (animals can't cross), &"gate" (a
+## fence the farmer can walk through), &"trap"
 ## (catches an animal that steps on it) or &"turret" (scares animals away).
 @export var defense: StringName = &""
 ## How far (tiles) a turret or sprayer reaches.

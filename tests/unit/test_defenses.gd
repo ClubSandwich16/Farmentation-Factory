@@ -136,4 +136,18 @@ func test_defences_are_in_their_own_tab_and_protection_needs_research():
 	assert_true(w2.research.is_building_unlocked(data.building(&"trap")))
 	assert_false(w2.research.is_building_unlocked(data.building(&"sprayer")))
 	assert_false(w2.research.is_building_unlocked(data.building(&"scare_turret")))
-	assert_eq(data.buildings_in(&"defense").size(), 4)
+	assert_eq(data.buildings_in(&"defense").size(), 5)
+
+
+func test_gates_let_the_farmer_through_but_not_animals():
+	_field(Vector2i(0, 0), 4)
+	_fence_round(Vector2i(0, 0), Vector2i(3, 3))
+	w.buildings.remove_at(Vector2i(-1, 1))
+	_place(&"gate", Vector2i(-1, 1))
+	assert_false(w.blocks_walking(Vector2i(-1, 1)), "farmer walks through")
+	assert_true(w.blocks_walking(Vector2i(-1, 2)), "but not through the fence")
+	assert_true(w.threats.blocks_animals(Vector2i(-1, 1)))
+	w.threats.level = 1.0
+	var a := _animal_at(Vector2i(-10, 1), Vector2i(0, 1))
+	_run(15.0)
+	assert_eq(a.meals, 0)

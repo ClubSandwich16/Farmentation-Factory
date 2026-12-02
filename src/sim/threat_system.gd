@@ -142,10 +142,10 @@ func tick(world: World) -> void:
 		_step_animal(a)
 
 
-## True if animals can't walk onto `tile`: a fence or water.
+## True if animals can't walk onto `tile`: a fence, a gate or water.
 func blocks_animals(tile: Vector2i) -> bool:
 	var b := _grid.building_at(tile)
-	if b and b.def.defense == &"fence":
+	if b and (b.def.defense == &"fence" or b.def.defense == &"gate"):
 		return true
 	return _terrain.ground_at(tile) == Terrain.Ground.WATER
 

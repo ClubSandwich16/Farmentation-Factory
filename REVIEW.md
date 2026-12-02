@@ -373,7 +373,7 @@ along pipes, pests destroying crops) or gentler?
 
 **What changed:** a **Defense** tab.
 
-- **Fence** joins up with its neighbours. Animals now walk *round* fences and water; if they can't
+- **Fence** and **Gate** join up with their neighbours. Animals now walk *round* fences and water; if they can't
   reach any crop they give up and go home, so a fully fenced field is safe. Leave a gap and they'll
   find it.
 - **Trap**: catches the animal that steps on it (the jaws snap shut), re-arms after 30 s. Put them
@@ -389,7 +389,5 @@ along pipes, pests destroying crops) or gentler?
 
 - **Turrets are non-lethal** (blanks), in keeping with "light combat". Want real turrets later
   for bigger creatures near polluted land, as the doc says?
-- **Fences don't need a gate** because the farmer can walk over... actually the farmer is blocked
-  by fences (they're buildings). You can step out by walking out of a fence placed on you, and
-  remove a fence tile with right-click to get in. A gate piece (farmer passes, animals don't)
-  would be the proper fix; want it?
+- **Gate:** the farmer is blocked by fences like any building, so there's a **Gate** piece: you walk
+  through it, animals don't. Put one in each fence to get to your fields.
