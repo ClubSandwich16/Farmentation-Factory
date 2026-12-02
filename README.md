@@ -24,7 +24,8 @@ Controls so far:
 | Harvest ripe crops | Click or drag over them with nothing in hand |
 | Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on); within reach of the farmer |
 | Map | Minimap top right; M for the big map; click or drag on it to look there |
-| Settings (difficulty, volume) | F1, or the ⚙ Settings button under the map |
+| Title screen | Shown at start: Continue, New game (seed + difficulty), Settings, Quit; F1 → Main menu to return |
+| Settings (difficulty, volume, main menu, quit) | F1, or the ⚙ Settings button under the map |
 | Research | T opens the research panel; build Labs (Production) and feed them the items it needs |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |

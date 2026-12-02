@@ -137,6 +137,11 @@
   dragging belts doesn't roar. Music: a calm 32-second loop of soft C-Am-F-G chord swells with a gentle
   pentatonic melody, rendered on a background thread at start (under a second). Settings has Effects
   and Music volume sliders, kept per computer in user://settings.cfg. 3 new tests.
+- Main menu (M7): the game opens on a title screen over a live generated world: Continue (loads the
+  quick-save; greyed out if there isn't one), New game (optional world seed: a number, or any word,
+  which always gives the same land; blank is random; plus difficulty Relaxed/Normal/Harsh/Threats
+  off), Settings and Quit. The world is paused behind it. Settings (F1) gained Main menu and Quit
+  game buttons. Choices pass to the new game through `GameLaunch` and a scene reload. 2 new tests.
 
 ## 2026-12-01
 

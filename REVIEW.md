@@ -445,3 +445,26 @@ me which sounds are annoying, too loud or wrong.
   or plan for real audio?
 - No machine hum or belt clatter yet: the doc says they matter for feel. They need care so a big
   factory isn't a wall of noise.
+
+## 19. Main menu and new-game options (M7)
+
+**What changed:** pressing Play now opens a **title screen** over a freshly generated world
+(paused, as a backdrop):
+
+- **Continue** loads your quick-save (greyed out if you have none).
+- **New game** asks for an optional **world seed** and a **difficulty**. The seed can be a number or
+  any word: "prairie" always makes the same land, so you can share a good map with a friend. Blank
+  means random.
+- **Settings** opens the usual settings panel; **Quit** quits.
+
+In game, **F1** settings now has **Main menu** and **Quit game** buttons. They don't save for you
+(the tooltip says so): Cmd+S first.
+
+**Try it:** Play → New game → type `corn` → Normal → Start. Note the land, then F1 → Main menu → New
+game → `corn` again: same land.
+
+**Your call**
+
+- There's no autosave or "save before leaving?" prompt yet, and only the one quick-save slot.
+  Proper save slots (named saves, autosave every few minutes) would fit well before the Steam cloud
+  saves task. Want that added to the roadmap?

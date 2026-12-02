@@ -41,8 +41,10 @@ var world: World
 
 
 func _ready() -> void:
-	# Every new game gets fresh land; a loaded save brings back its own seed.
-	world = World.new(null, randi() % 1_000_000)
+	# Every new game gets fresh land (or the seed chosen in the menu); a
+	# loaded save brings back its own seed.
+	var land_seed := GameLaunch.seed_value if GameLaunch.seed_value >= 0 else randi() % 1_000_000
+	world = World.new(null, land_seed)
 	_ground.setup(world.terrain)
 	_deposits.setup(world.terrain)
 	world.gathering.stopped.connect(func(reason: String) -> void: _toast.say(reason, true))
@@ -56,8 +58,8 @@ func _ready() -> void:
 	_train_view.setup(world)
 	_research_panel.setup(world)
 	_threat_view.setup(world)
-	# New games have threats at normal (difficulty settings come later).
-	world.threats.level = ThreatSystem.NORMAL
+	# New games use the difficulty chosen in the menu (normal by default).
+	world.threats.level = GameLaunch.difficulty
 	world.threats.alert.connect(func(text: String) -> void: _toast.say(text, true))
 	_sound = SoundBoard.new()
 	add_child(_sound)
@@ -116,6 +118,25 @@ func _ready() -> void:
 	_build.building_clicked.connect(_panel.open)
 	_build.selection_changed.connect(func(_d: BuildingDef) -> void: _panel.close_panel())
 	_info.soil = _soil
+	if GameLaunch.load_save:
+		GameLaunch.load_save = false
+		quick_load.call_deferred()
+	if not GameLaunch.started:
+		_open_menu()
+
+
+## Shows the title screen over the world (paused, HUD hidden).
+func _open_menu() -> void:
+	_runner.clock.paused = true
+	for c in $UI.get_children():
+		if c is CanvasItem and c != _settings:
+			(c as CanvasItem).hide()
+	_camera.zoom = Vector2(0.6, 0.6)
+	var menu := MainMenu.new()
+	menu.settings_requested.connect(func() -> void:
+		_settings.show()
+		_settings.move_to_front())
+	$UI.add_child(menu)
 
 
 func _process(_delta: float) -> void:

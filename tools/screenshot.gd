@@ -7,6 +7,7 @@ extends SceneTree
 
 func _init() -> void:
 	var args := OS.get_cmdline_user_args()
+	GameLaunch.started = true  # skip the title screen
 	var scene: Node = load("res://scenes/main.tscn").instantiate()
 	root.add_child(scene)
 	for i in 5:

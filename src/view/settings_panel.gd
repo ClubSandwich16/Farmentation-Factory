@@ -16,6 +16,7 @@ var _world: World
 var _levels: Array[Button] = []
 var _blurb: Label
 var _kinds: Dictionary[StringName, CheckBox] = {}
+var _menu_button: Button
 
 
 ## Builds the panel for `world` and `sound`. Starts hidden.
@@ -95,6 +96,23 @@ func setup(world: World, sound: SoundBoard = null) -> void:
 				else:
 					sound.set_volumes(sound.sfx_volume, v))
 			row2.add_child(slider)
+	var game_row := HBoxContainer.new()
+	game_row.add_theme_constant_override("separation", 8)
+	box.add_child(game_row)
+	_menu_button = Button.new()
+	_menu_button.text = "Main menu"
+	_menu_button.tooltip_text = "Unsaved progress is lost: save first with Cmd+S"
+	_menu_button.focus_mode = Control.FOCUS_NONE
+	_menu_button.pressed.connect(func() -> void:
+		GameLaunch.reset()
+		get_tree().reload_current_scene())
+	game_row.add_child(_menu_button)
+	var quit := Button.new()
+	quit.text = "Quit game"
+	quit.tooltip_text = "Unsaved progress is lost: save first with Cmd+S"
+	quit.focus_mode = Control.FOCUS_NONE
+	quit.pressed.connect(func() -> void: get_tree().quit())
+	game_row.add_child(quit)
 	var note := Label.new()
 	note.text = "Turning a threat off also clears it right away. Difficulty is saved with the game; volume stays on this computer."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -123,3 +141,5 @@ func _process(_delta: float) -> void:
 	_kinds[&"contamination"].set_pressed_no_signal(th.contamination_on)
 	for cb: CheckBox in _kinds.values():
 		cb.disabled = off
+	# From the title screen, "Main menu" makes no sense.
+	_menu_button.visible = GameLaunch.started
