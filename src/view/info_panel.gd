@@ -14,6 +14,7 @@ var _choices: GridContainer
 var _choice_label: Label
 var _action: Button
 var _action2: Button
+var _grids: VBoxContainer
 
 
 ## Builds the panel for `world`. Starts hidden.
@@ -52,6 +53,9 @@ func setup(world: World) -> void:
 	_choices = GridContainer.new()
 	_choices.columns = 2
 	box.add_child(_choices)
+	_grids = VBoxContainer.new()
+	_grids.add_theme_constant_override("separation", 4)
+	box.add_child(_grids)
 	_action = Button.new()
 	_action.focus_mode = Control.FOCUS_NONE
 	_action.pressed.connect(_on_action)
@@ -98,8 +102,6 @@ func _on_action() -> void:
 				_world.pockets.remove(item, 1)
 	elif b.def.truck_stop:
 		_world.trucks.add_truck(b)
-	elif b.machine:
-		Storage.fill_from(b, _world.pockets)
 
 
 ## The second button: remove a truck from a stop.
@@ -109,14 +111,11 @@ func _on_action2() -> void:
 		var ts := _world.trucks.trucks_of(b)
 		if not ts.is_empty():
 			_world.trucks.remove_truck(ts[-1])
-	elif b and _can_empty(b):
-		Storage.empty_into(b, _world.pockets)
 
 
-## True if `b` has products or contents the farmer can take by hand.
-func _can_empty(b: PlacedBuilding) -> bool:
-	return (b.machine != null or (b.inventory != null and b.def.field_tool == &"")) \
-			and not b.def.lab and not b.def.contract_board
+## The building the panel shows, or null when closed.
+func current() -> PlacedBuilding:
+	return _building if visible else null
 
 
 ## Shows the panel for `b` (null closes it).
@@ -125,6 +124,7 @@ func open(b: PlacedBuilding) -> void:
 		close_panel()
 		return
 	_building = b
+	_build_grids(b)
 	_title.text = b.def.display_name
 	for c in _choices.get_children():
 		c.queue_free()
@@ -224,23 +224,14 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or b.machine != null
-	_action2.visible = b.def.truck_stop or _can_empty(b)
+	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or (b.machine != null and b.machine.contaminated)
+	_action2.visible = b.def.truck_stop
 	_action.disabled = false
 	_action2.disabled = false
-	if _can_empty(b):
-		_action2.text = "Take out to pockets"
-		var src := b.machine.output if b.machine else b.inventory
-		_action2.disabled = src.total() == 0
 	if b.machine and b.machine.contaminated:
 		_action.text = "Clean it (flush out the bacteria)"
 	elif b.def.contract_board or b.def.lab:
 		_action.text = "Hand over from inventory"
-	elif b.machine:
-		_action.text = "Put ingredients in from pockets"
-		var r0 := _world.machines.recipe_for(b)
-		_action.disabled = r0 == null or not r0.inputs.any(
-				func(x: ItemAmount) -> bool: return _world.pockets.count(x.item) > 0)
 	elif b.def.truck_stop:
 		var n := _world.trucks.trucks_of(b).size()
 		_action.text = "Add a truck  (%d / %d)" % [n, TruckSystem.MAX_PER_STOP]
@@ -256,15 +247,14 @@ func _refresh() -> void:
 			lines.append(pl)
 		_bar.visible = true
 		_bar.value = b.machine.fraction(b.def.crafting_speed)
-		if b.machine.crafting:
+		if b.machine.crafting and _world.power.factor(b) <= 0.0:
+			lines.append("Stopped: needs turning")
+		elif b.machine.crafting:
 			lines.append("Working")
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
 			lines.append("Stopped: output full. Take every product out with inserters (co-products too).")
 		else:
 			lines.append("Waiting for ingredients")
-		lines.append("")
-		lines.append("Input:  " + BuildingInfo._contents(b.machine.input))
-		lines.append("Output: " + BuildingInfo._contents(b.machine.output))
 		if b.machine.contaminated:
 			lines.append("CONTAMINATED: stopped until cleaned")
 		elif b.def.contamination_risk > 0.0 and _world.threats.enabled():
@@ -317,3 +307,24 @@ func _refresh() -> void:
 		if spot:
 			lines.append("Line of %d tiles carrying %d items" % [spot.line.tiles.size(), spot.line.item_count()])
 	_status.text = "\n".join(lines)
+
+
+## Slot grids for what `b` holds: a machine's input and output, a chest's
+## contents. Drag stacks between them and your pockets.
+func _build_grids(b: PlacedBuilding) -> void:
+	for c in _grids.get_children():
+		c.queue_free()
+	var parts: Array = []
+	if b.machine:
+		parts = [[&"input", "Ingredients (drag from your pockets, or Shift+click there)"], [&"output", "Products (drag to your pockets, or Shift+click)"]]
+	elif b.inventory and not b.def.contract_board:
+		parts = [[&"store", "Contents (drag stacks in and out, Shift+click to move)"]]
+	for p: Array in parts:
+		var l := Label.new()
+		l.text = p[1]
+		l.add_theme_font_size_override("font_size", 12)
+		l.modulate = Color(1, 1, 1, 0.75)
+		_grids.add_child(l)
+		var g := SlotGrid.new()
+		g.show_for(_world, b, p[0])
+		_grids.add_child(g)

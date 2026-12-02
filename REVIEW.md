@@ -55,9 +55,17 @@ Hover a mill or shaft to see how it's powered.
 belt drive)? Should later machines (the grinder, wet mill) also need shaft power, or move on to
 something like steam or electricity?
 
+## 6. Drag items into machines and chests
+
+Click a machine: its panel now shows **Ingredients** and **Products** as slots (chests show
+**Contents**). **Drag** a stack from your inventory onto the slots to put it in, drag back out to take
+it, or **Shift+click** a stack to send the whole stack across. Machines only accept what their recipe
+uses. The old "Put ingredients in" / "Take out" buttons are gone.
+
+**Try it:** click your hand mill, drag wheat in, crank it (G), drag the flour out.
+
 ## What's next in M8 (bigger ones, need some design first)
 
-- Dragging items into machines.
 - Irrigation trenches for early watering.
 - A contracts map on its own key, with branching contracts that unlock tech, items and farmer upgrades.
   (Tab is taken by the build menu tabs; I'd suggest **C** for contracts.)

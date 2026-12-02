@@ -106,3 +106,64 @@ static func empty_into(b: PlacedBuilding, into: Inventory) -> int:
 			into.insert(item, n)
 			moved += n
 	return moved
+
+
+## True if the farmer may put `item` into `b` by hand: a machine's recipe
+## ingredients, anything into a chest, seeds into a seed drill, and what a
+## contract board or lab still wants.
+static func hand_accepts(b: PlacedBuilding, item: ItemDef) -> bool:
+	if item == null:
+		return false
+	if b.machine:
+		return b.machine.recipe != null and b.machine.recipe.inputs.any(
+				func(a: ItemAmount) -> bool: return a.item == item)
+	if b.def.contract_board or b.def.lab:
+		return b.inventory != null and b.wanted.get(item.id, 0) > b.inventory.count(item)
+	if b.def.field_tool == &"seed_drill":
+		return item.id == b.setting
+	if b.def.field_tool == &"harvester":
+		return false
+	return b.inventory != null
+
+
+## Moves up to `n` of `item` from `from` into `b` by hand (see
+## hand_accepts). Returns how many went in.
+static func move_into(b: PlacedBuilding, from: Inventory, item: ItemDef, n: int) -> int:
+	if not hand_accepts(b, item):
+		return 0
+	var inv := b.machine.input if b.machine else b.inventory
+	var k := mini(mini(n, from.count(item)), inv.space_for(item))
+	if b.def.contract_board or b.def.lab:
+		k = mini(k, b.wanted.get(item.id, 0) - inv.count(item))
+	if k <= 0:
+		return 0
+	inv.insert(item, k)
+	from.remove(item, k)
+	return k
+
+
+## The inventory of `b` called `role`: &"input" or &"output" of a machine, or
+## &"store" (a chest, hopper or other building inventory). Null if none.
+static func inventory_of(b: PlacedBuilding, role: StringName) -> Inventory:
+	match role:
+		&"input":
+			return b.machine.input if b.machine else null
+		&"output":
+			return b.machine.output if b.machine else null
+	return b.inventory
+
+
+## Takes up to `n` of `item` out of `b`'s `role` inventory into `into` by
+## hand. Contract boards keep what they're given. Returns how many moved.
+static func move_out(b: PlacedBuilding, role: StringName, item: ItemDef, n: int, into: Inventory) -> int:
+	if b.def.contract_board:
+		return 0
+	var inv := inventory_of(b, role)
+	if inv == null or item == null:
+		return 0
+	var k := mini(mini(n, inv.count(item)), into.space_for(item))
+	if k <= 0:
+		return 0
+	inv.remove(item, k)
+	into.insert(item, k)
+	return k

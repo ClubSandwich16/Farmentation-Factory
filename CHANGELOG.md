@@ -22,6 +22,11 @@
   mill uses 1, and too many machines share what there is (they slow down). Machines side by side don't
   drive each other. Rods turn and wheels spin while powered (`PowerView`); a turning arrow shows cranking.
   Building info says how a machine is powered. Tutorial: crank step and a new Water power step. 4 new tests.
+- Moving items by hand (M8): a machine's panel shows its Ingredients and Products as slots, a chest's
+  panel its Contents. Drag stacks between them and your inventory, or Shift+click a stack to send it
+  across. Machines only take their recipe's ingredients. This replaces the "Put ingredients in" / "Take
+  out" buttons (`Storage.move_into` / `move_out`). A machine waiting for power says "Stopped: needs
+  turning". 1 new test.
 
 ## 2026-12-01 (evening session)
 

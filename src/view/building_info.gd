@@ -119,7 +119,9 @@ func _process(_delta: float) -> void:
 		var r := _world.machines.recipe_for(b)
 		lines.append("Making: " + (r.describe() if r else "nothing"))
 		lines.append("Speed %sx%s" % [str(b.def.crafting_speed), "   ·   Click for details" if recipes.size() > 1 else ""])
-		if b.machine.crafting:
+		if b.machine.crafting and _world.power.factor(b) <= 0.0:
+			lines.append("Stopped: needs turning")
+		elif b.machine.crafting:
 			lines.append("Working: %d%%" % roundi(b.machine.fraction(b.def.crafting_speed) * 100))
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
 			lines.append("Stopped: output full (a co-product is backing up)")

@@ -28,7 +28,7 @@ Controls so far:
 | Map | Minimap top right; M for the big map; click or drag on it to look there |
 | Achievements | F1 → Achievements lists them; a toast and chime when you earn one |
 | Tutorial | Card on the left at the start of a new game: Hide/Show, Skip; F1 → Restart tutorial |
-| Feed a machine by hand | Click it: Put ingredients in from pockets / Take out to pockets (also empties chests) |
+| Feed a machine or chest by hand | Click it, then drag stacks between its slots and your inventory (Shift+click moves a whole stack) |
 | Title screen | Shown at start: Continue, New game (seed + difficulty), Settings, Quit; F1 → Main menu to return |
 | Settings (difficulty, volume, main menu, quit) | F1, or the ⚙ Settings button under the map |
 | Research | T opens the research panel; build Labs (Production) and feed them the items it needs |

@@ -121,6 +121,7 @@ func _ready() -> void:
 	_cart_view.setup(world)
 	_panel.setup(world)
 	_info.panel = _panel
+	_pockets.panel = _panel
 	_goal.setup(world)
 	world.contracts.completed.connect(_on_contract_completed)
 	_build.building_clicked.connect(_panel.open)
