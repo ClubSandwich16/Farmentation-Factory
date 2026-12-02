@@ -120,6 +120,7 @@
 [ext_resource type="Resource" path="res://data/buildings/gate.tres" id="115_gate"]
 
 [ext_resource type="Resource" path="res://data/tutorial/first_30_minutes.tres" id="200_tut"]
+[ext_resource type="Resource" path="res://data/achievements/achievements.tres" id="201_ach"]
 
 [sub_resource type="Resource" id="Resource_sudy3"]
 script = ExtResource("33_pg0xh")
@@ -142,4 +143,5 @@ research = Array[ExtResource("100_rdef")]([ExtResource("101_tech"), ExtResource(
 fluids = Array[ExtResource("44_fluiddef")]([ExtResource("45_water"), ExtResource("61_wm"), ExtResource("62_wm"), ExtResource("63_wm"), ExtResource("81_cp")])
 deposits = Array[ExtResource("40_depdef")]([ExtResource("41_trees"), ExtResource("42_stone"), ExtResource("43_clay")])
 tutorial = ExtResource("200_tut")
+achievements = ExtResource("201_ach")
 starting_items = Array[ExtResource("33_pg0xh")]([SubResource("Resource_sudy3"), SubResource("Resource_d2i17")])

@@ -18,6 +18,9 @@ var _blurb: Label
 var _kinds: Dictionary[StringName, CheckBox] = {}
 var _menu_button: Button
 
+## Emitted by the Achievements button.
+signal achievements_requested
+
 
 ## Builds the panel for `world` and `sound`. Starts hidden.
 func setup(world: World, sound: SoundBoard = null) -> void:
@@ -120,6 +123,13 @@ func setup(world: World, sound: SoundBoard = null) -> void:
 		_world.tutorial.restart()
 		hide())
 	game_row.add_child(tut)
+	var ach := Button.new()
+	ach.text = "Achievements"
+	ach.focus_mode = Control.FOCUS_NONE
+	ach.pressed.connect(func() -> void:
+		hide()
+		achievements_requested.emit())
+	game_row.add_child(ach)
 	var note := Label.new()
 	note.text = "Turning a threat off also clears it right away. Difficulty is saved with the game; volume stays on this computer."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

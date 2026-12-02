@@ -24,6 +24,7 @@ Controls so far:
 | Harvest ripe crops | Click or drag over them with nothing in hand |
 | Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on); within reach of the farmer |
 | Map | Minimap top right; M for the big map; click or drag on it to look there |
+| Achievements | F1 → Achievements lists them; a toast and chime when you earn one |
 | Tutorial | Card on the left at the start of a new game: Hide/Show, Skip; F1 → Restart tutorial |
 | Feed a machine by hand | Click it: Put ingredients in from pockets / Take out to pockets (also empties chests) |
 | Title screen | Shown at start: Continue, New game (seed + difficulty), Settings, Quit; F1 → Main menu to return |

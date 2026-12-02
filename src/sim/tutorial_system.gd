@@ -44,24 +44,11 @@ func progress(world: World) -> int:
 	match s.goal:
 		&"walk":
 			return floori(world.player.position.distance_to(_start_pos) / TileGrid.TILE_SIZE)
-		&"fields":
-			return world.fields.fields.size()
-		&"crops":
-			return world.crops.crops.size()
-		&"item":
-			var item := world.data.item(s.target)
-			return world.pockets.count(item) if item else 0
 		&"harvest":
 			return world.crops.harvested - _start_harvested
-		&"building":
-			var n := 0
-			for b: PlacedBuilding in world.buildings.buildings.values():
-				if b.def.id == s.target:
-					n += 1
-			return n
-		&"contracts":
-			return world.contracts.done
-	return 0
+		&"end":
+			return 0
+	return WorldStats.measure(world, s.goal, s.target)
 
 
 ## True when the current step's goal is met.

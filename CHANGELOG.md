@@ -151,6 +151,12 @@
   with the tutorial off.
 - Hand-feeding machines: a machine's panel has Put ingredients in from pockets (fills its input with the
   current recipe's ingredients) and Take out to pockets (its products; also empties chests). 8 new tests.
+- Achievements (M7, Steam part pending): 13 achievements defined as data (`data/achievements/`,
+  `AchievementDef`), checked once a second by `AchievementSystem` from shared `WorldStats` (the tutorial
+  now uses it too). Unlocks belong to the player, not the save: kept in user://achievements.cfg and sent
+  to Steam through `SteamBridge`, which talks to the GodotSteam extension only when it's installed and
+  Steam is running (otherwise it does nothing). A toast and chime announce each one; Settings has an
+  Achievements list. Saves now keep the harvest count (still format 20). 6 new tests.
 
 ## 2026-12-01
 

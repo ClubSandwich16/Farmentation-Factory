@@ -39,6 +39,8 @@ var threats: ThreatSystem
 var research: ResearchSystem
 ## The new-player tutorial.
 var tutorial: TutorialSystem
+## Achievement checks (unlocks are kept outside saves).
+var achievements: AchievementSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -97,6 +99,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(threats)
 	tutorial = TutorialSystem.new(data.tutorial)
 	add_system(tutorial)
+	achievements = AchievementSystem.new(data.achievements)
+	add_system(achievements)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

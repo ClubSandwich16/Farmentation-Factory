@@ -497,3 +497,30 @@ minutes, and is any step confusing or too slow? Step 12 (30 flour = 40 wheat) ne
   inspector to edit text without code). Tell me any step to cut, add or reword.
 - No arrows pointing at buttons or tiles yet; the card is text only. Highlights would help new
   players a lot but take more work. Worth a follow-up task?
+
+## 21. Achievements, ready for Steam (M7, half done)
+
+**What changed:** 13 achievements, e.g. *Green thumb* (first harvest), *Open for business* (first
+contract), *Hands off* (10 inserters), *Conveyor king* (500 belts), *Know-how* (every technology),
+*All aboard* (a train station). When you earn one, a toast and the research chime announce it.
+**F1 → Achievements** lists them all (earned ones ticked). They're kept on your Mac
+(`achievements.cfg` next to the settings), not in the save, like Steam does it.
+
+**Try it:** New game, plant and harvest a few wheat: *Green thumb* pops up. F1 → Achievements.
+
+**Why I didn't tick the roadmap line:** the Steam half needs things only you can do:
+
+1. **Steamworks app:** your App ID, and the 13 achievements entered in the Steamworks partner site
+   with the same API names (they're the `id`s in `data/achievements/achievements.tres`, e.g.
+   `green_thumb`). Icons too (I can draw them in the game's style when you're ready).
+2. **GodotSteam:** the GDExtension plugin (from the Godot Asset Library or GitHub) goes in
+   `addons/godotsteam`, plus a `steam_appid.txt` with your App ID for testing. The code is already
+   wired: `SteamBridge` uses it when present and stays silent when not, so nothing breaks before then.
+3. **Cloud saves:** easiest is Steam **Auto-Cloud** (no code): in Steamworks → Cloud, set the root to
+   the game's user folder and sync `*.json` and `*.cfg`. On a Mac that's
+   `~/Library/Application Support/Godot/app_userdata/Farmentation Factory/`.
+
+Once you have an App ID, tell me and I'll install GodotSteam and finish this off.
+
+**Your call:** an old save with research migrated as "all done" will award *Know-how* on load. I think
+that's fine for now (only your test saves are affected).

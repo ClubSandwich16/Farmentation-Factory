@@ -1,0 +1,118 @@
+[gd_resource type="Resource" script_class="AchievementList" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://src/sim/achievement_def.gd" id="1_ach"]
+[ext_resource type="Script" path="res://src/sim/achievement_list.gd" id="2_list"]
+
+[sub_resource type="Resource" id="Ach_0"]
+script = ExtResource("1_ach")
+id = &"green_thumb"
+title = "Green thumb"
+description = "Harvest your first crop."
+goal = &"harvested"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_1"]
+script = ExtResource("1_ach")
+id = &"bumper_crop"
+title = "Bumper crop"
+description = "Harvest 1,000 crop items in one game."
+goal = &"harvested"
+amount = 1000
+
+[sub_resource type="Resource" id="Ach_2"]
+script = ExtResource("1_ach")
+id = &"breadbasket"
+title = "Breadbasket"
+description = "Have 500 tilled field tiles."
+goal = &"fields"
+amount = 500
+
+[sub_resource type="Resource" id="Ach_3"]
+script = ExtResource("1_ach")
+id = &"open_for_business"
+title = "Open for business"
+description = "Finish your first contract."
+goal = &"contracts"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_4"]
+script = ExtResource("1_ach")
+id = &"pillar_of_the_village"
+title = "Pillar of the village"
+description = "Finish every contract."
+goal = &"contracts"
+amount = 7
+
+[sub_resource type="Resource" id="Ach_5"]
+script = ExtResource("1_ach")
+id = &"hands_off"
+title = "Hands off"
+description = "Place 10 inserters."
+goal = &"building"
+target = &"inserter"
+amount = 10
+
+[sub_resource type="Resource" id="Ach_6"]
+script = ExtResource("1_ach")
+id = &"conveyor_king"
+title = "Conveyor king"
+description = "Lay 500 belts."
+goal = &"building"
+target = &"belt"
+amount = 500
+
+[sub_resource type="Resource" id="Ach_7"]
+script = ExtResource("1_ach")
+id = &"bright_ideas"
+title = "Bright ideas"
+description = "Research your first technology."
+goal = &"research"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_8"]
+script = ExtResource("1_ach")
+id = &"know_how"
+title = "Know-how"
+description = "Research every technology."
+goal = &"research"
+amount = 7
+
+[sub_resource type="Resource" id="Ach_9"]
+script = ExtResource("1_ach")
+id = &"wet_miller"
+title = "Wet miller"
+description = "Build a wet grinder."
+goal = &"building"
+target = &"wet_grinder"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_10"]
+script = ExtResource("1_ach")
+id = &"last_mile"
+title = "Last mile"
+description = "Build two truck stops."
+goal = &"building"
+target = &"truck_stop"
+amount = 2
+
+[sub_resource type="Resource" id="Ach_11"]
+script = ExtResource("1_ach")
+id = &"all_aboard"
+title = "All aboard"
+description = "Build a train station."
+goal = &"building"
+target = &"train_station"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_12"]
+script = ExtResource("1_ach")
+id = &"scarecrow"
+title = "Scarecrow"
+description = "Build a scare turret."
+goal = &"building"
+target = &"scare_turret"
+amount = 1
+
+[resource]
+script = ExtResource("2_list")
+achievements = Array[ExtResource("1_ach")]([SubResource("Ach_0"), SubResource("Ach_1"), SubResource("Ach_2"), SubResource("Ach_3"), SubResource("Ach_4"), SubResource("Ach_5"), SubResource("Ach_6"), SubResource("Ach_7"), SubResource("Ach_8"), SubResource("Ach_9"), SubResource("Ach_10"), SubResource("Ach_11"), SubResource("Ach_12")])

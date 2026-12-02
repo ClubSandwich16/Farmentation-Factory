@@ -26,6 +26,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var starting_items: Array[ItemAmount] = []
 ## The new-player tutorial.
 @export var tutorial: TutorialDef
+## Achievements (also on Steam).
+@export var achievements: AchievementList
 
 
 ## Loads the game's content from `data/`.

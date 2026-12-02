@@ -24,7 +24,7 @@ var _fields: FieldGrid
 ## Tiles whose crop has pests (see ThreatSystem). Pests slow growth to
 ## PEST_GROWTH and halve the harvest; harvesting or losing the crop clears them.
 var pests: Dictionary[Vector2i, bool] = {}
-## Crop items harvested since the game started (not saved; for the tutorial).
+## Crop items harvested this game (saved; for the tutorial and achievements).
 var harvested := 0
 const PEST_GROWTH := 0.3
 

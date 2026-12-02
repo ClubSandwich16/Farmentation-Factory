@@ -35,6 +35,7 @@ extends Node2D
 @onready var _threat_view: ThreatView = $Threats
 @onready var _settings: SettingsPanel = $UI/SettingsPanel
 var _sound: SoundBoard
+var _steam: SteamBridge
 
 ## The running game world (simulation state).
 var world: World
@@ -120,6 +121,14 @@ func _ready() -> void:
 	_build.building_clicked.connect(_panel.open)
 	_build.selection_changed.connect(func(_d: BuildingDef) -> void: _panel.close_panel())
 	_info.soil = _soil
+	_steam = SteamBridge.new()
+	add_child(_steam)
+	AchievementStore.load_into(world.achievements, _steam)
+	world.achievements.earned.connect(_on_achievement)
+	var ach_panel := AchievementsPanel.new()
+	$UI.add_child(ach_panel)
+	ach_panel.setup(world)
+	_settings.achievements_requested.connect(ach_panel.open)
 	var tutorial := TutorialPanel.new()
 	$UI.add_child(tutorial)
 	tutorial.setup(world)
@@ -131,6 +140,12 @@ func _ready() -> void:
 		quick_load.call_deferred()
 	if not GameLaunch.started:
 		_open_menu()
+
+
+func _on_achievement(a: AchievementDef) -> void:
+	AchievementStore.record(a, _steam)
+	_toast.say("Achievement: %s — %s" % [a.title, a.description])
+	_sound.play(&"research")
 
 
 ## Shows the title screen over the world (paused, HUD hidden).
