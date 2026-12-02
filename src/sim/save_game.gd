@@ -179,6 +179,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				world.crops.restore(Vector2i(_as_int(raw[0], 0), _as_int(raw[1], 0)), crop, float(raw[3]))
 	world.crops.changed.emit()
 	world.pockets.clear()
+	world.pockets.resize_slots(clampi((raw_pockets as Array).size(), World.POCKET_SLOTS, 200))  # Upgraded pockets.
 	lost_stacks_pockets = _load_inventory(world.pockets, raw_pockets, world.data)
 	if starting_kit:
 		for a in world.data.starting_items:

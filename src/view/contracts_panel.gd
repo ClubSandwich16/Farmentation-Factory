@@ -3,7 +3,9 @@ extends PanelContainer
 ## The contracts map (C): every contract as a box, joined to the ones it
 ## opens. Done ones are green, open ones amber, locked ones grey; the one
 ## you're working on is outlined. Click a box for its details, to work on it,
-## or to hand items over from your pockets (no building needed).
+## or to hand items over from your pockets (no building needed). Truck
+## contracts (a truck icon on the box) only take what trucks unload at a
+## freight depot.
 
 var _world: World
 var _map: _Map
@@ -13,6 +15,10 @@ var _body: Label
 var _work: Button
 var _give: Button
 var _selected: ContractDef
+var _hint: Label
+
+const HINT_LOCAL := "Or feed a Contract board (Storage tab) with a belt and a chute."
+const HINT_TRUCK := "Build a Freight depot (Logistics tab, after Roads and trucks) on a road, then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
 
 
 ## Builds the panel for `world`. Starts hidden.
@@ -64,7 +70,8 @@ func setup(world: World) -> void:
 	_give = _button("Hand over from your inventory", _on_give)
 	side.add_child(_give)
 	var hint := Label.new()
-	hint.text = "Or feed a Contract board (Storage tab) with a belt and a chute."
+	_hint = hint
+	hint.text = HINT_LOCAL
 	hint.add_theme_font_size_override("font_size", 12)
 	hint.modulate = Color(1, 1, 1, 0.6)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -144,6 +151,7 @@ func _process(_delta: float) -> void:
 	lines.append("Reward: " + ", ".join(rew))
 	if c.upgrade != &"":
 		lines.append("Farmer upgrade: " + c.upgrade_text())
+	lines.append("Delivery: " + c.route_text())
 	var opens := PackedStringArray()
 	for other in _world.data.contracts:
 		if other.prerequisites.has(c):
@@ -156,7 +164,8 @@ func _process(_delta: float) -> void:
 	_body.text = "\n".join(lines)
 	var open := cs.is_open(c)
 	_work.visible = open and cs.active() != c
-	_give.visible = open
+	_give.visible = open and c.route == &"local"
+	_hint.text = HINT_TRUCK if c.route == &"truck" else HINT_LOCAL
 	_give.disabled = not c.requirements.any(func(a: ItemAmount) -> bool: return _world.pockets.count(a.item) > 0 and cs.still_needed(a.item, c) > 0)
 
 
@@ -224,9 +233,19 @@ class _Map:
 			if panel._selected == c:
 				draw_rect(r.grow(1), Color.WHITE, false, 1.5)
 			var mark := "✓ " if cs.finished.has(c.id) else ""
-			draw_string(font, r.position + Vector2(8, 20), mark + c.title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 14, Color.WHITE)
+			if c.route == &"truck":
+				_truck_icon(r.position + Vector2(r.size.x - 22, 8))
+			draw_string(font, r.position + Vector2(8, 20), mark + c.title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (32 if c.route == &"truck" else 12), 14, Color.WHITE)
 			var sub := "$%d · %d RP" % [c.reward_money, c.reward_points] + ("  · " + c.upgrade_text() if c.upgrade != &"" else "")
 			draw_string(font, r.position + Vector2(8, 40), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 12, Color(1, 1, 1, 0.75))
+
+	## A tiny truck (cab and box on two wheels) marking a truck contract.
+	func _truck_icon(at: Vector2) -> void:
+		var ink := Color(1, 1, 1, 0.85)
+		draw_rect(Rect2(at, Vector2(10, 7)), ink)
+		draw_rect(Rect2(at + Vector2(10, 2), Vector2(5, 5)), ink)
+		draw_circle(at + Vector2(3, 8), 2.0, ink)
+		draw_circle(at + Vector2(12, 8), 2.0, ink)
 
 	func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/plank.tres" id="4_r"]
 [ext_resource type="Resource" path="res://data/buildings/road.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/buildings/truck_stop.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/buildings/freight_depot.tres" id="7_r"]
 [ext_resource type="Resource" path="res://data/contracts/pig_feed.tres" id="95_gate"]
 
 [sub_resource type="Resource" id="c0"]
@@ -24,11 +25,11 @@ amount = 20
 script = ExtResource("1_rd")
 id = &"roads"
 display_name = "Roads and trucks"
-description = "Roads, truck stops and trucks that carry goods between them."
+description = "Roads, truck stops and trucks that carry goods between them, and the freight depot where buyers collect."
 prerequisites = Array[Resource]([])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
 points = 15
 time = 30.0
 needs_contract = ExtResource("95_gate")
-unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("5_r"), ExtResource("6_r")])
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("5_r"), ExtResource("6_r"), ExtResource("7_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

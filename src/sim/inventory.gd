@@ -19,6 +19,19 @@ func size() -> int:
 	return items.size()
 
 
+## Changes the number of slots to `slots`. Grows freely; shrinks only by
+## dropping empty slots at the end, so nothing is ever lost. Returns the new size.
+func resize_slots(slots: int) -> int:
+	var n := maxi(slots, 0)
+	while n < items.size() and items[items.size() - 1] == null and items.size() > n:
+		items.resize(items.size() - 1)
+		counts.resize(counts.size() - 1)
+	if n > items.size():
+		items.resize(n)
+		counts.resize(n)
+	return items.size()
+
+
 ## How many of `item` are stored in total.
 func count(item: ItemDef) -> int:
 	var n := 0

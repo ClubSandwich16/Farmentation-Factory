@@ -18,8 +18,13 @@ extends Resource
 ## Contracts that must be done before this one opens (ContractDef).
 @export var prerequisites: Array[Resource] = []
 ## An upgrade for the farmer when it's done: &"reach" (+3 tiles), &"speed"
-## (+20% walking), &"craft" (+50% hand crafting), &"gather" (+50% gathering).
+## (+20% walking), &"craft" (+50% hand crafting), &"gather" (+50% gathering),
+## &"pockets" (+10 inventory slots).
 @export var upgrade: StringName = &""
+## How the goods must arrive: &"local" (from your pockets or a contract board)
+## or &"truck" (unloaded by a truck at a freight depot). Trains, ships and
+## planes come later.
+@export var route: StringName = &"local"
 
 
 ## A short description of the farmer upgrade, or "".
@@ -33,4 +38,14 @@ func upgrade_text() -> String:
 			return "Faster hand crafting (+50%)"
 		&"gather":
 			return "Faster gathering (+50%)"
+		&"pockets":
+			return "Bigger pockets (+10 slots)"
 	return ""
+
+
+## How the goods must arrive, in words.
+func route_text() -> String:
+	match route:
+		&"truck":
+			return "By truck: a truck unloads at a Freight depot"
+	return "By hand or a contract board"

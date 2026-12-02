@@ -265,6 +265,19 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
 				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
 			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
+		&"freight_depot":
+			# The buyer's yard: a platform, a stack of crates and a flag on a pole.
+			ci.draw_rect(body.grow(-short * 0.12), light)
+			var crate := Color(0.78, 0.6, 0.36) * tint
+			var crate_w := short * 0.18
+			var stack_at := c + Vector2(-short * 0.26, short * 0.06)
+			for k in 3:
+				var at := stack_at + Vector2(k * (crate_w + 2), 0) if k < 2 else stack_at + Vector2((crate_w + 2) * 0.5, -crate_w - 2)
+				ci.draw_rect(Rect2(at, Vector2(crate_w, crate_w)), crate)
+				ci.draw_rect(Rect2(at, Vector2(crate_w, crate_w)), dark, false, 1.5)
+			var pole := c + Vector2(short * 0.26, short * 0.26)
+			ci.draw_line(pole, pole - Vector2(0, short * 0.52), dark, 2.5)
+			ci.draw_colored_polygon(PackedVector2Array([pole - Vector2(0, short * 0.52), pole - Vector2(-short * 0.2, short * 0.44), pole - Vector2(0, short * 0.36)]), Color(0.95, 0.85, 0.3) * tint)
 		&"gate":
 			# Two posts and a crossed swing gate between them.
 			var w := body.size.x * 0.5

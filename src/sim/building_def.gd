@@ -119,6 +119,10 @@ func is_fluid() -> bool:
 @export var road: bool = false
 ## A truck stop: storage that trucks load from and unload into. Must touch a road.
 @export var truck_stop: bool = false
+## A freight depot: a truck stop where the buyer collects. Trucks sent here
+## hand their cargo to the open contract that ships by truck. No trucks are
+## based here and it stores nothing itself.
+@export var freight_depot: bool = false
 
 
 ## A rail tile: trains run on it; it joins up with neighbouring rails.

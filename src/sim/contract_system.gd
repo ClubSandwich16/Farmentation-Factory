@@ -2,10 +2,12 @@ class_name ContractSystem
 extends SimSystem
 ## Delivery contracts as a tree (see ContractDef). A contract opens when its
 ## prerequisites are done; the player picks one open contract to work on
-## (`set_active`), or the first open one is used. Items reach it straight from
-## the farmer's pockets (contracts map, C) or through a contract board (belts
-## and chutes feed it like a chest). Finishing a contract gives its rewards,
-## its farmer upgrade, and opens what it unlocks.
+## (`set_active`), or the first open one is used. Local contracts take items
+## straight from the farmer's pockets (contracts map, C) or through a contract
+## board (belts and chutes feed it like a chest). Truck contracts take only
+## what trucks unload at a freight depot, so one can fill in the background
+## while you work on a local one (see `target_for`). Finishing a contract gives
+## its rewards, its farmer upgrade, and opens what it unlocks.
 
 ## Emitted when a contract is finished, with that contract.
 signal completed(contract: ContractDef)
@@ -16,6 +18,7 @@ const REACH_PER := 3.0
 const SPEED_PER := 0.2
 const CRAFT_PER := 0.5
 const GATHER_PER := 0.5
+const POCKETS_PER := 10
 
 var _data: GameData
 var _grid: BuildingGrid
@@ -102,9 +105,25 @@ func still_needed(item: ItemDef, c: ContractDef = null) -> int:
 	return 0
 
 
-## Delivers up to `n` of `item` to the active contract. Returns how many it took.
-func deliver(item: ItemDef, n: int) -> int:
+## The contract that goods arriving by `route` go to: the active one if it
+## ships that way, else the first open contract that does; null if none.
+func target_for(route: StringName) -> ContractDef:
 	var c := active()
+	if c and c.route == route:
+		return c
+	for o in open_contracts():
+		if o.route == route:
+			return o
+	return null
+
+
+## Delivers up to `n` of `item` arriving by `route` (&"local": pockets or a
+## board; &"truck": a freight depot) to the contract taking that route (see
+## `target_for`). Returns how many it took.
+func deliver(item: ItemDef, n: int, route: StringName = &"local") -> int:
+	var c := target_for(route)
+	if c == null:
+		return 0
 	var take := mini(n, still_needed(item, c))
 	if take <= 0:
 		return 0
@@ -116,10 +135,10 @@ func deliver(item: ItemDef, n: int) -> int:
 
 
 ## Hands over whatever the active contract needs from `inv` (the pockets).
-## Returns how many items went.
+## Returns how many items went (none for a contract that ships by truck).
 func deliver_from(inv: Inventory) -> int:
 	var c := active()
-	if c == null:
+	if c == null or c.route != &"local":
 		return 0
 	var total := 0
 	for a in c.requirements:
@@ -147,6 +166,7 @@ func apply_upgrades(player: Player, gathering: GatherSystem) -> void:
 	player.speed = Player.SPEED * (1.0 + SPEED_PER * upgrades(&"speed"))
 	player.hand_speed = Player.HAND_SPEED * (1.0 + CRAFT_PER * upgrades(&"craft"))
 	gathering.speed = 1.0 + GATHER_PER * upgrades(&"gather")
+	player.inventory.resize_slots(World.POCKET_SLOTS + POCKETS_PER * upgrades(&"pockets"))
 
 
 ## Restores progress from a save.
@@ -180,10 +200,10 @@ func tick(_world: World) -> void:
 		if not b.def.contract_board or b.inventory == null:
 			continue
 		for pair: Array in b.inventory.summary():
-			var n := deliver(pair[0], pair[1])
+			var n := deliver(pair[0], pair[1], &"local")
 			b.inventory.remove(pair[0], n)
 		b.wanted.clear()
-		var c := active()
+		var c := target_for(&"local")
 		if c:
 			for a in c.requirements:
 				b.wanted[a.item.id] = still_needed(a.item, c)

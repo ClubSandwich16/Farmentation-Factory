@@ -57,9 +57,11 @@ var terrain: Terrain
 var fields: FieldGrid
 ## Crops growing on the fields.
 var crops: CropSystem
+## Slots in the farmer's pockets before any upgrade.
+const POCKET_SLOTS := 30
 ## The farmer's inventory ("pockets"): seeds, harvests, gathered resources,
-## crafts. Carried by `player`.
-var pockets := Inventory.new(30)
+## crafts. Carried by `player`. Contract upgrades add slots.
+var pockets := Inventory.new(POCKET_SLOTS)
 ## Money and research points.
 var economy := Economy.new()
 ## Market stalls.
@@ -116,6 +118,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(gathering)
 	research = ResearchSystem.new(data, buildings)
 	research.contracts = contracts
+	trucks.contracts = contracts
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)

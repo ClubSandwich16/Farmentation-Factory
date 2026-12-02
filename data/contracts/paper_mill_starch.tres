@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="2_req"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="3_rew"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="4_cd"]
+[ext_resource type="Resource" path="res://data/contracts/first_starch.tres" id="90_pre"]
+[ext_resource type="Resource" path="res://data/contracts/pig_feed.tres" id="91_pre"]
+
+[sub_resource type="Resource" id="req"]
+script = ExtResource("1_ia")
+item = ExtResource("2_req")
+amount = 100
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("3_rew")
+amount = 50
+
+[resource]
+script = ExtResource("4_cd")
+id = &"paper_mill_starch"
+title = "Starch for the paper mill"
+description = "The paper mill up the valley sizes its paper with starch. They'll collect at your freight depot."
+requirements = Array[ExtResource("1_ia")]([SubResource("req")])
+reward_money = 1600
+reward_points = 70
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre"), ExtResource("91_pre")])
+upgrade = &"speed"
+route = &"truck"

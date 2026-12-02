@@ -80,9 +80,14 @@ func test_all_contracts_done():
 	w.research.unlock_everything()
 	w.economy.money = 1_000_000
 	for c in data.contracts:
+		w.contracts.set_active(c)
 		for a in c.requirements:
-			w.pockets.insert(a.item, a.amount)
+			if c.route == &"local":
+				w.pockets.insert(a.item, a.amount)
+			else:
+				w.contracts.deliver(a.item, a.amount, c.route)
 		w.contracts.deliver_from(w.pockets)
+		assert_true(w.contracts.finished.has(c.id), "%s done" % c.id)
 	assert_null(w.contracts.active())
 	assert_eq(w.contracts.deliver(wheat, 5), 0)
 
@@ -147,3 +152,56 @@ func test_old_linear_saves_load():
 	assert_true(w2.contracts.finished.has(&"first_harvest") and w2.contracts.finished.has(&"flour"))
 	assert_eq(w2.contracts.active().id, &"pig_feed", "the third contract, with its progress")
 	assert_eq(w2.contracts.delivered_to(w2.contracts.active()).get(&"bran"), 4)
+
+
+func test_truck_contracts_refuse_hand_delivery_but_fill_in_the_background():
+	var w := World.new(data)
+	var cs := w.contracts
+	_finish(w, &"first_harvest")
+	_finish(w, &"flour")
+	_finish(w, &"pig_feed")
+	var flour := data.item(&"flour")
+	var truck := cs.contract(&"flour_wholesale")
+	assert_true(cs.is_open(truck))
+	assert_eq(truck.route, &"truck")
+	cs.set_active(truck)
+	w.pockets.insert(flour, 50)
+	assert_eq(cs.deliver_from(w.pockets), 0, "can't carry a truck contract by hand")
+	assert_eq(cs.deliver(flour, 10), 0, "nor through a contract board")
+	# Work on a local contract while trucks fill the truck one.
+	cs.set_active(cs.contract(&"bakery"))
+	assert_eq(cs.target_for(&"truck"), truck, "trucks still find it")
+	assert_eq(cs.target_for(&"local").id, &"bakery")
+	assert_eq(cs.deliver(flour, 30, &"truck"), 30)
+	assert_eq(cs.still_needed(flour, truck), 90)
+	assert_eq(cs.active().id, &"bakery", "the one you chose stays active")
+
+
+func test_bigger_pockets_upgrade_survives_a_save():
+	var w := World.new(data)
+	assert_eq(w.pockets.size(), World.POCKET_SLOTS)
+	_finish(w, &"first_harvest")
+	_finish(w, &"seed_corn")
+	assert_eq(w.pockets.size(), World.POCKET_SLOTS + ContractSystem.POCKETS_PER)
+	# Fill every slot, including the new ones, and reload.
+	w.pockets.clear()
+	var stone := data.item(&"stone")
+	for i in w.pockets.size():
+		w.pockets.items[i] = stone
+		w.pockets.counts[i] = 1
+	var w2 := World.new(data)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w))))
+	assert_true(report.ok, report.error)
+	assert_eq(report.warnings.size(), 0, "nothing lost")
+	assert_eq(w2.pockets.size(), World.POCKET_SLOTS + ContractSystem.POCKETS_PER)
+	assert_eq(w2.pockets.count(stone), w.pockets.size())
+
+
+func test_inventory_resize_never_drops_items():
+	var inv := Inventory.new(5)
+	inv.insert(wheat, 1)
+	inv.items[3] = wheat
+	inv.counts[3] = 2
+	assert_eq(inv.resize_slots(8), 8)
+	assert_eq(inv.resize_slots(2), 4, "keeps slots up to the last used one")
+	assert_eq(inv.count(wheat), 3)

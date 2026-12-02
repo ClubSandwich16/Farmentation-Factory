@@ -41,7 +41,7 @@ id = &"pillar_of_the_village"
 title = "Pillar of the village"
 description = "Finish every contract."
 goal = &"contracts"
-amount = 7
+amount = 10
 
 [sub_resource type="Resource" id="Ach_5"]
 script = ExtResource("1_ach")

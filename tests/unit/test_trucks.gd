@@ -155,3 +155,49 @@ func test_trucks_survive_save_and_load():
 	for i in SimClock.TICK_RATE * 15:
 		w2.step()
 	assert_gt(w2.buildings.building_at(Vector2i(13, 7)).inventory.count(data.item(&"corn")), 0, "kept going after loading")
+
+
+## A truck stop at the west end of a road and a freight depot at the east end.
+func _depot_route() -> Array:
+	_road(Vector2i(0, 2), Vector2i(12, 2))
+	var home := _stop(Vector2i(0, 0))
+	var depot := w.buildings.place(data.building(&"freight_depot"), Vector2i(11, 0), Facing.NORTH)
+	w.trucks.set_destination(home, depot)
+	return [home, depot]
+
+
+func _open_truck_contract() -> ContractDef:
+	for id: StringName in [&"first_harvest", &"flour", &"pig_feed"]:
+		var c := w.contracts.contract(id)
+		w.contracts.set_active(c)
+		for a in c.requirements:
+			w.pockets.insert(a.item, a.amount)
+		w.contracts.deliver_from(w.pockets)
+	return w.contracts.contract(&"flour_wholesale")
+
+
+func test_trucks_deliver_to_a_freight_depot_for_the_truck_contract():
+	var c := _open_truck_contract()
+	var s := _depot_route()
+	var flour := data.item(&"flour")
+	var wheat := data.item(&"wheat")
+	s[0].inventory.insert(flour, 150)
+	s[0].inventory.insert(wheat, 30)
+	assert_null(w.trucks.add_truck(s[1]), "no trucks are based at a depot")
+	assert_not_null(w.trucks.add_truck(s[0]))
+	var money := w.economy.money
+	_run(200.0)
+	assert_true(w.contracts.finished.has(c.id), "trucks carried 120 flour to the depot")
+	assert_gt(w.economy.money, money, "the buyer paid")
+	assert_eq(s[0].inventory.count(wheat), 30, "wheat was never loaded: the buyer doesn't want it")
+	assert_eq(s[0].inventory.count(flour) + w.trucks.trucks[0].cargo.count(flour), 30, "only what was needed left home")
+
+
+func test_depot_takes_nothing_without_a_truck_contract():
+	var s := _depot_route()
+	var flour := data.item(&"flour")
+	s[0].inventory.insert(flour, 20)
+	w.trucks.add_truck(s[0])
+	_run(30.0)
+	assert_eq(s[0].inventory.count(flour), 20, "nothing loaded for a depot with no buyer")
+	assert_eq(w.trucks.trucks[0].state, TruckSystem.State.LOADING)

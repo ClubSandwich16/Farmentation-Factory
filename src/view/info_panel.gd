@@ -100,7 +100,7 @@ func _on_action() -> void:
 			var item := _world.data.item(item_id)
 			while _world.pockets.count(item) > 0 and Storage.put(b, item):
 				_world.pockets.remove(item, 1)
-	elif b.def.truck_stop:
+	elif b.def.truck_stop and not b.def.freight_depot:
 		_world.trucks.add_truck(b)
 
 
@@ -178,7 +178,7 @@ func _options_for(b: PlacedBuilding) -> Array:
 		for c in _world.data.crops:
 			out.append([c.display_name, c])
 		return ["Plants", out]
-	if b.def.truck_stop:
+	if b.def.truck_stop and not b.def.freight_depot:
 		out.append(["Nowhere (wait)", &"none"])
 		for st in _world.trucks.stops():
 			if st != b:
@@ -224,8 +224,9 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or (b.machine != null and b.machine.contaminated)
-	_action2.visible = b.def.truck_stop
+	var trucks_based := b.def.truck_stop and not b.def.freight_depot
+	_action.visible = b.def.contract_board or trucks_based or b.def.lab or (b.machine != null and b.machine.contaminated)
+	_action2.visible = trucks_based
 	_action.disabled = false
 	_action2.disabled = false
 	if b.machine and b.machine.contaminated:

@@ -9,6 +9,11 @@ extends SimSystem
 ## runs dry), drives the shortest road path to the destination, unloads until
 ## empty (or the stop is full), and drives back. Trucks don't block each
 ## other yet.
+##
+## A freight depot is a destination only: what a truck unloads there goes to
+## the open contract that ships by truck (ContractSystem.target_for). Trucks
+## headed for a depot load only what that contract still needs, and put
+## anything else back at home.
 
 ## Emitted when a truck is added or removed.
 signal trucks_changed
@@ -55,6 +60,8 @@ class Truck:
 var trucks: Array[Truck] = []
 
 var _grid: BuildingGrid
+## Where freight depot deliveries go (set by World).
+var contracts: ContractSystem
 
 
 func _init(grid: BuildingGrid) -> void:
@@ -133,7 +140,7 @@ func trucks_of(stop: PlacedBuilding) -> Array[Truck]:
 
 ## Adds a truck at `home` (it must touch a road). Returns it, or null.
 func add_truck(home: PlacedBuilding) -> Truck:
-	if not home.def.truck_stop or trucks_of(home).size() >= MAX_PER_STOP:
+	if not home.def.truck_stop or home.def.freight_depot or trucks_of(home).size() >= MAX_PER_STOP:
 		return null
 	var road: Variant = road_tile_of(home)
 	if road == null:
@@ -187,7 +194,7 @@ func find_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 func tick(_world: World) -> void:
 	for t in trucks.duplicate():
 		var home: PlacedBuilding = _grid.buildings.get(t.home_uid)
-		if home == null or not home.def.truck_stop:
+		if home == null or not home.def.truck_stop or home.def.freight_depot:
 			remove_truck(t)  # Its home was demolished.
 			continue
 		match t.state:
@@ -209,27 +216,96 @@ func tick(_world: World) -> void:
 ## Loading at home or unloading at the destination.
 func _at_stop(t: Truck, stop: PlacedBuilding, loading: bool) -> void:
 	t.transfer += TRANSFER_RATE * SimClock.TICK_SECONDS
+	var home: PlacedBuilding = _grid.buildings.get(t.home_uid)
+	var dest := destination_of(home)
+	var for_depot := dest != null and dest.def.freight_depot
 	var moved := false
 	while t.transfer >= 1.0:
 		t.transfer -= 1.0
-		var from := stop.inventory if loading else t.cargo
-		var to := t.cargo if loading else stop.inventory
-		var item := _first_movable(from, to)
-		if item == null:
-			break
-		from.remove(item, 1)
-		to.insert(item, 1)
+		if not loading and stop.def.freight_depot:
+			var sold := _first_deliverable(t.cargo)
+			if sold == null:
+				break
+			t.cargo.remove(sold, 1)
+			contracts.deliver(sold, 1, &"truck")
+		elif loading and for_depot:
+			# Put back what the depot's contract doesn't want, then load what it does.
+			var spare := _first_unwanted(t.cargo, stop.inventory)
+			if spare:
+				t.cargo.remove(spare, 1)
+				stop.inventory.insert(spare, 1)
+			else:
+				var want := _first_wanted(stop.inventory, t.cargo)
+				if want == null:
+					break
+				stop.inventory.remove(want, 1)
+				t.cargo.insert(want, 1)
+		else:
+			var from := stop.inventory if loading else t.cargo
+			var to := t.cargo if loading else stop.inventory
+			var item := _first_movable(from, to)
+			if item == null:
+				break
+			from.remove(item, 1)
+			to.insert(item, 1)
 		moved = true
 	t.idle = 0 if moved else t.idle + 1
-	var home: PlacedBuilding = _grid.buildings.get(t.home_uid)
 	if loading:
-		var dest := destination_of(home)
 		var full := t.cargo.used_slots() >= t.cargo.size() and _first_movable(stop.inventory, t.cargo) == null
+		if for_depot:
+			full = t.cargo.total() > 0 and _first_unwanted(t.cargo, stop.inventory) == null and (full or _covers_contract(t.cargo))
 		if dest and (full or (t.idle >= PATIENCE and t.cargo.total() > 0)):
 			depart(t, home, State.TO_DEST)
 	else:
 		if t.cargo.total() == 0 or t.idle >= PATIENCE:
 			depart(t, home, State.TO_HOME)
+
+
+## How many more of `item` the truck contract wants than `cargo` already holds
+## (negative when the cargo holds more than it wants).
+func _still_wanted(item: ItemDef, cargo: Inventory) -> int:
+	var c := contracts.target_for(&"truck") if contracts else null
+	return (contracts.still_needed(item, c) if c else 0) - cargo.count(item)
+
+
+## True if `cargo` already holds everything the truck contract still needs.
+func _covers_contract(cargo: Inventory) -> bool:
+	var c := contracts.target_for(&"truck") if contracts else null
+	if c == null:
+		return true
+	for a in c.requirements:
+		if _still_wanted(a.item, cargo) > 0:
+			return false
+	return true
+
+
+## An item at the stop that the truck contract still wants and fits in `cargo`.
+func _first_wanted(from: Inventory, cargo: Inventory) -> ItemDef:
+	for pair: Array in from.summary():
+		if cargo.space_for(pair[0]) > 0 and _still_wanted(pair[0], cargo) > 0:
+			return pair[0]
+	return null
+
+
+## An item in `cargo` beyond what the truck contract wants that fits back at home.
+func _first_unwanted(cargo: Inventory, home_inv: Inventory) -> ItemDef:
+	for pair: Array in cargo.summary():
+		if _still_wanted(pair[0], cargo) < 0 and home_inv.space_for(pair[0]) > 0:
+			return pair[0]
+	return null
+
+
+## An item in `cargo` that the truck contract will take right now.
+func _first_deliverable(cargo: Inventory) -> ItemDef:
+	if contracts == null:
+		return null
+	var c := contracts.target_for(&"truck")
+	if c == null:
+		return null
+	for pair: Array in cargo.summary():
+		if contracts.still_needed(pair[0], c) > 0:
+			return pair[0]
+	return null
 
 
 static func _first_movable(from: Inventory, to: Inventory) -> ItemDef:

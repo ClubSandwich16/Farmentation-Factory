@@ -20,14 +20,21 @@ var panel: InfoPanel
 func setup(world: World) -> void:
 	_world = world
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var rows := ceili(world.pockets.size() / float(COLUMNS))
+	_fit()
+	position = Vector2(16, get_viewport_rect().size.y - size.y - 140)
+
+
+## Sizes the bar to the number of pocket slots (upgrades add rows).
+func _fit() -> void:
+	var rows := ceili(_world.pockets.size() / float(COLUMNS))
 	custom_minimum_size = Vector2(COLUMNS * (SLOT + GAP), rows * (SLOT + GAP) + 18)
 	size = custom_minimum_size
-	position = Vector2(16, get_viewport_rect().size.y - size.y - 140)
 
 
 func _process(_delta: float) -> void:
 	if _world:
+		if size.y != ceili(_world.pockets.size() / float(COLUMNS)) * (SLOT + GAP) + 18:
+			_fit()
 		position.y = get_viewport_rect().size.y - size.y - 140
 		queue_redraw()
 
