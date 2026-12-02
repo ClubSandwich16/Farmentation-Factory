@@ -82,6 +82,13 @@ class Animal:
 
 ## 0 = no threats, 1 = normal (see the presets).
 var level := OFF
+## Each kind of threat can be switched off on its own.
+var pests_on := true
+var wildlife_on := true
+var contamination_on := true
+
+const LEVEL_NAMES: Array[String] = ["Off", "Cozy", "Normal", "Harsh"]
+const LEVELS: Array[float] = [OFF, COZY, NORMAL, HARSH]
 var animals: Array[Animal] = []
 var rng := RandomNumberGenerator.new()
 ## Alerts already given (each kind once per game).
@@ -111,6 +118,55 @@ func enabled() -> bool:
 	return level > 0.0
 
 
+## Sets the difficulty. Off clears every pest, animal and contamination.
+func set_level(v: float) -> void:
+	level = maxf(0.0, v)
+	if level <= 0.0:
+		_clear_all()
+
+
+## Switches one kind of threat on or off (&"pests", &"wildlife",
+## &"contamination"). Switching one off clears what it had done.
+func set_kind(kind: StringName, on: bool) -> void:
+	match kind:
+		&"pests":
+			pests_on = on
+		&"wildlife":
+			wildlife_on = on
+		&"contamination":
+			contamination_on = on
+	if not on:
+		_clear(kind)
+
+
+## The preset name nearest to `level`, e.g. "Normal".
+func level_name() -> String:
+	var best := 0
+	for i in LEVELS.size():
+		if absf(LEVELS[i] - level) < absf(LEVELS[best] - level):
+			best = i
+	return LEVEL_NAMES[best]
+
+
+func _clear_all() -> void:
+	for k in [&"pests", &"wildlife", &"contamination"]:
+		_clear(k)
+
+
+func _clear(kind: StringName) -> void:
+	match kind:
+		&"pests":
+			if not _crops.pests.is_empty():
+				_crops.pests.clear()
+				_crops.changed.emit()
+		&"wildlife":
+			animals.clear()
+		&"contamination":
+			for b: PlacedBuilding in _grid.buildings.values():
+				if b.machine and b.machine.contaminated:
+					b.machine.contaminated = false
+
+
 ## Cleans a contaminated (or any) machine.
 func clean(b: PlacedBuilding) -> void:
 	if b.machine:
@@ -132,9 +188,9 @@ func tick(world: World) -> void:
 		if not animals.is_empty():
 			animals.clear()
 		return
-	if world.tick % PEST_EVERY == 0:
+	if pests_on and world.tick % PEST_EVERY == 0:
 		_roll_pests(Calendar.season(world.tick))
-	if world.tick % WILD_EVERY == 0:
+	if wildlife_on and world.tick % WILD_EVERY == 0:
 		_roll_wildlife()
 	if world.tick % TURRET_EVERY == 0:
 		_fire_turrets()
@@ -351,7 +407,7 @@ func _crops_near(tile: Vector2i, radius: int, n: int) -> Array:
 
 
 func _on_crafted(b: PlacedBuilding) -> void:
-	if not enabled() or b.def.contamination_risk <= 0.0:
+	if not enabled() or not contamination_on or b.def.contamination_risk <= 0.0:
 		return
 	var age := 1.0 + b.machine.crafts_since_clean / 40.0
 	if rng.randf() < CONTAMINATION_CHANCE * b.def.contamination_risk * level * age:

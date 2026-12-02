@@ -415,7 +415,7 @@ static func _threats_to_data(world: World) -> Dictionary:
 		animals.append({"kind": String(a.kind), "x": snappedf(a.position.x, 0.01), "y": snappedf(a.position.y, 0.01),
 			"tx": a.target.x, "ty": a.target.y, "state": a.state, "meals": a.meals,
 			"hx": snappedf(a.home.x, 0.01), "hy": snappedf(a.home.y, 0.01)})
-	return {"level": th.level, "pests": pests, "animals": animals, "warned": th.warned.keys().map(func(k: StringName) -> String: return String(k))}
+	return {"level": th.level, "kinds": [th.pests_on, th.wildlife_on, th.contamination_on], "pests": pests, "animals": animals, "warned": th.warned.keys().map(func(k: StringName) -> String: return String(k))}
 
 
 static func _load_threats(world: World, raw: Variant) -> void:
@@ -424,11 +424,18 @@ static func _load_threats(world: World, raw: Variant) -> void:
 	th.warned.clear()
 	world.crops.pests.clear()
 	th.level = 0.0
+	th.pests_on = true
+	th.wildlife_on = true
+	th.contamination_on = true
 	if not raw is Dictionary:
 		return
 	var d: Dictionary = raw
 	var lv: Variant = d.get("level")
 	th.level = clampf(float(lv), 0.0, 3.0) if lv is float or lv is int else 0.0
+	var kinds: Variant = d.get("kinds")
+	th.pests_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[0] == false)
+	th.wildlife_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[1] == false)
+	th.contamination_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[2] == false)
 	var pests: Variant = d.get("pests", [])
 	if pests is Array:
 		for p: Variant in pests:

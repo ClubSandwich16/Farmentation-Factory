@@ -33,6 +33,7 @@ extends Node2D
 @onready var _train_panel: TrainPanel = $UI/TrainPanel
 @onready var _research_panel: ResearchPanel = $UI/ResearchPanel
 @onready var _threat_view: ThreatView = $Threats
+@onready var _settings: SettingsPanel = $UI/SettingsPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -57,6 +58,18 @@ func _ready() -> void:
 	# New games have threats at normal (difficulty settings come later).
 	world.threats.level = ThreatSystem.NORMAL
 	world.threats.alert.connect(func(text: String) -> void: _toast.say(text, true))
+	_settings.setup(world)
+	# A ⚙ button under the minimap opens the settings.
+	var gear := Button.new()
+	gear.text = "⚙ Settings (F1)"
+	gear.focus_mode = Control.FOCUS_NONE
+	gear.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	gear.offset_left = -16 - 140
+	gear.offset_right = -16
+	gear.offset_top = 252
+	gear.offset_bottom = 282
+	gear.pressed.connect(_settings.toggle)
+	$UI.add_child(gear)
 	_build.locked.connect(func(def: BuildingDef, needs: ResearchDef) -> void:
 		_toast.say("%s needs research: %s (press T)" % [def.display_name, needs.display_name], true))
 	world.research.researched.connect(func(r: ResearchDef) -> void:
@@ -103,6 +116,9 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("craft_menu"):
 		_crafting.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("settings_menu"):
+		_settings.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("research_menu"):
 		_research_panel.toggle()

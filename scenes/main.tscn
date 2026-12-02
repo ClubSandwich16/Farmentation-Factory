@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3]
+[gd_scene load_steps=36 format=3]
 
 [ext_resource type="Script" path="res://src/view/ground_view.gd" id="1_ground"]
 [ext_resource type="Script" path="res://src/view/camera_controller.gd" id="2_camera"]
@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://src/view/train_panel.gd" id="32_trainpanel"]
 [ext_resource type="Script" path="res://src/view/research_panel.gd" id="33_research"]
 [ext_resource type="Script" path="res://src/view/threat_view.gd" id="34_threats"]
+[ext_resource type="Script" path="res://src/view/settings_panel.gd" id="35_settings"]
 
 [node name="Main" type="Node2D"]
 script = ExtResource("4_main")
@@ -202,3 +203,6 @@ script = ExtResource("32_trainpanel")
 
 [node name="ResearchPanel" type="PanelContainer" parent="UI"]
 script = ExtResource("33_research")
+
+[node name="SettingsPanel" type="PanelContainer" parent="UI"]
+script = ExtResource("35_settings")

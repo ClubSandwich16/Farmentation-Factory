@@ -174,3 +174,50 @@ func test_older_saves_have_threats_off():
 	w2.threats.level = 1.0
 	assert_true(SaveGame.load_into(w2, d).ok)
 	assert_eq(w2.threats.level, 0.0)
+
+
+func test_difficulty_off_clears_everything():
+	_field(Vector2i(0, 0), 6)
+	_field(Vector2i(10, 0), 6)
+	w.threats.set_level(ThreatSystem.NORMAL)
+	w.crops.pests[Vector2i(1, 1)] = true
+	w.threats.level = 50.0
+	w.threats._roll_wildlife()
+	var tank := w.buildings.place(data.building(&"steep_tank"), Vector2i(30, 0), Facing.EAST)
+	tank.machine.contaminated = true
+	w.threats.set_level(ThreatSystem.OFF)
+	assert_true(w.crops.pests.is_empty())
+	assert_true(w.threats.animals.is_empty())
+	assert_false(tank.machine.contaminated)
+	assert_eq(w.threats.level_name(), "Off")
+
+
+func test_kinds_switch_off_one_at_a_time():
+	_field(Vector2i(0, 0), 10)
+	w.threats.set_level(ThreatSystem.HARSH)
+	w.threats.set_kind(&"pests", false)
+	w.tick = SUMMER
+	_run(ThreatSystem.PEST_EVERY * 30)
+	assert_true(w.crops.pests.is_empty(), "pests off")
+	w.threats.set_kind(&"pests", true)
+	_run(ThreatSystem.PEST_EVERY * 30)
+	assert_false(w.crops.pests.is_empty(), "pests back on")
+	w.threats.set_kind(&"pests", false)
+	assert_true(w.crops.pests.is_empty(), "and cleared when switched off")
+
+
+func test_level_names():
+	w.threats.set_level(ThreatSystem.COZY)
+	assert_eq(w.threats.level_name(), "Cozy")
+	w.threats.set_level(ThreatSystem.HARSH)
+	assert_eq(w.threats.level_name(), "Harsh")
+
+
+func test_difficulty_settings_are_saved():
+	w.threats.set_level(ThreatSystem.COZY)
+	w.threats.set_kind(&"wildlife", false)
+	var w2 := World.new(data, 1)
+	assert_true(SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w)))).ok)
+	assert_eq(w2.threats.level, ThreatSystem.COZY)
+	assert_false(w2.threats.wildlife_on)
+	assert_true(w2.threats.pests_on)

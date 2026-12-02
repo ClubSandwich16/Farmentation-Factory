@@ -121,6 +121,10 @@
   re-arms after 30 s). Scare turret (fires blanks at animals within 7 tiles; they run home). Sprayer
   (2 water/s through pipes; clears pests within 3 tiles and keeps them off). Sprayer and turret need the
   new Crop protection research (after Pipes); fence and trap are available from the start. 7 new tests.
+- Difficulty settings (M6): Settings panel (F1, or the ⚙ Settings button under the map) with Off / Cozy /
+  Normal / Harsh and separate switches for pests, wildlife and contamination. Turning anything off
+  clears it at once. Saved with the game. 4 new tests.
+- M6 Threats and research complete.
 
 ## 2026-12-01
 

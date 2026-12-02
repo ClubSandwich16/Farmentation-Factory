@@ -391,3 +391,12 @@ along pipes, pests destroying crops) or gentler?
   for bigger creatures near polluted land, as the doc says?
 - **Gate:** the farmer is blocked by fences like any building, so there's a **Gate** piece: you walk
   through it, animals don't. Put one in each fence to get to your fields.
+
+## 16. Difficulty settings, including threats off (M6 is done)
+
+**Try it:** press **F1** (or *⚙ Settings* under the map). Pick **Off / Cozy / Normal / Harsh**, or
+untick pests, wildlife or contamination one at a time. Turning something off clears it straight away
+(pests vanish, animals go, contaminated machines come clean). The choice is saved with the game.
+
+**M6 Threats and research is complete.** Next is M7, the Steam demo: art pass, sound, main menu,
+tutorial, GodotSteam and export builds. The main menu task will move difficulty into new-game options.
