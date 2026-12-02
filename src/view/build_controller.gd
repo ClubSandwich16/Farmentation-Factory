@@ -10,6 +10,8 @@ extends Node2D
 ## hold the left button on trees, stone or clay to gather them.
 
 ## Emitted when the chosen building changes; `def` is null when none.
+## Emitted when the player tries to crank a machine from too far away.
+signal crank_too_far
 signal selection_changed(def: BuildingDef)
 ## Emitted when the hoe is picked up or put away.
 signal hoe_changed(active: bool)
@@ -36,12 +38,15 @@ const TUNNEL := Color(1.0, 0.85, 0.4, 0.45)
 const TUNNEL_PREVIEW := Color(0.6, 1.0, 0.6, 0.8)
 ## A right click that moves less than this (screen px) removes; more is a pan.
 const CLICK_SLOP := 6.0
+## How close (tiles from its middle) the farmer must stand to crank a machine.
+const CRANK_REACH := 2.5
 ## Seconds between items picked off a belt while F is held.
 const PICKUP_EVERY := 0.12
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
 var _pickup_wait := 0.0
+var _crank_warned := false
 ## What number keys 1-9 pick: the building menu's current tab.
 var quick_list: Array[BuildingDef] = []
 ## True while the hoe is in hand (tills fields instead of building).
@@ -139,6 +144,7 @@ func _ghost_facing() -> int:
 
 func _process(delta: float) -> void:
 	_pick_up_from_belt(delta)
+	_crank()
 	var tile := TileGrid.world_to_tile(get_global_mouse_position())
 	if tile != _cursor_tile:
 		_cursor_tile = tile
@@ -261,6 +267,22 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 				else:
 					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
+
+
+## Holding G next to a machine that needs turning cranks it by hand.
+func _crank() -> void:
+	if _world == null or selected or hoe or planter or not Input.is_physical_key_pressed(KEY_G):
+		return
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null or b.def.power_use <= 0.0:
+		return
+	if _world.player.position.distance_to(Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * TileGrid.TILE_SIZE).get_center()) > CRANK_REACH * TileGrid.TILE_SIZE:
+		if not _crank_warned:
+			_crank_warned = true
+			crank_too_far.emit()
+		return
+	_crank_warned = false
+	_world.power.crank(b)
 
 
 ## Holding F over a belt (nothing in hand) picks its items up, a few a second.

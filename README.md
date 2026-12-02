@@ -17,6 +17,7 @@ Controls so far:
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
 | Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Storage), then 1–9 or click |
 | Rotate | R (Shift+R turns the other way); with nothing in hand, R turns the building under the cursor |
+| Crank a hand mill | Hold G while hovering it, standing right next to it; or power it with a Water wheel + Drive shafts (Production tab) |
 | Pick items off a belt | Hold F over it with nothing in hand (removing a belt or building also gives back its items) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |

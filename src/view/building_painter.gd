@@ -156,6 +156,17 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 3.0)
 				ci.draw_line(c, c + d * short * 0.22, dark, 2.0)
 			draw_chevron(ci, c + fwd * short * 0.3, facing, dark, 4.0)
+		&"water_wheel":
+			# A trough on the water side; the turning wheel is drawn by PowerView.
+			var sd2 := Vector2(-fwd.y, fwd.x) * short * 0.42
+			var back2 := c - fwd * short * 0.3
+			ci.draw_line(back2 - sd2, back2 + sd2, Color(0.35, 0.55, 0.75) * tint, 4.0)
+			if ghost:
+				PowerView.draw_wheel(ci, c, short * 0.4, 0.0, def.color * tint)
+		&"shaft":
+			# A bearing block; the rods between joined parts are drawn by PowerView.
+			ci.draw_circle(c, short * 0.16, dark)
+			ci.draw_circle(c, short * 0.08, light)
 		&"water_pump":
 			# Intake grate on the back (water side), outlet on the front.
 			var back_edge := c - fwd * short * 0.3

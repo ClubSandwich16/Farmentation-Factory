@@ -53,6 +53,11 @@ func _process(_delta: float) -> void:
 		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))
 		lines.append("Click it to send trucks somewhere")
+	elif b.def.power_role == &"wheel":
+		lines.append("Turning: gives %s power to shafts and machines it touches" % str(b.def.power_output) if _world.power.wheel_turns(b) else "Still: its back must face water")
+	elif b.def.power_role == &"shaft":
+		var net := _world.power.network_of(b)
+		lines.append("Carries turning power: %s given, %s used" % [str(snappedf(net.supply, 0.1)), str(snappedf(net.demand, 0.1))] if net else "Carries turning power between wheels and machines")
 	elif b.def.fluid_role == &"sprayer":
 		lines.append("Uses %s water/s to keep pests off crops within %d tiles" % [str(b.def.fluid_rate), b.def.defense_radius])
 		lines.append("Spraying" if b.phase == 1 else "Dry: connect it to water")
@@ -122,6 +127,9 @@ func _process(_delta: float) -> void:
 			lines.append("Waiting for ingredients")
 		if b.machine.contaminated:
 			lines.append("Contaminated! Click it and press Clean")
+		var pl := power_line(_world, b)
+		if pl != "":
+			lines.append(pl)
 		lines.append("In: " + _contents(b.machine.input))
 		lines.append("Out: " + _contents(b.machine.output))
 		lines.append_array(FluidInfo.machine_lines(_world, b))
@@ -216,3 +224,16 @@ static func _contents(inv: Inventory) -> String:
 	for pair: Array in inv.summary():
 		parts.append("%s × %d" % [pair[0].display_name, pair[1]])
 	return "empty" if parts.is_empty() else ", ".join(parts)
+
+
+## A line on a machine's power, or "" for machines that need none.
+static func power_line(world: World, b: PlacedBuilding) -> String:
+	if b.def.power_use <= 0.0:
+		return ""
+	if world.power.is_cranked(b):
+		return "Cranking by hand"
+	var net := world.power.network_of(b)
+	var f := world.power.factor(b)
+	if net == null or net.supply <= 0.0:
+		return "Needs turning: hold G next to it, or join it to a water wheel with drive shafts"
+	return "Water power: %d%% speed (%s given, %s wanted)" % [roundi(f * 100), str(snappedf(net.supply, 0.1)), str(snappedf(maxf(net.demand, b.def.power_use), 0.1))]

@@ -95,9 +95,14 @@ func _ready() -> void:
 	_build.building_clicked.connect(func(b: PlacedBuilding) -> void:
 		if b:
 			_train_panel.close_panel())
+	_build.crank_too_far.connect(func() -> void: _toast.say("Stand right next to it to crank (G)", true))
 	_build.out_of_reach.connect(func() -> void: _toast.say("Too far away: walk closer (WASD)", true))
 	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))
 	_buildings_view.setup(world)
+	var power_view := PowerView.new()
+	add_child(power_view)
+	move_child(power_view, _buildings_view.get_index() + 1)
+	power_view.setup(world)
 	_build.setup(world)
 	_toolbar.research = world.research
 	_toolbar.setup(world.data)

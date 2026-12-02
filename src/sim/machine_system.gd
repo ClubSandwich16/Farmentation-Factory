@@ -22,6 +22,10 @@ var _machines: Array[PlacedBuilding] = []
 var _dirty := true
 
 
+## Shaft power (machines with power_use need it to work).
+var power: PowerSystem
+
+
 func _init(grid: BuildingGrid, data: GameData, fluids: FluidSystem = null) -> void:
 	_grid = grid
 	_data = data
@@ -105,7 +109,10 @@ func _step(b: PlacedBuilding) -> void:
 			m.fluid_in = maxf(0.0, m.fluid_in - fin.amount)
 		m.crafting = true
 		m.progress = 0
-	m.progress += roundi(b.def.crafting_speed * 1000.0)
+	var pf := power.factor(b) if power else 1.0
+	if pf <= 0.0:
+		return
+	m.progress += roundi(b.def.crafting_speed * 1000.0 * pf)
 	if m.progress >= r.ticks() * 1000:
 		for a in r.outputs:
 			m.output.insert(a.item, a.amount)

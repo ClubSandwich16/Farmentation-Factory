@@ -251,6 +251,9 @@ func _refresh() -> void:
 		var r := _world.machines.recipe_for(b)
 		lines.append(r.describe() if r else "No recipe")
 		lines.append("Speed %sx" % str(b.def.crafting_speed))
+		var pl := BuildingInfo.power_line(_world, b)
+		if pl != "":
+			lines.append(pl)
 		_bar.visible = true
 		_bar.value = b.machine.fraction(b.def.crafting_speed)
 		if b.machine.crafting:

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="TutorialDef" load_steps=17 format=3]
+[gd_resource type="Resource" script_class="TutorialDef" load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://src/sim/tutorial_step_def.gd" id="1_step"]
 [ext_resource type="Script" path="res://src/sim/tutorial_def.gd" id="2_tut"]
@@ -92,8 +92,7 @@ amount = 1
 script = ExtResource("1_step")
 id = &"feed"
 title = "Feed the mill"
-text = "Click the mill and press Put ingredients in from pockets. It works on its own while you do other things; Take out to pockets collects the flour and bran.
-The next contract wants 30 flour."
+text = "Click the mill and press Put ingredients in from pockets. Then stand next to it and hold G to crank it round. Take out to pockets collects the flour and bran."
 goal = &"item"
 target = &"flour"
 amount = 3
@@ -134,6 +133,15 @@ Have fun building your empire!"
 goal = &"end"
 amount = 1
 
+[sub_resource type="Resource" id="Step_14"]
+script = ExtResource("1_step")
+id = &"wheel"
+title = "Water power"
+text = "Cranking gets tiring. Build a Water wheel (Production tab) on a river bank with its back to the water, then lay Drive shafts from it to the mill. The rods turn when it works.\nThe next contract wants 30 flour."
+goal = &"building"
+target = &"water_wheel"
+amount = 1
+
 [resource]
 script = ExtResource("2_tut")
-steps = Array[ExtResource("1_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4"), SubResource("Step_5"), SubResource("Step_6"), SubResource("Step_7"), SubResource("Step_8"), SubResource("Step_9"), SubResource("Step_10"), SubResource("Step_11"), SubResource("Step_12"), SubResource("Step_13")])
+steps = Array[ExtResource("1_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4"), SubResource("Step_5"), SubResource("Step_6"), SubResource("Step_7"), SubResource("Step_8"), SubResource("Step_9"), SubResource("Step_14"), SubResource("Step_10"), SubResource("Step_11"), SubResource("Step_12"), SubResource("Step_13")])

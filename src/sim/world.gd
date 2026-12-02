@@ -37,6 +37,8 @@ var trains: TrainSystem
 var threats: ThreatSystem
 ## Technologies, labs and what's unlocked.
 var research: ResearchSystem
+## Shaft power: water wheels, drive shafts, cranking.
+var power: PowerSystem
 ## The new-player tutorial.
 var tutorial: TutorialSystem
 ## Achievement checks (unlocks are kept outside saves).
@@ -72,7 +74,10 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	inserters = InserterSystem.new(buildings, belts)
 	add_system(inserters)
 	fluids = FluidSystem.new(buildings, terrain, fields)
+	power = PowerSystem.new(buildings, terrain)
+	add_system(power)
 	machines = MachineSystem.new(buildings, data, fluids)
+	machines.power = power
 	add_system(machines)
 	add_system(fields)
 	crops = CropSystem.new(fields)
@@ -138,8 +143,9 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 	for tile in BuildingGrid.footprint_tiles(origin, def.footprint(facing if def.rotatable else Facing.NORTH)):
 		if fields.has(tile) or not terrain.can_build(tile):
 			return false
-	if def.fluid_role == &"water_pump" and terrain.ground_at(origin - Facing.to_vector(facing)) != Terrain.Ground.WATER:
-		return false  # Water pumps stand on the shore with their back to the water.
+	if (def.fluid_role == &"water_pump" or def.power_role == &"wheel") \
+			and terrain.ground_at(origin - Facing.to_vector(facing)) != Terrain.Ground.WATER:
+		return false  # Water pumps and wheels stand on the shore with their back to the water.
 	return true
 
 

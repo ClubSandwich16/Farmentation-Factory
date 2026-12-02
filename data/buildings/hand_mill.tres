@@ -12,3 +12,4 @@ category = &"production"
 look = &"millstone"
 crafting_categories = Array[StringName]([&"milling"])
 crafting_speed = 0.5
+power_use = 1.0

@@ -36,9 +36,28 @@ the **Farming** tab. Your old saves load fine: any fences/traps in them are drop
 
 **Try it:** F1 settings now only has *Pests in crops* and *Contamination* switches.
 
+## 5. The hand mill needs turning (water wheel and shafts)
+
+The hand mill no longer works on its own. Two ways to turn it:
+
+- **Crank it:** stand right next to it, hover it and **hold G**. A yellow arrow circles it while you crank.
+- **Water power:** build a **Water wheel** (Production tab) on a river or lake shore with its **back to
+  the water** (R to turn it before placing; it won't place otherwise). Lay **Drive shafts** from the wheel
+  to the mill. The rods show sliding marks and the wheel spins when it's working.
+
+Numbers: a wheel gives **2**, a hand mill uses **1**, so one wheel runs two mills at full speed; a third
+mill makes all three slow to 2/3. Two mills touching don't pass power to each other: use shafts.
+Hover a mill or shaft to see how it's powered.
+
+**Try it:** New game, find water near the start (M for the map), build wheel → shafts → mill, put wheat in.
+
+**Your call:** "turning line": I called it a *drive shaft*. Should it be something else (line shaft,
+belt drive)? Should later machines (the grinder, wet mill) also need shaft power, or move on to
+something like steam or electricity?
+
 ## What's next in M8 (bigger ones, need some design first)
 
-- Hand mill needs power (you crank it, or a water wheel); dragging items into machines.
+- Dragging items into machines.
 - Irrigation trenches for early watering.
 - A contracts map on its own key, with branching contracts that unlock tech, items and farmer upgrades.
   (Tab is taken by the build menu tabs; I'd suggest **C** for contracts.)

@@ -16,6 +16,12 @@
   the sprayer moves to the Farming tab (still needs Crop protection research). The Scarecrow achievement
   is now Pest control (build a sprayer). Save format 21: older saves drop those buildings and animals
   quietly and keep the pests/contamination switches.
+- Shaft power (M8): the hand mill no longer runs by itself (`power_use`). Hold **G** next to it to crank
+  it, or build a **Water wheel** (Production tab, back to the water) and join it with **Drive shafts**.
+  Wheels, shafts and powered machines that touch form a network (`PowerSystem`); a wheel gives 2, a hand
+  mill uses 1, and too many machines share what there is (they slow down). Machines side by side don't
+  drive each other. Rods turn and wheels spin while powered (`PowerView`); a turning arrow shows cranking.
+  Building info says how a machine is powered. Tutorial: crank step and a new Water power step. 4 new tests.
 
 ## 2026-12-01 (evening session)
 
