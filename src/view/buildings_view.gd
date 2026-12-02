@@ -14,6 +14,7 @@ func setup(world: World) -> void:
 	_grid = world.buildings
 	_belts = world.belts
 	_grid.changed.connect(queue_redraw)
+	world.trenches.changed.connect(queue_redraw)
 	queue_redraw()
 
 
@@ -38,6 +39,14 @@ func _draw() -> void:
 				if n and (n.def.defense == &"fence" or n.def.defense == &"gate"):
 					mask |= 1 << f
 			BuildingPainter.draw_fence(self, rect, mask, b.def.color)
+			continue
+		if b.def.trench:
+			var tmask := 0
+			for f in 4:
+				var nt := b.origin + Facing.to_vector(f)
+				if _world.trenches.is_trench(nt) or _world.terrain.ground_at(nt) == Terrain.Ground.WATER:
+					tmask |= 1 << f
+			BuildingPainter.draw_trench(self, rect, tmask, _world.trenches.is_wet(b.origin), b.def.color)
 			continue
 		if b.def.rail:
 			BuildingPainter.draw_rail(self, rect, _world.rails.rail_mask(b.origin), b.def.color)

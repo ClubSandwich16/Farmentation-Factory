@@ -41,6 +41,8 @@ var research: ResearchSystem
 var power: PowerSystem
 ## Machine outputs onto belts, and chutes.
 var ports: PortSystem
+## Irrigation trenches.
+var trenches: TrenchSystem
 ## The new-player tutorial.
 var tutorial: TutorialSystem
 ## Achievement checks (unlocks are kept outside saves).
@@ -84,6 +86,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	machines.power = power
 	add_system(machines)
 	add_system(fields)
+	trenches = TrenchSystem.new(buildings, terrain, fields)
+	add_system(trenches)
 	crops = CropSystem.new(fields)
 	add_system(crops)
 	add_system(fluids)
@@ -178,7 +182,7 @@ func till(tile: Vector2i) -> bool:
 ## isn't a belt, underpass, road, rail or gate.
 func blocks_walking(tile: Vector2i) -> bool:
 	var b := buildings.building_at(tile)
-	if b != null and not b.def.is_belt() and not b.def.road and not b.def.rail and b.def.defense != &"gate":
+	if b != null and not b.def.is_belt() and not b.def.trench and not b.def.road and not b.def.rail and b.def.defense != &"gate":
 		return true
 	return terrain.ground_at(tile) == Terrain.Ground.WATER
 

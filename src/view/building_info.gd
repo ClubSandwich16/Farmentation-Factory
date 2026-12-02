@@ -53,6 +53,12 @@ func _process(_delta: float) -> void:
 		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))
 		lines.append("Click it to send trucks somewhere")
+	elif b.def.trench:
+		if _world.trenches.is_wet(b.origin):
+			lines.append("Water flowing (%d of %d tiles from the water)" % [_world.trenches.wet[b.origin], TrenchSystem.REACH])
+			lines.append("Moistens fields within %d tiles" % TrenchSystem.RADIUS)
+		else:
+			lines.append("Dry: join it to a river, lake or pond with more trench")
 	elif b.def.power_role == &"wheel":
 		lines.append("Turning: gives %s power to shafts and machines it touches" % str(b.def.power_output) if _world.power.wheel_turns(b) else "Still: its back must face water")
 	elif b.def.power_role == &"shaft":

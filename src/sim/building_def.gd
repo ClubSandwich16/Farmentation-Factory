@@ -143,6 +143,9 @@ func is_fluid() -> bool:
 ## instead of the front, so they can go their own way on a second belt.
 @export var back_output: bool = false
 
+## An irrigation trench (see TrenchSystem). Walkable.
+@export var trench: bool = false
+
 ## A chute: drops items from the belt behind it into the building in front.
 @export var chute: bool = false
 

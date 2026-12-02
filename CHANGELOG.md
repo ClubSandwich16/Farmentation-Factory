@@ -36,6 +36,10 @@
 - Second outputs: the hand mill, grinder and wet grinder send co-products (bran, fibre…) out of their
   **back** (tan notch) and the main product out of the front (`back_output`). With no belt at the back,
   co-products back up and stop the machine. 3 new tests.
+- Irrigation trenches (M8): a **Trench** (Farming tab, from the start, walkable) dug from a river, lake or
+  pond fills with water along connected trench tiles, up to 24 tiles from the water (`TrenchSystem`).
+  Wet trenches slowly raise the moisture of fields within 2 tiles (up to 0.75; gentler than sprinklers,
+  which come later with pipes). Hover a trench to see whether water reaches it. 4 new tests.
 
 ## 2026-12-01 (evening session)
 

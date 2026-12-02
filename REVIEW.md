@@ -82,9 +82,21 @@ front (pale notch) and **co-products out of the back** (tan notch): flour one wa
 If nothing takes the bran at the back, it fills up and the mill stops, so co-products still need a
 plan. Other machines have one product and use the front only.
 
+## 8. Irrigation trenches
+
+**Trench** (Farming tab, available from the start): place a line of trench tiles starting right next to
+a river, lake or pond. Water runs along it (it turns blue), up to **24 tiles** from the water, and
+slowly wets fields within **2 tiles** of it, up to 75% moisture. It's free but gentle; sprinklers on
+pipes (later) water harder. You can walk over trenches.
+
+**Try it:** find water near your farm (M), dig a trench to the field, press **O** to watch the moisture
+go up over a day or so. Hover a trench to see whether water reaches it.
+
+**Your call:** should trenches cost something (dig time, like gathering), or need the hoe? Right now
+you place them like any building.
+
 ## What's next in M8 (bigger ones, need some design first)
 
-- Irrigation trenches for early watering.
 - A contracts map on its own key, with branching contracts that unlock tech, items and farmer upgrades.
   (Tab is taken by the build menu tabs; I'd suggest **C** for contracts.)
 - Inserters much later; transport tiers (belts short, trucks medium, trains long).

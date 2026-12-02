@@ -21,6 +21,9 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.is_underpass():
 		draw_underpass(ci, rect, facing, 1, def.color * tint)
 		return
+	if def.trench:
+		draw_trench(ci, rect, 0b0101 if ghost else 0, false, def.color * tint)
+		return
 	if def.is_inserter():
 		draw_inserter_base(ci, rect, facing, def.color * tint)
 		if ghost:
@@ -523,6 +526,26 @@ static func draw_pipe(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> v
 	ci.draw_circle(c + Vector2(2, 3), w * 0.75, SHADOW)
 	ci.draw_circle(c, w * 0.75, dark)
 	ci.draw_circle(c, w * 0.75 - 1.5, color)
+
+
+## A trench tile: a dug channel toward each connected side (`mask`, a bit per
+## Facing: trenches and open water), with water in it when `wet`.
+static func draw_trench(ci: CanvasItem, rect: Rect2, mask: int, wet: bool, color: Color) -> void:
+	var c := rect.get_center()
+	var half := rect.size.x * 0.5
+	var w := rect.size.x * 0.42
+	var bank := color.darkened(0.25)
+	var water := Color(0.30, 0.55, 0.80) if wet else color.darkened(0.45)
+	for f in 4:
+		if mask & (1 << f):
+			var d := Vector2(Facing.to_vector(f))
+			ci.draw_line(c, c + d * half, bank, w + 6.0)
+	ci.draw_circle(c, (w + 6.0) * 0.5, bank)
+	for f in 4:
+		if mask & (1 << f):
+			var d := Vector2(Facing.to_vector(f))
+			ci.draw_line(c, c + d * half, water, w)
+	ci.draw_circle(c, w * 0.5, water)
 
 
 ## A road tile: asphalt edge to edge, with a dashed centre line toward each
