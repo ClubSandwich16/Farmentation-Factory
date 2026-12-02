@@ -2,8 +2,8 @@ class_name SettingsPanel
 extends PanelContainer
 ## Game settings (F1, or the ⚙ button by the map): difficulty, i.e. how hard
 ## nature pushes back. Off / Cozy / Normal / Harsh, and each kind of threat
-## (pests, wildlife, contamination) can be switched off on its own. Saved
-## with the game.
+## (pests, wildlife, contamination) can be switched off on its own (saved
+## with the game); and sound and music volume (kept on this computer).
 
 const BLURBS: Array[String] = [
 	"Off: no pests, no wildlife, no contamination. Just build.",
@@ -18,9 +18,8 @@ var _blurb: Label
 var _kinds: Dictionary[StringName, CheckBox] = {}
 
 
-## Builds the panel for `world`, with a ⚙ button under `anchor_control`'s
-## corner. Starts hidden.
-func setup(world: World) -> void:
+## Builds the panel for `world` and `sound`. Starts hidden.
+func setup(world: World, sound: SoundBoard = null) -> void:
 	_world = world
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -69,8 +68,35 @@ func setup(world: World) -> void:
 		cb.toggled.connect(func(on: bool) -> void: _world.threats.set_kind(kind, on))
 		box.add_child(cb)
 		_kinds[kind] = cb
+	if sound:
+		var snd := Label.new()
+		snd.text = "Sound"
+		snd.add_theme_font_size_override("font_size", 15)
+		box.add_child(snd)
+		for pair: Array in [["Effects", true], ["Music", false]]:
+			var row2 := HBoxContainer.new()
+			box.add_child(row2)
+			var lbl := Label.new()
+			lbl.text = pair[0]
+			lbl.custom_minimum_size = Vector2(80, 0)
+			row2.add_child(lbl)
+			var slider := HSlider.new()
+			slider.min_value = 0.0
+			slider.max_value = 1.0
+			slider.step = 0.05
+			slider.focus_mode = Control.FOCUS_NONE
+			slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var is_sfx: bool = pair[1]
+			slider.value = sound.sfx_volume if is_sfx else sound.music_volume
+			slider.value_changed.connect(func(v: float) -> void:
+				if is_sfx:
+					sound.set_volumes(v, sound.music_volume)
+					sound.play(&"pick")
+				else:
+					sound.set_volumes(sound.sfx_volume, v))
+			row2.add_child(slider)
 	var note := Label.new()
-	note.text = "Turning something off also clears it right away. Settings are saved with the game."
+	note.text = "Turning a threat off also clears it right away. Difficulty is saved with the game; volume stays on this computer."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_font_size_override("font_size", 12)
 	note.add_theme_color_override("font_color", Color(1, 1, 1, 0.6))

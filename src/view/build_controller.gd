@@ -17,6 +17,8 @@ signal hoe_changed(active: bool)
 signal building_clicked(b: PlacedBuilding)
 ## Emitted when the planter is picked up, put away, or switches crop.
 signal planter_changed(crop: CropDef)
+## Emitted for a sound effect to play (see SoundBoard.play).
+signal sound(name: StringName)
 ## Emitted when a hand action is tried on a tile the farmer can't reach.
 signal out_of_reach
 ## Emitted when a building that needs research is picked.
@@ -137,7 +139,8 @@ func _process(_delta: float) -> void:
 	if tile != _cursor_tile:
 		_cursor_tile = tile
 		if _harvesting and _reach():
-			_world.crops.harvest(_cursor_tile, _world.pockets)
+			if _world.crops.harvest(_cursor_tile, _world.pockets) > 0:
+				sound.emit(&"pick")
 		if _gathering:
 			_world.gathering.start(_world, _cursor_tile)
 		if _painting:
@@ -202,8 +205,8 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		elif mb.pressed and selected == null and _world.crops.is_ripe(_cursor_tile):
 			# Nothing in hand: click or drag over ripe crops to harvest them.
 			_harvesting = true
-			if _reach():
-				_world.crops.harvest(_cursor_tile, _world.pockets)
+			if _reach() and _world.crops.harvest(_cursor_tile, _world.pockets) > 0:
+				sound.emit(&"pick")
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and selected == null and _world.buildings.building_at(_cursor_tile) == null \
 				and _world.terrain.deposit_at(_cursor_tile) != Terrain.Deposit.NONE:
@@ -236,7 +239,10 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 				var train := _world.trains.train_at(_cursor_tile)
 				if train:
 					_world.trains.remove(train)  # Trains come off before the rail under them.
-				elif _world.buildings.remove_at(_cursor_tile) == null:
+					sound.emit(&"remove")
+				elif _world.buildings.remove_at(_cursor_tile) != null:
+					sound.emit(&"remove")
+				else:
 					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
 
@@ -270,6 +276,8 @@ func _try_place() -> void:
 		_world.place_car(selected, _cursor_tile, _ghost_facing())
 		return
 	var b := _world.place(selected, ghost_origin(), _ghost_facing())
+	if b:
+		sound.emit(&"place")
 	if selected.is_belt():
 		_drag_belt = b
 

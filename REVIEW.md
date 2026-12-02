@@ -420,3 +420,28 @@ redo those (the doc comments are the place).
 
 - Belts still look the same at every zoom; a zoomed-out view could hide items for speed and
   clarity (Factorio keeps them). Fine as is?
+
+## 18. Sound effects and music (M7)
+
+**What changed:** the game makes noise now, all **synthesized in code** (no recorded or downloaded
+sounds, so nothing to license):
+
+- **Effects:** a soft thunk when you place something, a pop when you remove it, a chop for logs, a
+  dull dig for stone and clay, a pluck when you harvest by hand, a two-note blip when a craft
+  finishes, a rising chime when research completes, a short fanfare for a finished contract, and a low
+  buzz with red warning messages.
+- **Music:** a calm loop of slow chord swells with a gentle pentatonic melody on top. It starts a
+  second or so after the game opens.
+- **Settings (F1):** *Effects* and *Music* volume sliders. They're remembered on your Mac, not in saves.
+
+**I couldn't listen to it** (no speakers here), so I checked the waveforms by numbers only: lengths,
+levels, no clipping, and a loop that starts and ends in silence. **Please give it a listen** and tell
+me which sounds are annoying, too loud or wrong.
+
+**Your call**
+
+- Synthesized sound is a placeholder style. For the Steam demo, real recorded/produced sounds
+  (bought sound packs or a composer) would sound much better. Want me to keep improving synth sound,
+  or plan for real audio?
+- No machine hum or belt clatter yet: the doc says they matter for feel. They need care so a big
+  factory isn't a wall of noise.

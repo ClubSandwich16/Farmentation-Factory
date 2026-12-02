@@ -34,6 +34,7 @@ extends Node2D
 @onready var _research_panel: ResearchPanel = $UI/ResearchPanel
 @onready var _threat_view: ThreatView = $Threats
 @onready var _settings: SettingsPanel = $UI/SettingsPanel
+var _sound: SoundBoard
 
 ## The running game world (simulation state).
 var world: World
@@ -58,7 +59,16 @@ func _ready() -> void:
 	# New games have threats at normal (difficulty settings come later).
 	world.threats.level = ThreatSystem.NORMAL
 	world.threats.alert.connect(func(text: String) -> void: _toast.say(text, true))
-	_settings.setup(world)
+	_sound = SoundBoard.new()
+	add_child(_sound)
+	_settings.setup(world, _sound)
+	_build.sound.connect(_sound.play)
+	_toast.warned.connect(_sound.play.bind(&"warn"))
+	world.gathering.gathered.connect(func(_t: Vector2i, item: ItemDef) -> void:
+		_sound.play(&"chop" if item.id == &"log" else &"dig"))
+	world.player.crafted.connect(func(_r: RecipeDef) -> void: _sound.play(&"craft"))
+	world.research.researched.connect(func(_r: ResearchDef) -> void: _sound.play(&"research"))
+	world.contracts.completed.connect(func(_c: ContractDef) -> void: _sound.play(&"contract"))
 	# A ⚙ button under the minimap opens the settings.
 	var gear := Button.new()
 	gear.text = "⚙ Settings (F1)"

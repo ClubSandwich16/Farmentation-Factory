@@ -131,6 +131,12 @@
   in data (`ItemDef.icon`, drawn by `ItemIcons`). Inventory, machines, inserter hands, chests, trucks and
   wagons draw them directly. Belt items stay one batched draw: the icons are drawn once into an atlas,
   copied to a mipmapped texture, and a small shader picks each item's cell. 1 new test.
+- Sound and music (M7): all synthesized in code, no audio files (`SoundBoard`). Effects: place (a low
+  thunk), remove, chop (logs), dig (stone, clay), pick (harvest), craft, research done (a rising chime),
+  contract done (a little fanfare) and a warning buzz for red messages; rapid repeats are thinned out so
+  dragging belts doesn't roar. Music: a calm 32-second loop of soft C-Am-F-G chord swells with a gentle
+  pentatonic melody, rendered on a background thread at start (under a second). Settings has Effects
+  and Music volume sliders, kept per computer in user://settings.cfg. 3 new tests.
 
 ## 2026-12-01
 
