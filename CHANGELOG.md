@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-02 (night: contract deliveries by truck)
+
+- Contracts now say how the goods must arrive (`ContractDef.route`): **local** (pockets or a contract
+  board, as before) or **truck**. Truck contracts refuse hand and board deliveries.
+- New **Freight depot** (Logistics tab, $200, unlocked by Roads and trucks): a truck stop where the
+  buyer collects. Send trucks to it from a truck stop; what they unload goes to the open truck contract
+  (`ContractSystem.target_for`), so a truck contract fills in the background while you work on a local
+  one. Trucks headed for a depot load only what that contract still needs and put back anything else.
+  No trucks can be based at a depot.
+- Three new contracts: **Seed corn for the neighbours** (local, after First harvest), **Flour by the
+  truckload** (truck, after Bran for the pigs) and **Starch for the paper mill** (truck, after The first
+  wet mill and Bran for the pigs). Truck contracts show a truck icon on the contracts map.
+- New farmer upgrade: **Bigger pockets** (+10 inventory slots each; seed corn and flour truckload give
+  it). The inventory bar grows a row. Saves keep the extra slots (`Inventory.resize_slots`); no format
+  change. Pillar of the village now needs all 10 contracts.
+- 5 new tests (349 total).
+
 ## 2026-12-01 (night: playtest round 1)
 
 - Blake's first playtest turned into a new roadmap milestone, M8 (in the design doc).
