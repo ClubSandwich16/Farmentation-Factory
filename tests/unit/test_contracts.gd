@@ -79,3 +79,65 @@ func test_all_contracts_done():
 		w.contracts.deliver_from(w.pockets)
 	assert_null(w.contracts.active())
 	assert_eq(w.contracts.deliver(wheat, 5), 0)
+
+
+func _finish(w: World, id: StringName) -> void:
+	var c := w.contracts.contract(id)
+	assert_true(w.contracts.set_active(c), "%s is open" % id)
+	for a in c.requirements:
+		w.pockets.insert(a.item, a.amount)
+	w.contracts.deliver_from(w.pockets)
+	assert_true(w.contracts.finished.has(id))
+
+
+func test_contracts_open_as_a_tree():
+	var w := World.new(data)
+	var cs := w.contracts
+	assert_eq(cs.open_contracts().map(func(c: ContractDef) -> StringName: return c.id), [&"first_harvest"])
+	_finish(w, &"first_harvest")
+	var open := cs.open_contracts().map(func(c: ContractDef) -> StringName: return c.id)
+	assert_true(open.has(&"flour") and open.has(&"corn_meal"), "two branches open")
+	assert_false(cs.is_open(cs.contract(&"bakery")), "bakery waits for flour")
+	assert_false(cs.set_active(cs.contract(&"bakery")))
+
+
+func test_switching_keeps_progress():
+	var w := World.new(data)
+	_finish(w, &"first_harvest")
+	var cs := w.contracts
+	cs.set_active(cs.contract(&"flour"))
+	w.pockets.insert(data.item(&"flour"), 5)
+	cs.deliver_from(w.pockets)
+	cs.set_active(cs.contract(&"corn_meal"))
+	assert_eq(cs.active().id, &"corn_meal")
+	cs.set_active(cs.contract(&"flour"))
+	assert_eq(cs.still_needed(data.item(&"flour")), 25, "flour progress kept")
+
+
+func test_upgrades_and_research_gates():
+	var w := World.new(data)
+	var reach := w.player.reach
+	_finish(w, &"first_harvest")
+	assert_eq(w.player.reach, reach + ContractSystem.REACH_PER, "first harvest: longer reach")
+	var pipes := data.research_def(&"pipes")
+	assert_false(w.research.is_available(pipes), "pipes wait for the bakery contract")
+	_finish(w, &"flour")
+	assert_gt(w.player.speed, Player.SPEED)
+	_finish(w, &"bakery")
+	assert_true(w.research.is_available(pipes))
+	var w2 := World.new(data)
+	assert_true(SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w)))).ok)
+	assert_eq(w2.player.reach, w.player.reach, "upgrades come back with the save")
+	assert_true(w2.contracts.finished.has(&"bakery"))
+
+
+func test_old_linear_saves_load():
+	var w := World.new(data)
+	var d := SaveGame.to_dict(w)
+	d["format"] = 23
+	d["contracts"] = {"done": 2, "delivered": {"bran": 4}}
+	var w2 := World.new(data)
+	assert_true(SaveGame.load_into(w2, d).ok)
+	assert_true(w2.contracts.finished.has(&"first_harvest") and w2.contracts.finished.has(&"flour"))
+	assert_eq(w2.contracts.active().id, &"pig_feed", "the third contract, with its progress")
+	assert_eq(w2.contracts.delivered_to(w2.contracts.active()).get(&"bran"), 4)

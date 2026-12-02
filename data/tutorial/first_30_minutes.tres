@@ -60,21 +60,11 @@ goal = &"harvest"
 target = &"wheat"
 amount = 20
 
-[sub_resource type="Resource" id="Step_6"]
-script = ExtResource("1_step")
-id = &"board"
-title = "Build a contract board"
-text = "Contracts are how the village pays you. Press Tab until the Storage tab shows, pick the Contract board and click to place it.
-Q or Esc leaves build mode."
-goal = &"building"
-target = &"contract_board"
-amount = 1
-
 [sub_resource type="Resource" id="Step_7"]
 script = ExtResource("1_step")
 id = &"deliver"
 title = "Your first contract"
-text = "The goal at the top of the screen says what is wanted. Click the board with nothing in hand and press Hand over from inventory to give it 20 wheat."
+text = "Contracts are how the village pays you. Press C for the contracts map: First harvest wants 20 wheat. Click it and press Hand over from your inventory. Finished contracts open new ones, research and farmer upgrades."
 goal = &"contracts"
 amount = 1
 
@@ -111,7 +101,7 @@ amount = 1
 script = ExtResource("1_step")
 id = &"flour"
 title = "Flour for the village"
-text = "Deliver 30 flour at the contract board. Bran piles up in the mill too: take it out, or it will stop the mill when full."
+text = "Hand 30 flour over in the contracts map (C). Bran comes out of the back of the mill: give it its own belt or take it out, or the mill stops when it's full."
 goal = &"contracts"
 amount = 2
 
@@ -128,7 +118,7 @@ amount = 1
 script = ExtResource("1_step")
 id = &"end"
 title = "You're on your own"
-text = "That's the basics. Keep following the contracts at the top. M opens the map, F1 the settings, Cmd+S quick-saves.
+text = "That's the basics. Pick your next contracts in the map (C). M opens the land map, F1 the settings, Cmd+S quick-saves.
 Have fun building your empire!"
 goal = &"end"
 amount = 1
@@ -144,4 +134,4 @@ amount = 1
 
 [resource]
 script = ExtResource("2_tut")
-steps = Array[ExtResource("1_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4"), SubResource("Step_5"), SubResource("Step_6"), SubResource("Step_7"), SubResource("Step_8"), SubResource("Step_9"), SubResource("Step_14"), SubResource("Step_10"), SubResource("Step_11"), SubResource("Step_12"), SubResource("Step_13")])
+steps = Array[ExtResource("1_step")]([SubResource("Step_0"), SubResource("Step_1"), SubResource("Step_2"), SubResource("Step_3"), SubResource("Step_4"), SubResource("Step_5"), SubResource("Step_7"), SubResource("Step_8"), SubResource("Step_9"), SubResource("Step_14"), SubResource("Step_10"), SubResource("Step_11"), SubResource("Step_12"), SubResource("Step_13")])

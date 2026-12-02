@@ -38,7 +38,7 @@ func _draw() -> void:
 	var p := _world.player
 	var zoom := get_viewport().get_camera_2d().zoom.x
 	if _controller and (_controller.hoe or _controller.planter or _world.gathering.target != null):
-		draw_arc(p.position, Player.REACH * TileGrid.TILE_SIZE, 0, TAU, 96, REACH_RING, 2.0 / zoom)
+		draw_arc(p.position, p.reach * TileGrid.TILE_SIZE, 0, TAU, 96, REACH_RING, 2.0 / zoom)
 	var bob := sin(_walk_time * 14.0) * 1.5 if p.moving else 0.0
 	var at := p.position + Vector2(0, bob)
 	var f := p.facing

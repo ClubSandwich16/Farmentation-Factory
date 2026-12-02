@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/buildings/locomotive.tres" id="8_r"]
 [ext_resource type="Resource" path="res://data/buildings/cargo_wagon.tres" id="9_r"]
 [ext_resource type="Resource" path="res://data/buildings/train_station.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/contracts/feed_and_oil.tres" id="95_gate"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
@@ -36,5 +37,6 @@ description = "Rail, locomotives, cargo wagons and train stations."
 prerequisites = Array[Resource]([ExtResource("6_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 time = 90.0
+needs_contract = ExtResource("95_gate")
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

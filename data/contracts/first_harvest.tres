@@ -27,3 +27,4 @@ title = "First harvest"
 description = "The village miller wants to see if your wheat is any good."
 requirements = Array[ExtResource("1_ar38k")]([SubResource("Resource_h2h4g")])
 rewards = Array[ExtResource("1_ar38k")]([SubResource("Resource_afnxf"), SubResource("Resource_bvx1y")])
+upgrade = &"reach"

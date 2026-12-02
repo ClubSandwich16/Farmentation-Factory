@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/gluten_meal.tres" id="3_gm"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="4_corn"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/contracts/corn_meal.tres" id="90_pre0"]
 
 [sub_resource type="Resource" id="req_starch"]
 script = ExtResource("1_ia")
@@ -28,3 +29,4 @@ title = "The first wet mill"
 description = "A laundry and a feed mill both want what corn really holds: starch for one, gluten meal for the other."
 requirements = Array[ExtResource("1_ia")]([SubResource("req_starch"), SubResource("req_gm")])
 rewards = Array[ExtResource("1_ia")]([SubResource("rew_corn")])
+prerequisites = Array[Resource]([ExtResource("90_pre0")])

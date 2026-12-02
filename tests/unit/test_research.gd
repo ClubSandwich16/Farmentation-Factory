@@ -12,6 +12,9 @@ func before_all() -> void:
 
 func before_each() -> void:
 	w = World.new(data, 42)
+	# Some research waits for contracts (see test_contracts); open it all here.
+	for c in data.contracts:
+		w.contracts.finished[c.id] = true
 
 
 func _run(seconds: float) -> void:
@@ -79,6 +82,7 @@ func test_two_labs_are_faster_than_one():
 	var times := []
 	for labs in [1, 2]:
 		var world := World.new(data, 42)
+		world.contracts.finished[&"pig_feed"] = true  # Roads wait for that contract.
 		var r := data.research_def(&"roads")
 		world.research.set_current(r)
 		var placed := []

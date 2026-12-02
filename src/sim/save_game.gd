@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 23
+const FORMAT_VERSION := 24
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -78,7 +78,7 @@ static func to_dict(world: World) -> Dictionary:
 		"trains": _trains_to_data(world.trains),
 		"research": _research_to_data(world.research),
 		"threats": _threats_to_data(world),
-		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
+		"contracts": _contracts_to_data(world.contracts),
 		"tutorial": {"step": world.tutorial.index, "active": world.tutorial.active},
 		"harvested": world.crops.harvested,
 	}
@@ -228,15 +228,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			if b.hand == null and b.phase in [1, 2]:
 				b.phase = 3  # Lost its item: swing back empty.
 	lost_stacks += lost_stacks_pockets
-	var con: Variant = d.get("contracts")
-	world.contracts.done = 0
-	world.contracts.delivered.clear()
-	if con is Dictionary:
-		world.contracts.done = clampi(_as_int(con.get("done"), 0), 0, world.data.contracts.size())
-		var dl: Variant = con.get("delivered")
-		if dl is Dictionary:
-			for k: Variant in dl:
-				world.contracts.delivered[StringName(str(k))] = maxi(0, _as_int(dl[k], 0))
+	_load_contracts(world, d.get("contracts"))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
@@ -327,6 +319,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		23:
+			# Format 24 made contracts a tree: {"finished", "progress", "chosen"}.
+			# The loader still reads the old {"done", "delivered"} (first N done).
+			pass
 		22:
 			# Format 23 removed the scare turret: drop any.
 			var kept := []
@@ -428,7 +424,7 @@ static func _load_player(world: World, raw: Variant) -> void:
 			if r and p.queue.size() < Player.MAX_QUEUE:
 				p.queue.append(r)
 	if not p.queue.is_empty():
-		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
+		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, p.my_craft_ticks(p.queue[0]))
 	p.queue_changed.emit()
 
 
@@ -491,6 +487,41 @@ static func _load_threats(world: World, raw: Variant) -> void:
 	if warned is Array:
 		for k: Variant in warned:
 			th.warned[StringName(str(k))] = true
+
+
+## Contracts: finished ids, progress per contract, and the chosen one.
+static func _contracts_to_data(cs: ContractSystem) -> Dictionary:
+	var fin := cs.finished.keys().map(func(k: StringName) -> String: return String(k))
+	fin.sort()
+	var prog := {}
+	for cid: StringName in cs.progress:
+		var items := {}
+		for k: Variant in cs.progress[cid]:
+			items[String(k)] = cs.progress[cid][k]
+		prog[String(cid)] = items
+	return {"finished": fin, "progress": prog, "chosen": String(cs.chosen_id())}
+
+
+static func _load_contracts(world: World, raw: Variant) -> void:
+	var cs := world.contracts
+	if not raw is Dictionary:
+		cs.restore([], {}, &"")
+	elif (raw as Dictionary).has("finished"):
+		var fin: Variant = raw.get("finished")
+		var prog: Variant = raw.get("progress")
+		cs.restore(fin if fin is Array else [], prog if prog is Dictionary else {}, StringName(str(raw.get("chosen", ""))))
+	else:
+		# Before format 24: contracts were a list worked through in order.
+		var n := clampi(_as_int(raw.get("done"), 0), 0, world.data.contracts.size())
+		var fin := []
+		for i in n:
+			fin.append(String(world.data.contracts[i].id))
+		var prog := {}
+		var dl: Variant = raw.get("delivered")
+		if n < world.data.contracts.size() and dl is Dictionary:
+			prog[String(world.data.contracts[n].id)] = dl
+		cs.restore(fin, prog, world.data.contracts[n].id if n < world.data.contracts.size() else &"")
+	cs.apply_upgrades(world.player, world.gathering)
 
 
 ## Research: finished technologies, the current one, and items used so far.

@@ -107,6 +107,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(contracts)
 	add_system(gathering)
 	research = ResearchSystem.new(data, buildings)
+	research.contracts = contracts
+	contracts.completed.connect(_on_contract_done)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)
 	add_system(threats)
@@ -137,6 +139,10 @@ func deconstruct(tile: Vector2i, into: Inventory) -> PlacedBuilding:
 	if b.hand:
 		into.insert(b.hand, 1)
 	return buildings.remove_at(tile)
+
+
+func _on_contract_done(_c: ContractDef) -> void:
+	contracts.apply_upgrades(player, gathering)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

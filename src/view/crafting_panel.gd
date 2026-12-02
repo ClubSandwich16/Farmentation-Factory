@@ -79,7 +79,7 @@ func _process(_delta: float) -> void:
 		var b := _buttons[r]
 		b.text = "%s   %s" % [r.display_name, _describe(r)] + ("" if n > 0 else "   (need more)")
 		b.modulate = Color.WHITE if n > 0 else Color(1, 1, 1, 0.5)
-		b.tooltip_text = "Can make %d now. %.1f s each by hand." % [n, Player.craft_ticks(r) * SimClock.TICK_SECONDS]
+		b.tooltip_text = "Can make %d now. %.1f s each by hand." % [n, _world.player.my_craft_ticks(r) * SimClock.TICK_SECONDS]
 	_bar.value = p.craft_fraction()
 	_bar.visible = not p.queue.is_empty()
 

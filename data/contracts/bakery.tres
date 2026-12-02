@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_ygrs3"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="4_u0lc2"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_wjt1n"]
+[ext_resource type="Resource" path="res://data/contracts/flour.tres" id="90_pre0"]
 
 [sub_resource type="Resource" id="Resource_e5d8e"]
 script = ExtResource("1_h7w07")
@@ -28,3 +29,5 @@ title = "Bakery order"
 description = "The inn needs bread for the harvest festival."
 requirements = Array[ExtResource("1_h7w07")]([SubResource("Resource_e5d8e")])
 rewards = Array[ExtResource("1_h7w07")]([SubResource("Resource_gfwhb"), SubResource("Resource_pmnn8")])
+prerequisites = Array[Resource]([ExtResource("90_pre0")])
+upgrade = &"craft"

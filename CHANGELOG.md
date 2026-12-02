@@ -40,6 +40,13 @@
   pond fills with water along connected trench tiles, up to 24 tiles from the water (`TrenchSystem`).
   Wet trenches slowly raise the moisture of fields within 2 tiles (up to 0.75; gentler than sprinklers,
   which come later with pipes). Hover a trench to see whether water reaches it. 4 new tests.
+- Contracts map (M8): press **C**. Contracts are now a tree (`ContractDef.prerequisites`): finishing one
+  opens others, and you pick which open one to work on; progress is kept if you switch. Hand items over
+  right from the map (no building needed; the Contract board still works for belts and chutes). Some
+  contracts give **farmer upgrades** (`upgrade`: longer reach, faster walking, crafting, gathering) and
+  some open **research** (`ResearchDef.needs_contract`: Pipes after the bakery order, Wet milling after
+  corn meal, Roads after the pig-feed bran, Railways after "Nothing goes to waste"). Save format 24; older
+  saves load with their first N contracts done. Tutorial updated. 4 new tests.
 
 ## 2026-12-01 (evening session)
 

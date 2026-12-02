@@ -15,9 +15,9 @@ func _process(_delta: float) -> void:
 		return
 	var c := _world.contracts.active()
 	if c == null:
-		text = "All contracts done! More arrive with later milestones."
+		text = "All open contracts done! More arrive with later milestones."
 		return
 	var parts := PackedStringArray()
 	for a in c.requirements:
 		parts.append("%s %d/%d" % [a.item.display_name, a.amount - _world.contracts.still_needed(a.item), a.amount])
-	text = "Contract %d/%d: %s  ·  %s" % [_world.contracts.done + 1, _world.data.contracts.size(), c.title, "  ".join(parts)]
+	text = "Contract: %s  ·  %s   (C: contracts map)" % [c.title, "  ".join(parts)]

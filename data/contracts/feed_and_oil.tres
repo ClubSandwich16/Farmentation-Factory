@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="3_corn"]
 [ext_resource type="Resource" path="res://data/items/wheat.tres" id="4_wheat"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/contracts/first_starch.tres" id="90_pre0"]
 
 [sub_resource type="Resource" id="req_gf"]
 script = ExtResource("1_ia")
@@ -28,3 +29,5 @@ title = "Nothing goes to waste"
 description = "The cattle feeders down the valley will take every bit of fiber and germ you can turn into gluten feed."
 requirements = Array[ExtResource("1_ia")]([SubResource("req_gf")])
 rewards = Array[ExtResource("1_ia")]([SubResource("rew_corn"), SubResource("rew_wheat")])
+prerequisites = Array[Resource]([ExtResource("90_pre0")])
+upgrade = &"gather"

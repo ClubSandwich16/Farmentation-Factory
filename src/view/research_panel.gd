@@ -110,6 +110,8 @@ func _process(_delta: float) -> void:
 					missing.append(p.display_name)
 			if not missing.is_empty():
 				lines.append("Research first: " + ", ".join(missing))
+			if r.needs_contract and not _world.contracts.finished.has(r.needs_contract.id):
+				lines.append("Opens with the contract: " + (r.needs_contract as ContractDef).title + "  (C)")
 		info.text = "\n".join(lines)
 		bar.value = rs.progress(r)
 		bar.visible = not done and rs.progress(r) > 0.0

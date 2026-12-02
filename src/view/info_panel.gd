@@ -265,7 +265,7 @@ func _refresh() -> void:
 		if c == null:
 			lines.append("All contracts done.")
 		else:
-			lines.append("Contract %d of %d: %s" % [_world.contracts.done + 1, _world.data.contracts.size(), c.title])
+			lines.append("Contract: %s   (C for the map)" % c.title)
 			lines.append(c.description)
 			lines.append("")
 			for a in c.requirements:

@@ -95,10 +95,30 @@ go up over a day or so. Hover a trench to see whether water reaches it.
 **Your call:** should trenches cost something (dig time, like gathering), or need the hoe? Right now
 you place them like any building.
 
+## 9. Contracts map (C)
+
+Press **C**. Contracts are now a **tree**: green = done, amber = open, grey = locked; the yellow
+outline is the one you're working on. Click a box for details, **Work on this one**, and **Hand over
+from your inventory**: no building needed. (The Contract board still works if you want to feed
+contracts automatically with a belt and a chute.)
+
+What contracts open:
+
+- **Farmer upgrades:** First harvest → longer reach; Flour → faster walking; Bakery → faster hand
+  crafting; Nothing goes to waste → faster gathering.
+- **Research:** Pipes need the Bakery order; Wet milling needs Corn meal; Roads need the Bran for the
+  pigs; Railways need Nothing goes to waste. The research panel (T) says which contract opens each.
+- **More contracts:** First harvest opens Flour and Corn meal; Flour opens Bakery and Bran for the
+  pigs; Corn meal opens The first wet mill; that opens Nothing goes to waste.
+
+Your old save loads with the contracts you'd done (in the old order) still done.
+
+**Your call:** the tree and which contract unlocks what are my first guess. Tell me what should open
+what, and what other farmer upgrades you'd like (bigger pockets, a cart, a bike…). Delivery by
+truck/train/boat/air is on the roadmap for later.
+
 ## What's next in M8 (bigger ones, need some design first)
 
-- A contracts map on its own key, with branching contracts that unlock tech, items and farmer upgrades.
-  (Tab is taken by the build menu tabs; I'd suggest **C** for contracts.)
 - Inserters much later; transport tiers (belts short, trucks medium, trains long).
 
 **Housekeeping note:** the unit test run prints a "298 ObjectDB instances were leaked at exit" warning.

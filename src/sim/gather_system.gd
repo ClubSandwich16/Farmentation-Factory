@@ -11,6 +11,8 @@ signal gathered(tile: Vector2i, item: ItemDef)
 signal stopped(reason: String)
 
 ## The tile being worked, or null when not gathering.
+## Gathering speed (1 = normal; contract upgrades raise it).
+var speed := 1.0
 var target: Variant = null
 ## Ticks of work done toward the next item.
 var progress := 0
@@ -45,7 +47,7 @@ func fraction(world: World) -> float:
 	if target == null:
 		return 0.0
 	var def := world.data.deposit(world.terrain.deposit_at(target))
-	return float(progress) / ticks_for(def) if def else 0.0
+	return float(progress) / ceili(ticks_for(def) / speed) if def else 0.0
 
 
 func tick(world: World) -> void:
@@ -61,7 +63,7 @@ func tick(world: World) -> void:
 		stopped.emit("Too far away: walk closer")
 		return
 	progress += 1
-	if progress < ticks_for(def):
+	if progress < ceili(ticks_for(def) / speed):
 		return
 	progress = 0
 	if world.pockets.insert(def.item, 1) < 1:

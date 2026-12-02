@@ -26,6 +26,11 @@ const RADIUS := 9.0
 const REACH := 9.0
 ## Hand crafting is this much slower than a workbench.
 const HAND_SPEED := 0.5
+## Current stats (the consts above, raised by contract upgrades).
+var speed := SPEED
+var reach := REACH
+var hand_speed := HAND_SPEED
+
 ## Most crafts that can wait in the queue.
 const MAX_QUEUE := 50
 
@@ -56,7 +61,7 @@ func tile() -> Vector2i:
 
 ## True if `tile` is close enough to work on by hand.
 func can_reach(t: Vector2i) -> bool:
-	return position.distance_to(TileGrid.tile_center(t)) <= REACH * TileGrid.TILE_SIZE
+	return position.distance_to(TileGrid.tile_center(t)) <= reach * TileGrid.TILE_SIZE
 
 
 ## Moves the farmer to a world position directly (loading, testing).
@@ -65,6 +70,11 @@ func teleport(p: Vector2) -> void:
 
 
 ## Ticks one hand craft of `recipe` takes.
+## Ticks this farmer takes to hand-craft `recipe` (with upgrades).
+func my_craft_ticks(recipe: RecipeDef) -> int:
+	return maxi(1, ceili(recipe.ticks() / hand_speed))
+
+
 static func craft_ticks(recipe: RecipeDef) -> int:
 	return maxi(1, ceili(recipe.ticks() / HAND_SPEED))
 
@@ -111,7 +121,7 @@ func cancel_craft(index: int) -> bool:
 
 ## How far the current craft is, 0..1.
 func craft_fraction() -> float:
-	return 0.0 if queue.is_empty() else float(craft_progress) / craft_ticks(queue[0])
+	return 0.0 if queue.is_empty() else float(craft_progress) / my_craft_ticks(queue[0])
 
 
 func tick(world: World) -> void:
@@ -125,7 +135,7 @@ func _walk(world: World) -> void:
 		return
 	var dir := move_input.limit_length(1.0)
 	facing = dir.normalized()
-	var step := dir * SPEED * TileGrid.TILE_SIZE * SimClock.TICK_SECONDS
+	var step := dir * speed * TileGrid.TILE_SIZE * SimClock.TICK_SECONDS
 	# Move one axis at a time so the farmer slides along walls.
 	var start := position
 	for axis in 2:
@@ -161,9 +171,9 @@ func _craft() -> void:
 	if queue.is_empty():
 		return
 	var recipe := queue[0]
-	if craft_progress < craft_ticks(recipe):
+	if craft_progress < my_craft_ticks(recipe):
 		craft_progress += 1
-	if craft_progress < craft_ticks(recipe):
+	if craft_progress < my_craft_ticks(recipe):
 		return
 	# Done: wait (stalled) until the products fit.
 	for a in recipe.outputs:

@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://data/items/wheat.tres" id="3_48dux"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="4_4x5uj"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_6hida"]
+[ext_resource type="Resource" path="res://data/contracts/first_harvest.tres" id="90_pre0"]
 
 [sub_resource type="Resource" id="Resource_eaj5k"]
 script = ExtResource("1_ey3tw")
@@ -28,3 +29,4 @@ title = "Corn meal"
 description = "Mill corn for porridge season."
 requirements = Array[ExtResource("1_ey3tw")]([SubResource("Resource_eaj5k")])
 rewards = Array[ExtResource("1_ey3tw")]([SubResource("Resource_hhd6s"), SubResource("Resource_w18bi")])
+prerequisites = Array[Resource]([ExtResource("90_pre0")])

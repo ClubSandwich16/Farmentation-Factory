@@ -32,6 +32,10 @@ var _labs: Array[PlacedBuilding] = []
 var _labs_dirty := true
 
 
+## For research that a contract opens (needs_contract).
+var contracts: ContractSystem
+
+
 func _init(data: GameData, grid: BuildingGrid) -> void:
 	_data = data
 	_grid = grid
@@ -67,6 +71,8 @@ func is_available(r: ResearchDef) -> bool:
 	for p: ResearchDef in r.prerequisites:
 		if not done.has(p.id):
 			return false
+	if r.needs_contract and contracts and not contracts.finished.has(r.needs_contract.id):
+		return false
 	return true
 
 

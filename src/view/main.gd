@@ -36,6 +36,7 @@ extends Node2D
 @onready var _settings: SettingsPanel = $UI/SettingsPanel
 var _sound: SoundBoard
 var _steam: SteamBridge
+var _contracts_panel: ContractsPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -131,6 +132,9 @@ func _ready() -> void:
 	add_child(_steam)
 	AchievementStore.load_into(world.achievements, _steam)
 	world.achievements.earned.connect(_on_achievement)
+	_contracts_panel = ContractsPanel.new()
+	$UI.add_child(_contracts_panel)
+	_contracts_panel.setup(world)
 	var ach_panel := AchievementsPanel.new()
 	$UI.add_child(ach_panel)
 	ach_panel.setup(world)
@@ -195,6 +199,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("soil_overlay"):
 		_toast.say("Soil overlay: %s" % _soil.cycle())
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).physical_keycode == KEY_C and not (event as InputEventKey).is_command_or_control_pressed():
+		_contracts_panel.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stress_test"):
 		stress_test()
