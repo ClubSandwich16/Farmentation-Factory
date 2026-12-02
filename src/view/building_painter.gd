@@ -88,6 +88,11 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	var c := body.get_center()
 	var short := minf(body.size.x, body.size.y)
 	var fwd := Vector2(Facing.to_vector(facing))
+	if not def.crafting_categories.is_empty() and def.rotatable:
+		# Output side: a pale notch on the edge it faces (products go onto a belt there).
+		var edge := c + Vector2(fwd.x * body.size.x, fwd.y * body.size.y) * 0.5
+		var sdo := Vector2(-fwd.y, fwd.x) * 7.0
+		ci.draw_colored_polygon(PackedVector2Array([edge + fwd * 5.0, edge - fwd * 3.0 + sdo, edge - fwd * 3.0 - sdo]), Color(1, 0.95, 0.75, 0.9 * tint.a))
 	match def.look:
 		&"crate":
 			var r := body.grow(-5)
@@ -159,6 +164,15 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 3.0)
 				ci.draw_line(c, c + d * short * 0.22, dark, 2.0)
 			draw_chevron(ci, c + fwd * short * 0.3, facing, dark, 4.0)
+		&"chute":
+			# A funnel narrowing toward the front (where it drops items).
+			var sd3 := Vector2(-fwd.y, fwd.x)
+			var wide := c - fwd * short * 0.32
+			var narrow := c + fwd * short * 0.3
+			ci.draw_colored_polygon(PackedVector2Array([wide - sd3 * short * 0.4, wide + sd3 * short * 0.4,
+					narrow + sd3 * short * 0.14, narrow - sd3 * short * 0.14]), dark)
+			ci.draw_colored_polygon(PackedVector2Array([wide - sd3 * short * 0.3, wide + sd3 * short * 0.3,
+					narrow + sd3 * short * 0.08, narrow - sd3 * short * 0.08]), light)
 		&"water_wheel":
 			# A trough on the water side; the turning wheel is drawn by PowerView.
 			var sd2 := Vector2(-fwd.y, fwd.x) * short * 0.42

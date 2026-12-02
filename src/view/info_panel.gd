@@ -252,7 +252,7 @@ func _refresh() -> void:
 		elif b.machine.crafting:
 			lines.append("Working")
 		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
-			lines.append("Stopped: output full. Take every product out with inserters (co-products too).")
+			lines.append("Stopped: output full. Run a belt from its output side (the notch) to carry every product away, co-products too.")
 		else:
 			lines.append("Waiting for ingredients")
 		if b.machine.contaminated:
@@ -275,7 +275,7 @@ func _refresh() -> void:
 				rew.append(r.describe())
 			lines.append("Reward: " + ", ".join(rew))
 			lines.append("")
-			lines.append("Feed it with inserters, or hand items over below.")
+			lines.append("Feed it with a belt and a chute, or hand items over below.")
 	elif b.def.field_tool != &"":
 		lines.append("Works %d field tile(s) in front (up to %d)" % [_world.field_tools.row(b).size(), b.def.row_length])
 		lines.append("Cart: " + ["parked", "out in the row", "coming back"][b.phase])

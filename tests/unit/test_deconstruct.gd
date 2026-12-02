@@ -6,6 +6,7 @@ var w: World
 
 func before_each() -> void:
 	w = World.new(null, 1)
+	w.research.unlock_everything()
 
 
 func test_removing_a_belt_returns_its_items():

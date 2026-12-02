@@ -39,6 +39,8 @@ var threats: ThreatSystem
 var research: ResearchSystem
 ## Shaft power: water wheels, drive shafts, cranking.
 var power: PowerSystem
+## Machine outputs onto belts, and chutes.
+var ports: PortSystem
 ## The new-player tutorial.
 var tutorial: TutorialSystem
 ## Achievement checks (unlocks are kept outside saves).
@@ -73,6 +75,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(sources)
 	inserters = InserterSystem.new(buildings, belts)
 	add_system(inserters)
+	ports = PortSystem.new(buildings, belts)
+	add_system(ports)
 	fluids = FluidSystem.new(buildings, terrain, fields)
 	power = PowerSystem.new(buildings, terrain)
 	add_system(power)

@@ -24,6 +24,7 @@ func _run(w: World, ticks: int) -> void:
 
 func test_chest_to_chest():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var a := _place(w, &"chest", Vector2i(0, 0))
 	_place(w, &"inserter", Vector2i(1, 0), Facing.EAST)
 	var b := _place(w, &"chest", Vector2i(2, 0))
@@ -35,6 +36,7 @@ func test_chest_to_chest():
 
 func test_one_item_per_cycle():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var a := _place(w, &"chest", Vector2i(0, 0))
 	var ins := _place(w, &"inserter", Vector2i(1, 0), Facing.EAST)
 	var b := _place(w, &"chest", Vector2i(2, 0))
@@ -47,6 +49,7 @@ func test_one_item_per_cycle():
 
 func test_does_not_pick_without_somewhere_to_drop():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var a := _place(w, &"chest", Vector2i(0, 0))
 	var ins := _place(w, &"inserter", Vector2i(1, 0), Facing.EAST)
 	a.inventory.insert(wheat, 5)
@@ -57,6 +60,7 @@ func test_does_not_pick_without_somewhere_to_drop():
 
 func test_waits_when_target_chest_is_full():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var a := _place(w, &"chest", Vector2i(0, 0))
 	var ins := _place(w, &"inserter", Vector2i(1, 0), Facing.EAST)
 	var b := _place(w, &"chest", Vector2i(2, 0))
@@ -69,6 +73,7 @@ func test_waits_when_target_chest_is_full():
 
 func test_belt_to_chest():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	# The belt ends at the pick-up tile, so items wait there for the arm.
 	for x in 2:
 		_place(w, &"belt", Vector2i(x, 0), Facing.EAST)
@@ -83,6 +88,7 @@ func test_belt_to_chest():
 
 func test_chest_to_belt_drops_on_the_far_lane():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var chest := _place(w, &"chest", Vector2i(1, 2))
 	_place(w, &"inserter", Vector2i(1, 1), Facing.NORTH)  # Takes from (1,2), drops on (1,0).
 	for x in 6:
@@ -97,6 +103,7 @@ func test_chest_to_belt_drops_on_the_far_lane():
 
 func test_belt_to_belt():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	for x in 3:
 		_place(w, &"belt", Vector2i(x, 0), Facing.EAST)
 	_place(w, &"inserter", Vector2i(1, 1), Facing.SOUTH)
@@ -111,6 +118,7 @@ func test_belt_to_belt():
 
 func test_inserter_mid_swing_survives_save_and_load():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var a := _place(w, &"chest", Vector2i(0, 0))
 	var ins := _place(w, &"inserter", Vector2i(1, 0), Facing.EAST)
 	var b := _place(w, &"chest", Vector2i(2, 0))
@@ -131,6 +139,7 @@ func test_inserter_mid_swing_survives_save_and_load():
 
 func test_arm_position_runs_zero_to_one_and_back():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var ins := _place(w, &"inserter", Vector2i(0, 0))
 	assert_eq(InserterSystem.arm_position(ins), 0.0)
 	ins.phase = InserterSystem.OUT
@@ -142,6 +151,7 @@ func test_arm_position_runs_zero_to_one_and_back():
 
 func test_belt_take_and_peek():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	for x in 2:
 		_place(w, &"belt", Vector2i(x, 0), Facing.EAST)
 	w.belts.add_item(Vector2i(0, 0), BeltLine.RIGHT, wheat, 200)

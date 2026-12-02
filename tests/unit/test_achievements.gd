@@ -9,6 +9,7 @@ var got: Array[StringName] = []
 
 func before_each() -> void:
 	w = World.new(null, 1)
+	w.research.unlock_everything()
 	got.clear()
 	w.achievements.earned.connect(_on_earned)
 

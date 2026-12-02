@@ -119,7 +119,7 @@ func _process(_delta: float) -> void:
 		if b.def.field_tool == &"seed_drill":
 			var crop := _world.field_tools.crop_for(b)
 			lines.append("Plants %s · seeds: %d · click to choose crop" % [crop.display_name if crop else "?", b.inventory.count(crop.item) if crop else 0])
-			lines.append("Feed it seeds with an inserter")
+			lines.append("Feed it seeds with a belt and a chute")
 		else:
 			lines.append("Hopper: " + _contents(b.inventory))
 			lines.append("Unloads out of its back onto a belt or into a chest")

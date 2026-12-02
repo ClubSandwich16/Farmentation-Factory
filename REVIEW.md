@@ -63,6 +63,23 @@ uses. The old "Put ingredients in" / "Take out" buttons are gone.
 
 **Try it:** click your hand mill, drag wheat in, crank it (G), drag the flour out.
 
+## 7. Belts straight in and out of machines; inserters come later
+
+- **Out:** every machine now has an **output side**, the side it faces, marked with a **pale notch**.
+  Anything it makes goes onto a belt touching that side by itself.
+- **In:** the new **Chute** (Logistics tab, available from the start) sits at the end of a belt and
+  drops items into the machine it points at, only what that machine uses (so a mixed belt is fine:
+  the rest waits). Chutes also feed chests, labs and the contract board.
+- **Inserters** are now locked behind a new research, **Mechanical arms** (after Co-product
+  recovery), for handling final products.
+- The tutorial's inserter step is now *Belts and chutes*.
+
+**Try it:** belt → chute → hand mill (facing a belt) → belt. Crank it or add a wheel and watch flour
+come out onto the belt.
+
+**Your call:** should co-products come out of the same side, or should some machines get a second
+output side (e.g. bran out the back)? Right now everything shares the front.
+
 ## What's next in M8 (bigger ones, need some design first)
 
 - Irrigation trenches for early watering.

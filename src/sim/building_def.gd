@@ -139,6 +139,9 @@ func is_fluid() -> bool:
 ## through them (see ResearchSystem).
 @export var lab: bool = false
 
+## A chute: drops items from the belt behind it into the building in front.
+@export var chute: bool = false
+
 ## Turning power this machine needs while it works (0 = runs on its own).
 ## It must be cranked by the farmer or joined to a water wheel (PowerSystem).
 @export var power_use: float = 0.0

@@ -100,12 +100,12 @@ amount = 3
 [sub_resource type="Resource" id="Step_10"]
 script = ExtResource("1_step")
 id = &"automate"
-title = "Let inserters do it"
-text = "Hand-feeding gets old fast. In the Logistics tab, Inserters move items between belts, chests and machines (R rotates; the arrow shows which way).
-Place two: one feeding the mill, one taking flour out into a Wooden chest (Storage tab)."
+title = "Belts and chutes"
+text = "Machines push what they make onto a belt touching their output side (the pale notch; R turns them before placing). To feed one from a belt, end the belt at a Chute (Logistics tab) pointing into the machine.
+Build a chute into your mill."
 goal = &"building"
-target = &"inserter"
-amount = 2
+target = &"chute"
+amount = 1
 
 [sub_resource type="Resource" id="Step_11"]
 script = ExtResource("1_step")

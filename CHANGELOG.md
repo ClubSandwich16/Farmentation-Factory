@@ -25,6 +25,12 @@
   across. Machines only take their recipe's ingredients. This replaces the "Put ingredients in" / "Take
   out" buttons (`Storage.move_into` / `move_out`). A machine waiting for power says "Stopped: needs
   turning". 1 new test.
+- Early logistics without inserters (M8): every machine pushes its products onto a belt touching its
+  front side (a pale notch marks it), and a new **Chute** (Logistics tab, from the start) drops items from
+  the belt behind it into the building in front: only what that building takes (`PortSystem`).
+  **Inserters** now need the new **Mechanical arms** research (after Co-product recovery), meant for
+  final products. Tutorial: "Belts and chutes" replaces the inserter step. Know-how now needs 8
+  technologies. 5 new tests.
 
 ## 2026-12-01 (evening session)
 

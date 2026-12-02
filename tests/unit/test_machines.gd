@@ -26,6 +26,7 @@ func _run(w: World, ticks: int) -> void:
 
 func test_machines_get_a_default_recipe():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var mill := _place(w, &"grinder", Vector2i(0, 0))
 	w.step()
 	assert_eq(mill.machine.recipe.id, &"mill_wheat")
@@ -34,6 +35,7 @@ func test_machines_get_a_default_recipe():
 
 func test_grinder_turns_wheat_into_flour_and_bran():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	g.machine.input.insert(wheat, 8)
 	var r := data.recipe(&"mill_wheat")
@@ -46,6 +48,7 @@ func test_grinder_turns_wheat_into_flour_and_bran():
 
 func test_slower_machine_takes_longer():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var hand := _place(w, &"hand_mill", Vector2i(0, 0))
 	var grinder := _place(w, &"grinder", Vector2i(3, 0))
 	hand.machine.input.insert(wheat, 4)
@@ -57,6 +60,7 @@ func test_slower_machine_takes_longer():
 
 func test_machine_waits_when_output_is_full():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	g.machine.output.insert(flour, 4 * flour.stack_size)
 	g.machine.input.insert(wheat, 4)
@@ -67,6 +71,7 @@ func test_machine_waits_when_output_is_full():
 
 func test_machine_only_accepts_its_ingredients_up_to_two_crafts():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	w.step()
 	assert_false(Storage.accepts(g, flour))
@@ -77,6 +82,7 @@ func test_machine_only_accepts_its_ingredients_up_to_two_crafts():
 
 func test_changing_recipe_moves_unneeded_ingredients_out():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	w.step()
 	g.machine.input.insert(wheat, 3)
@@ -90,6 +96,7 @@ func test_changing_recipe_moves_unneeded_ingredients_out():
 func test_production_line_with_inserters():
 	# Chest of wheat -> inserter -> grinder -> inserter -> chest.
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var src := _place(w, &"chest", Vector2i(0, 1))
 	_place(w, &"inserter", Vector2i(1, 1), Facing.EAST)
 	var g := _place(w, &"grinder", Vector2i(2, 0))  # Covers (2..3, 0..1).
@@ -105,6 +112,7 @@ func test_production_line_with_inserters():
 
 func test_oven_bakes_bread():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var o := _place(w, &"oven", Vector2i(0, 0))
 	o.machine.input.insert(flour, 2)
 	_run(w, 200)
@@ -113,6 +121,7 @@ func test_oven_bakes_bread():
 
 func test_machine_mid_craft_survives_save_and_load():
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	g.machine.input.insert(wheat, 6)
 	_run(w, 30)
@@ -132,6 +141,7 @@ func test_machine_mid_craft_survives_save_and_load():
 func test_inserter_between_machines_picks_what_the_next_one_needs():
 	# Grinder output holds bran and flour; the oven only wants flour.
 	var w := World.new(data)
+	w.research.unlock_everything()
 	var g := _place(w, &"grinder", Vector2i(0, 0))
 	_place(w, &"inserter", Vector2i(2, 0), Facing.EAST)
 	var o := _place(w, &"oven", Vector2i(3, 0))
