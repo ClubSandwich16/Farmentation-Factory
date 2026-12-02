@@ -13,6 +13,7 @@ var _new_game: VBoxContainer
 var _seed: LineEdit
 var _levels: Array[Button] = []
 var _difficulty := ThreatSystem.NORMAL
+var _tutorial: CheckBox
 
 
 func _ready() -> void:
@@ -80,6 +81,10 @@ func _ready() -> void:
 		row.add_child(b)
 		_levels.append(b)
 	_pick_difficulty(ThreatSystem.NORMAL)
+	_tutorial = CheckBox.new()
+	_tutorial.text = "Tutorial (recommended for your first game)"
+	_tutorial.button_pressed = true
+	_new_game.add_child(_tutorial)
 	var start := Button.new()
 	start.text = "Start"
 	start.custom_minimum_size = Vector2(0, 40)
@@ -119,6 +124,7 @@ func _on_start() -> void:
 	GameLaunch.started = true
 	GameLaunch.seed_value = GameLaunch.seed_from_text(_seed.text)
 	GameLaunch.difficulty = _difficulty
+	GameLaunch.tutorial = _tutorial.button_pressed
 	GameLaunch.load_save = false
 	get_tree().reload_current_scene()
 

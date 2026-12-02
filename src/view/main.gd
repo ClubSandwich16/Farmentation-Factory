@@ -60,6 +60,8 @@ func _ready() -> void:
 	_threat_view.setup(world)
 	# New games use the difficulty chosen in the menu (normal by default).
 	world.threats.level = GameLaunch.difficulty
+	if not GameLaunch.tutorial:
+		world.tutorial.skip()
 	world.threats.alert.connect(func(text: String) -> void: _toast.say(text, true))
 	_sound = SoundBoard.new()
 	add_child(_sound)
@@ -118,6 +120,12 @@ func _ready() -> void:
 	_build.building_clicked.connect(_panel.open)
 	_build.selection_changed.connect(func(_d: BuildingDef) -> void: _panel.close_panel())
 	_info.soil = _soil
+	var tutorial := TutorialPanel.new()
+	$UI.add_child(tutorial)
+	tutorial.setup(world)
+	world.tutorial.changed.connect(func() -> void:
+		if world.tutorial.active and world.tutorial.index > 0:
+			_sound.play(&"craft"))
 	if GameLaunch.load_save:
 		GameLaunch.load_save = false
 		quick_load.call_deferred()

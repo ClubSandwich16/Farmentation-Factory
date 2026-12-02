@@ -11,6 +11,8 @@ static var seed_value := -1
 static var difficulty := ThreatSystem.NORMAL
 ## True to load the quick-save once the scene is ready (Continue).
 static var load_save := false
+## Show the tutorial in a new game.
+static var tutorial := true
 
 
 ## Clears the options back to "show the menu".
@@ -19,6 +21,7 @@ static func reset() -> void:
 	seed_value = -1
 	difficulty = ThreatSystem.NORMAL
 	load_save = false
+	tutorial = true
 
 
 ## A seed from what the player typed: a number as is, any other text hashed,

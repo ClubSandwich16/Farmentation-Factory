@@ -24,6 +24,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var deposits: Array[DepositDef] = []
 ## What the player starts with in their pockets: [ItemAmount, ...].
 @export var starting_items: Array[ItemAmount] = []
+## The new-player tutorial.
+@export var tutorial: TutorialDef
 
 
 ## Loads the game's content from `data/`.

@@ -24,6 +24,8 @@ var _fields: FieldGrid
 ## Tiles whose crop has pests (see ThreatSystem). Pests slow growth to
 ## PEST_GROWTH and halve the harvest; harvesting or losing the crop clears them.
 var pests: Dictionary[Vector2i, bool] = {}
+## Crop items harvested since the game started (not saved; for the tutorial).
+var harvested := 0
 const PEST_GROWTH := 0.3
 
 
@@ -93,6 +95,7 @@ func harvest(tile: Vector2i, into: Inventory) -> int:
 	if into.space_for(crop.item) < n:
 		return 0
 	into.insert(crop.item, n)
+	harvested += n
 	crops.erase(tile)
 	pests.erase(tile)
 	_fields.set_soil(tile, _fields.fertility(tile) - crop.fertility_use, _fields.moisture(tile))

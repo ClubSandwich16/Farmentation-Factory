@@ -468,3 +468,32 @@ game → `corn` again: same land.
 - There's no autosave or "save before leaving?" prompt yet, and only the one quick-save slot.
   Proper save slots (named saves, autosave every few minutes) would fit well before the Steam cloud
   saves task. Want that added to the roadmap?
+
+## 20. Tutorial for the first 30 minutes (M7)
+
+**What changed:** a new game shows a **tutorial card** on the left. It walks through 14 steps and
+moves on by itself as soon as each one is done (it watches the game, so there's nothing to click):
+
+1. Walk · 2. Till 12 tiles · 3. Plant 12 wheat · 4. Gather 6 logs · 5. Hand-craft planks ·
+6. Harvest 20 wheat · 7. Build a contract board · 8. Deliver the first contract · 9. Build a hand
+mill · 10. Feed it by hand (3 flour) · 11. Place 2 inserters · 12. Deliver 30 flour · 13. Build a
+lab · 14. "You're on your own" (Done closes it).
+
+The card has **Hide** (collapse to one line) and **Skip tutorial**. New game has a **Tutorial** tick
+box (on by default); **F1 → Restart tutorial** starts it again. Saves remember the step; your existing
+quick-save loads with the tutorial off.
+
+**New to make the tutorial work: hand-feeding.** Until now there was no way to put wheat into a mill
+except with inserters. A machine's panel now has **Put ingredients in from pockets** and **Take out to
+pockets**; chests get **Take out to pockets** too. (Factorio lets you do this, and it makes the very
+first mill much friendlier.)
+
+**Try it:** Play → New game → Start, and follow the card. Timing check: does it take about 30
+minutes, and is any step confusing or too slow? Step 12 (30 flour = 40 wheat) needs a second harvest.
+
+**Your call**
+
+- The steps and wording live in `data/tutorial/first_30_minutes.tres` (open it in the Godot
+  inspector to edit text without code). Tell me any step to cut, add or reword.
+- No arrows pointing at buttons or tiles yet; the card is text only. Highlights would help new
+  players a lot but take more work. Worth a follow-up task?

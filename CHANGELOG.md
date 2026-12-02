@@ -142,6 +142,15 @@
   which always gives the same land; blank is random; plus difficulty Relaxed/Normal/Harsh/Threats
   off), Settings and Quit. The world is paused behind it. Settings (F1) gained Main menu and Quit
   game buttons. Choices pass to the new game through `GameLaunch` and a scene reload. 2 new tests.
+- Tutorial (M7): 14 steps over roughly the first half hour, shown in a card on the left: walk, till,
+  plant, gather logs, hand-craft planks, harvest, build a contract board and deliver, build and feed a hand
+  mill, place inserters, deliver flour, build a lab, then a closing card. Each step checks the world
+  (`TutorialSystem`) and moves on by itself; steps already done are skipped. Defined as data
+  (`data/tutorial/first_30_minutes.tres`, `TutorialStepDef`). Hide/Show and Skip on the card; a Tutorial
+  tick box in New game; Restart tutorial in Settings. Save format 20 stores the step; older saves load
+  with the tutorial off.
+- Hand-feeding machines: a machine's panel has Put ingredients in from pockets (fills its input with the
+  current recipe's ingredients) and Take out to pockets (its products; also empties chests). 8 new tests.
 
 ## 2026-12-01
 

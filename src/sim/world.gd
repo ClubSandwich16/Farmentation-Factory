@@ -37,6 +37,8 @@ var trains: TrainSystem
 var threats: ThreatSystem
 ## Technologies, labs and what's unlocked.
 var research: ResearchSystem
+## The new-player tutorial.
+var tutorial: TutorialSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -93,6 +95,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)
 	add_system(threats)
+	tutorial = TutorialSystem.new(data.tutorial)
+	add_system(tutorial)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

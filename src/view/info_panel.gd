@@ -98,6 +98,8 @@ func _on_action() -> void:
 				_world.pockets.remove(item, 1)
 	elif b.def.truck_stop:
 		_world.trucks.add_truck(b)
+	elif b.machine:
+		Storage.fill_from(b, _world.pockets)
 
 
 ## The second button: remove a truck from a stop.
@@ -107,6 +109,14 @@ func _on_action2() -> void:
 		var ts := _world.trucks.trucks_of(b)
 		if not ts.is_empty():
 			_world.trucks.remove_truck(ts[-1])
+	elif b and _can_empty(b):
+		Storage.empty_into(b, _world.pockets)
+
+
+## True if `b` has products or contents the farmer can take by hand.
+func _can_empty(b: PlacedBuilding) -> bool:
+	return (b.machine != null or (b.inventory != null and b.def.field_tool == &"")) \
+			and not b.def.lab and not b.def.contract_board
 
 
 ## Shows the panel for `b` (null closes it).
@@ -214,13 +224,23 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or (b.machine != null and b.machine.contaminated)
-	_action2.visible = b.def.truck_stop
+	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or b.machine != null
+	_action2.visible = b.def.truck_stop or _can_empty(b)
 	_action.disabled = false
+	_action2.disabled = false
+	if _can_empty(b):
+		_action2.text = "Take out to pockets"
+		var src := b.machine.output if b.machine else b.inventory
+		_action2.disabled = src.total() == 0
 	if b.machine and b.machine.contaminated:
 		_action.text = "Clean it (flush out the bacteria)"
 	elif b.def.contract_board or b.def.lab:
 		_action.text = "Hand over from inventory"
+	elif b.machine:
+		_action.text = "Put ingredients in from pockets"
+		var r0 := _world.machines.recipe_for(b)
+		_action.disabled = r0 == null or not r0.inputs.any(
+				func(x: ItemAmount) -> bool: return _world.pockets.count(x.item) > 0)
 	elif b.def.truck_stop:
 		var n := _world.trucks.trucks_of(b).size()
 		_action.text = "Add a truck  (%d / %d)" % [n, TruckSystem.MAX_PER_STOP]

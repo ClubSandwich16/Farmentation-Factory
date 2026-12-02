@@ -71,3 +71,38 @@ static func take(b: PlacedBuilding, item: ItemDef) -> bool:
 ## True if `b` stores items at all (chest or machine).
 static func holds_items(b: PlacedBuilding) -> bool:
 	return b.inventory != null or b.machine != null
+
+
+## Hand-feeding: moves the current recipe's ingredients from `from` (the
+## farmer's pockets) into machine `b`, as much as its input holds (more than an
+## inserter would load). Returns how many items went in.
+static func fill_from(b: PlacedBuilding, from: Inventory) -> int:
+	if b.machine == null or b.machine.recipe == null:
+		return 0
+	var moved := 0
+	for a in b.machine.recipe.inputs:
+		var n := mini(from.count(a.item), b.machine.input.space_for(a.item))
+		if n > 0:
+			b.machine.input.insert(a.item, n)
+			from.remove(a.item, n)
+			moved += n
+	return moved
+
+
+## Moves what `b` has made (a machine's output, or a chest's contents) into
+## `into` as far as it has room. Returns how many items moved.
+static func empty_into(b: PlacedBuilding, into: Inventory) -> int:
+	if b.def.lab or b.def.contract_board:
+		return 0
+	var inv := b.machine.output if b.machine else b.inventory
+	if inv == null:
+		return 0
+	var moved := 0
+	for pair: Array in inv.summary():
+		var item: ItemDef = pair[0]
+		var n := mini(pair[1], into.space_for(item))
+		if n > 0:
+			inv.remove(item, n)
+			into.insert(item, n)
+			moved += n
+	return moved

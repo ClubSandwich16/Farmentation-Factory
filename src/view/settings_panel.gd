@@ -113,6 +113,13 @@ func setup(world: World, sound: SoundBoard = null) -> void:
 	quit.focus_mode = Control.FOCUS_NONE
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	game_row.add_child(quit)
+	var tut := Button.new()
+	tut.text = "Restart tutorial"
+	tut.focus_mode = Control.FOCUS_NONE
+	tut.pressed.connect(func() -> void:
+		_world.tutorial.restart()
+		hide())
+	game_row.add_child(tut)
 	var note := Label.new()
 	note.text = "Turning a threat off also clears it right away. Difficulty is saved with the game; volume stays on this computer."
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

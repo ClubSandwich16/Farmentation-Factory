@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 19
+const FORMAT_VERSION := 20
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -79,6 +79,7 @@ static func to_dict(world: World) -> Dictionary:
 		"research": _research_to_data(world.research),
 		"threats": _threats_to_data(world),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
+		"tutorial": {"step": world.tutorial.index, "active": world.tutorial.active},
 	}
 
 
@@ -241,6 +242,11 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	_load_trains(world, d.get("trains"))
 	_load_research(world, d.get("research"))
 	_load_threats(world, d.get("threats"))
+	var tut: Variant = d.get("tutorial")
+	if tut is Dictionary:
+		world.tutorial.restore(_as_int(tut.get("step"), 0), tut.get("active") == true)
+	else:
+		world.tutorial.restore(0, false)
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -319,6 +325,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		19:
+			# Format 20 added tutorial progress. Older worlds are past it.
+			d["tutorial"] = {"step": 0, "active": false}
 		18:
 			# Format 19 added threats (pests, wildlife, contamination). Older
 			# worlds keep playing without them.
