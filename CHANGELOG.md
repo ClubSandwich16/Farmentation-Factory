@@ -157,6 +157,10 @@
   to Steam through `SteamBridge`, which talks to the GodotSteam extension only when it's installed and
   Steam is running (otherwise it does nothing). A toast and chime announce each one; Settings has an
   Achievements list. Saves now keep the harvest count (still format 20). 6 new tests.
+- Export builds (M7): `export_presets.cfg` with Windows (x86_64, single .exe with the game packed in)
+  and macOS (universal .app, ad-hoc signed, bundle id com.clubsandwich16.farmentationfactory), an app
+  icon (`icon.svg`: wheat and a gear), version 0.1.0, ETC2/ASTC textures enabled for Apple Silicon,
+  and `tools/export.sh` to build both into `build/`. Tests, tools and GUT are left out of exports.
 
 ## 2026-12-01
 

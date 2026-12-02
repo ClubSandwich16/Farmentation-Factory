@@ -43,6 +43,19 @@ Controls so far:
 | Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 
+## Build for Windows and Mac
+
+Install Godot 4.7.2's export templates once (Editor → Manage Export Templates → Download), then
+either use Project → Export (presets "Windows" and "macOS" are set up), or run:
+
+```
+tools/export.sh
+```
+
+It writes `build/FarmentationFactory-windows.zip` (one .exe, x86_64) and
+`build/FarmentationFactory-mac.zip` (universal .app, Intel and Apple Silicon, ad-hoc signed).
+The Mac build isn't notarized yet, so the first launch needs right-click → Open.
+
 ## Run the tests
 
 ```

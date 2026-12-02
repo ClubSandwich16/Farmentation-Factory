@@ -517,10 +517,33 @@ contract), *Hands off* (10 inserters), *Conveyor king* (500 belts), *Know-how* (
    `addons/godotsteam`, plus a `steam_appid.txt` with your App ID for testing. The code is already
    wired: `SteamBridge` uses it when present and stays silent when not, so nothing breaks before then.
 3. **Cloud saves:** easiest is Steam **Auto-Cloud** (no code): in Steamworks → Cloud, set the root to
-   the game's user folder and sync `*.json` and `*.cfg`. On a Mac that's
+   the game's user folder and sync `saves/*.json` and `*.cfg`. On a Mac that's
    `~/Library/Application Support/Godot/app_userdata/Farmentation Factory/`.
 
 Once you have an App ID, tell me and I'll install GodotSteam and finish this off.
 
 **Your call:** an old save with research migrated as "all done" will award *Know-how* on load. I think
 that's fine for now (only your test saves are affected).
+
+## 22. Windows and Mac export builds (M7)
+
+**What changed:** the project can now be built into real games you can hand to someone:
+
+- **Windows:** one `FarmentationFactory.exe` (64-bit) with everything inside, zipped (37 MB).
+- **Mac:** `Farmentation Factory.app`, universal (Intel and Apple Silicon), zipped (59 MB).
+- An **app icon** (a wheat stalk and a gear over a field) and version **0.1.0**.
+
+I've sent you both zips in this chat. I also checked that the packed game starts and runs without
+errors (by loading the exported game data into Godot here).
+
+**Try it on your Mac:** unzip `FarmentationFactory-mac.zip`, then **right-click the app → Open**
+(it's signed ad hoc, not by an Apple developer account, so macOS warns the first time). To build them
+yourself: Godot → Project → Export, or `tools/export.sh` in a terminal.
+
+**Your call / later:**
+
+- **Notarizing** the Mac build (so it opens with a double-click) needs an Apple Developer account
+  ($99/year). Steam doesn't require it for Steam downloads, but it's smoother. Want to set that up?
+- Windows will show a SmartScreen warning for unsigned apps; Steam builds avoid most of that.
+- The Windows .exe uses Godot's default icon (changing it from Linux needs an extra tool); the window
+  and taskbar icon in game are ours. I can sort that later.
