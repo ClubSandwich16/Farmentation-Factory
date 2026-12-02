@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 18
+const FORMAT_VERSION := 19
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -39,13 +39,15 @@ static func to_dict(world: World) -> Dictionary:
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
 		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0 \
-				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0):
+				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.contaminated or b.machine.crafts_since_clean > 0):
 			entry["machine"] = {
 				"in": b.machine.input.to_data(),
 				"out": b.machine.output.to_data(),
 				"crafting": b.machine.crafting,
 				"progress": b.machine.progress,
 			}
+			if b.machine.contaminated or b.machine.crafts_since_clean > 0:
+				entry["machine"]["dirty"] = [b.machine.contaminated, b.machine.crafts_since_clean]
 			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0:
 				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001)]
 		if b.def.fluid_capacity > 0.0:
@@ -75,6 +77,7 @@ static func to_dict(world: World) -> Dictionary:
 		"trucks": _trucks_to_data(world.trucks),
 		"trains": _trains_to_data(world.trains),
 		"research": _research_to_data(world.research),
+		"threats": _threats_to_data(world),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
@@ -195,6 +198,10 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 			b.machine.recipe = world.machines.recipe_for(b)
 			b.machine.crafting = md.get("crafting") == true and b.machine.recipe != null
 			b.machine.progress = maxi(0, _as_int(md.get("progress"), 0)) if b.machine.crafting else 0
+			var dirty: Variant = md.get("dirty")
+			if dirty is Array and (dirty as Array).size() == 2:
+				b.machine.contaminated = dirty[0] == true
+				b.machine.crafts_since_clean = maxi(0, _as_int(dirty[1], 0))
 			var mf: Variant = md.get("fluid")
 			if mf is Array and (mf as Array).size() == 2 and b.machine.recipe:
 				var fin := b.machine.recipe.fluid_in()
@@ -233,6 +240,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	_load_trucks(world, d.get("trucks"))
 	_load_trains(world, d.get("trains"))
 	_load_research(world, d.get("research"))
+	_load_threats(world, d.get("threats"))
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -311,6 +319,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		18:
+			# Format 19 added threats (pests, wildlife, contamination). Older
+			# worlds keep playing without them.
+			d["threats"] = {"level": 0.0}
 		17:
 			# Format 18 added research. Older worlds were built with everything
 			# available, so they get every technology done.
@@ -388,6 +400,60 @@ static func _load_player(world: World, raw: Variant) -> void:
 	if not p.queue.is_empty():
 		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
 	p.queue_changed.emit()
+
+
+## Threats: difficulty level, pest-ridden crops and animals out raiding.
+static func _threats_to_data(world: World) -> Dictionary:
+	var th := world.threats
+	var pests := []
+	var tiles := world.crops.pests.keys()
+	tiles.sort()
+	for t: Vector2i in tiles:
+		pests.append([t.x, t.y])
+	var animals := []
+	for a in th.animals:
+		animals.append({"kind": String(a.kind), "x": snappedf(a.position.x, 0.01), "y": snappedf(a.position.y, 0.01),
+			"tx": a.target.x, "ty": a.target.y, "state": a.state, "meals": a.meals,
+			"hx": snappedf(a.home.x, 0.01), "hy": snappedf(a.home.y, 0.01)})
+	return {"level": th.level, "pests": pests, "animals": animals, "warned": th.warned.keys().map(func(k: StringName) -> String: return String(k))}
+
+
+static func _load_threats(world: World, raw: Variant) -> void:
+	var th := world.threats
+	th.animals.clear()
+	th.warned.clear()
+	world.crops.pests.clear()
+	th.level = 0.0
+	if not raw is Dictionary:
+		return
+	var d: Dictionary = raw
+	var lv: Variant = d.get("level")
+	th.level = clampf(float(lv), 0.0, 3.0) if lv is float or lv is int else 0.0
+	var pests: Variant = d.get("pests", [])
+	if pests is Array:
+		for p: Variant in pests:
+			if p is Array and (p as Array).size() == 2:
+				var t := Vector2i(_as_int(p[0], 0), _as_int(p[1], 0))
+				if world.crops.crop_at(t):
+					world.crops.pests[t] = true
+	var animals: Variant = d.get("animals", [])
+	if animals is Array:
+		for e: Variant in animals:
+			if not e is Dictionary:
+				continue
+			var ad: Dictionary = e
+			var a := ThreatSystem.Animal.new()
+			a.kind = &"deer" if ad.get("kind") == "deer" else &"boar"
+			a.position = Vector2(float(ad.get("x", 0.0)), float(ad.get("y", 0.0)))
+			a.home = Vector2(float(ad.get("hx", 0.0)), float(ad.get("hy", 0.0)))
+			a.target = Vector2i(_as_int(ad.get("tx"), 0), _as_int(ad.get("ty"), 0))
+			a.state = clampi(_as_int(ad.get("state"), 0), 0, ThreatSystem.AnimalState.LEAVE) as ThreatSystem.AnimalState
+			a.meals = _as_int(ad.get("meals"), 0)
+			th.animals.append(a)
+	var warned: Variant = d.get("warned", [])
+	if warned is Array:
+		for k: Variant in warned:
+			th.warned[StringName(str(k))] = true
 
 
 ## Research: finished technologies, the current one, and items used so far.

@@ -343,3 +343,28 @@ Fluids tab buttons light up. Locked buttons show a padlock; pressing one says wh
   "science packs". It keeps the tree tied to the farm and mill. Do you want dedicated research
   items (e.g. "lab samples" crafted from several products) instead?
 - **The tree is small** and only gates what exists. It will grow with tiers 4 and 5.
+
+## 14. Pests, wildlife and contamination (M6)
+
+**What changed:** nature pushes back, in proportion to what you build.
+
+- **Pests:** a big block of one crop in summer will get pests: crawling bugs and a yellowed tint.
+  Infested plants grow at a third of the speed and give half a harvest, and pests creep to
+  neighbouring plants of the same crop. Harvesting clears them. **Mixing crops** (rows of corn and
+  wheat) makes pests much rarer; winter kills them off.
+- **Wildlife:** past about 16 fields, boars and deer come out of the nearest woods, walk to your
+  fields, eat up to three plants each, and leave. More fields, more visits.
+- **Contamination:** steep tanks (most), wet grinders, centrifuges and feed mixers can catch
+  bacteria after a craft, more likely the longer since they were cleaned. A contaminated machine
+  stops and shows a **green bubbling badge**; click it and press **Clean**.
+
+**Try it:** plant a 6x6 block of corn and run at 4x speed into summer (watch the date top right).
+Pests appear and spread. Plant a big farm near a forest and wait for visitors.
+
+New games start with threats at *normal*; **your old saves load with threats off**. Fences, traps,
+sprayers and turrets are the next task, then a difficulty setting (including off).
+
+**Your call** (this answers the doc's open question on how grim): right now threats are a
+**nuisance that costs output, never a shutdown of everything**: pests halve harvests, animals eat a
+few plants, a contaminated machine stops until a click. Want it harsher (e.g. contamination spreading
+along pipes, pests destroying crops) or gentler?

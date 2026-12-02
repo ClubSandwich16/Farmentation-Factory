@@ -13,3 +13,4 @@ look = &"wet_grinder"
 crafting_categories = Array[StringName]([&"wet_milling"])
 crafting_speed = 1.0
 fluid_ports = true
+contamination_risk = 0.5

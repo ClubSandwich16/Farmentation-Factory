@@ -13,3 +13,4 @@ look = &"centrifuge"
 crafting_categories = Array[StringName]([&"separating"])
 crafting_speed = 1.0
 fluid_ports = true
+contamination_risk = 0.4

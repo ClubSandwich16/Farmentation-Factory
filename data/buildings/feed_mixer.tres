@@ -12,3 +12,4 @@ category = &"wet_mill"
 look = &"feed_mixer"
 crafting_categories = Array[StringName]([&"feed_mixing"])
 fluid_ports = true
+contamination_risk = 0.6

@@ -87,7 +87,9 @@ func _on_action() -> void:
 	var b := _building
 	if b == null:
 		return
-	if b.def.contract_board:
+	if b.machine and b.machine.contaminated:
+		_world.threats.clean(b)
+	elif b.def.contract_board:
 		_world.contracts.deliver_from(_world.pockets)
 	elif b.def.lab:
 		for item_id: StringName in b.wanted.keys():
@@ -212,9 +214,12 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab
+	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab or (b.machine != null and b.machine.contaminated)
 	_action2.visible = b.def.truck_stop
-	if b.def.contract_board or b.def.lab:
+	_action.disabled = false
+	if b.machine and b.machine.contaminated:
+		_action.text = "Clean it (flush out the bacteria)"
+	elif b.def.contract_board or b.def.lab:
 		_action.text = "Hand over from inventory"
 	elif b.def.truck_stop:
 		var n := _world.trucks.trucks_of(b).size()
@@ -237,6 +242,10 @@ func _refresh() -> void:
 		lines.append("")
 		lines.append("Input:  " + BuildingInfo._contents(b.machine.input))
 		lines.append("Output: " + BuildingInfo._contents(b.machine.output))
+		if b.machine.contaminated:
+			lines.append("CONTAMINATED: stopped until cleaned")
+		elif b.def.contamination_risk > 0.0 and _world.threats.enabled():
+			lines.append("%d crafts since last cleaned" % b.machine.crafts_since_clean)
 		lines.append_array(FluidInfo.machine_lines(_world, b))
 	elif b.def.contract_board:
 		var c := _world.contracts.active()

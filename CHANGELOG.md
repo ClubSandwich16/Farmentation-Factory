@@ -105,6 +105,17 @@
   through it; more labs finish faster; inserters can't take from labs. Progress is kept per technology.
   `ResearchDef` data in `data/research/`. Save format 18; older saves get everything researched.
   8 new tests.
+- Threats (M6): pests, wildlife and contamination, scaled by a threat level (new games start at normal;
+  difficulty settings come later; older saves load with threats off).
+  Pests appear in crops, much more where one crop is planted all around (monoculture) and in summer,
+  never in winter, and spread to neighbouring plants of the same crop. Infested plants grow at 30% speed
+  and give half a harvest; harvesting clears them. Shown as crawling bugs and a sickly tint.
+  Wildlife: once you have 16+ fields, boars and deer come from the nearest woods, eat up to 3 crops and
+  go home; bigger farms get more visits (up to 6 animals at once).
+  Contamination: steep tanks, wet grinders, centrifuges and feed mixers (data: `contamination_risk`) can
+  get bacteria after a craft, likelier the longer since cleaning; a contaminated machine stops and shows
+  a green bubbling badge until you click it and press Clean. Warnings pop up the first time each happens.
+  Save format 19. 11 new tests.
 
 ## 2026-12-01
 

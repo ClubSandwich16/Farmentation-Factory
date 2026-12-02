@@ -9,6 +9,9 @@ extends SimSystem
 ## its fluid product into the network at its front. If the product can't
 ## get out, the buffer fills and the machine stops, like a full output.
 
+## Emitted when a machine finishes a craft.
+signal crafted(b: PlacedBuilding)
+
 ## Fluid buffers hold this many crafts' worth.
 const FLUID_BUFFER_CRAFTS := 2.0
 
@@ -80,7 +83,7 @@ func tick(_world: World) -> void:
 func _step(b: PlacedBuilding) -> void:
 	var m := b.machine
 	var r := m.recipe
-	if r == null:
+	if r == null or m.contaminated:
 		return
 	_move_fluids(b, r)
 	if not m.crafting:
@@ -110,6 +113,8 @@ func _step(b: PlacedBuilding) -> void:
 			m.fluid_out += r.fluid_out().amount
 		m.crafting = false
 		m.progress = 0
+		m.crafts_since_clean += 1
+		crafted.emit(b)
 
 
 ## True if a machine has stopped because a product can't get out: its

@@ -32,6 +32,7 @@ extends Node2D
 @onready var _train_view: TrainView = $Trains
 @onready var _train_panel: TrainPanel = $UI/TrainPanel
 @onready var _research_panel: ResearchPanel = $UI/ResearchPanel
+@onready var _threat_view: ThreatView = $Threats
 
 ## The running game world (simulation state).
 var world: World
@@ -52,6 +53,10 @@ func _ready() -> void:
 	_truck_view.setup(world)
 	_train_view.setup(world)
 	_research_panel.setup(world)
+	_threat_view.setup(world)
+	# New games have threats at normal (difficulty settings come later).
+	world.threats.level = ThreatSystem.NORMAL
+	world.threats.alert.connect(func(text: String) -> void: _toast.say(text, true))
 	_build.locked.connect(func(def: BuildingDef, needs: ResearchDef) -> void:
 		_toast.say("%s needs research: %s (press T)" % [def.display_name, needs.display_name], true))
 	world.research.researched.connect(func(r: ResearchDef) -> void:

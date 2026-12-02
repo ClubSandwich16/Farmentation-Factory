@@ -21,6 +21,10 @@ const UPDATE_EVERY := 30
 var crops: Dictionary[Vector2i, Array] = {}
 
 var _fields: FieldGrid
+## Tiles whose crop has pests (see ThreatSystem). Pests slow growth to
+## PEST_GROWTH and halve the harvest; harvesting or losing the crop clears them.
+var pests: Dictionary[Vector2i, bool] = {}
+const PEST_GROWTH := 0.3
 
 
 func _init(fields: FieldGrid) -> void:
@@ -84,10 +88,13 @@ func harvest(tile: Vector2i, into: Inventory) -> int:
 		return 0
 	var crop: CropDef = crops[tile][0]
 	var n := yield_for(crop, _fields.fertility(tile), _fields.moisture(tile))
+	if pests.has(tile):
+		n = maxi(1, n / 2)
 	if into.space_for(crop.item) < n:
 		return 0
 	into.insert(crop.item, n)
 	crops.erase(tile)
+	pests.erase(tile)
 	_fields.set_soil(tile, _fields.fertility(tile) - crop.fertility_use, _fields.moisture(tile))
 	changed.emit()
 	return n
@@ -102,7 +109,15 @@ func restore(tile: Vector2i, crop: CropDef, growth: float) -> void:
 ## Removes every crop.
 func clear() -> void:
 	crops.clear()
+	pests.clear()
 	changed.emit()
+
+
+## Removes the crop on `tile` without harvesting it (eaten, trampled).
+func destroy(tile: Vector2i) -> void:
+	if crops.erase(tile):
+		pests.erase(tile)
+		changed.emit()
 
 
 func tick(world: World) -> void:
@@ -118,7 +133,8 @@ func tick(world: World) -> void:
 			continue
 		var crop: CropDef = c[0]
 		var season_mult := crop.season_growth[season] if crop.season_growth.size() == 4 else 1.0
-		var ng := g + dt / crop.growth_time * speed_for(crop, _fields.moisture(tile)) * season_mult
+		var pest_mult := PEST_GROWTH if pests.has(tile) else 1.0
+		var ng := g + dt / crop.growth_time * speed_for(crop, _fields.moisture(tile)) * season_mult * pest_mult
 		if ng > 0.9999:
 			ng = 1.0  # Don't let float rounding leave a crop a hair short of ripe.
 		if stage_of(ng) != stage_of(g):
@@ -135,5 +151,6 @@ func _drop_crops_off_fields() -> void:
 			gone.append(tile)
 	for tile in gone:
 		crops.erase(tile)
+		pests.erase(tile)
 	if not gone.is_empty():
 		changed.emit()

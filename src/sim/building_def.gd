@@ -138,3 +138,7 @@ func is_fluid() -> bool:
 ## A research lab: takes the items the current research needs and works
 ## through them (see ResearchSystem).
 @export var lab: bool = false
+
+## Chance scale of bacteria getting in after each craft (0 = never). Wet
+## steeping is riskiest; see ThreatSystem.
+@export var contamination_risk: float = 0.0

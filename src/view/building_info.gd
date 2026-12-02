@@ -117,6 +117,8 @@ func _process(_delta: float) -> void:
 			lines.append("Stopped: output full (a co-product is backing up)")
 		else:
 			lines.append("Waiting for ingredients")
+		if b.machine.contaminated:
+			lines.append("Contaminated! Click it and press Clean")
 		lines.append("In: " + _contents(b.machine.input))
 		lines.append("Out: " + _contents(b.machine.output))
 		lines.append_array(FluidInfo.machine_lines(_world, b))
@@ -188,6 +190,8 @@ func _show_soil() -> void:
 			lines.append("Expected harvest: about %d" % yld)
 	elif is_field:
 		lines.append("Empty. Plant with P")
+	if _world.crops.pests.has(tile):
+		lines.append("Pests! Growing slowly; harvest gives half")
 	_place_card(lines)
 
 

@@ -33,6 +33,8 @@ var trucks: TruckSystem
 var rails: RailSystem
 ## Trains on the rails.
 var trains: TrainSystem
+## Pests, wildlife and contamination (off unless `threats.level` is set).
+var threats: ThreatSystem
 ## Technologies, labs and what's unlocked.
 var research: ResearchSystem
 ## Gathering trees, stone and clay by hand.
@@ -89,6 +91,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(gathering)
 	research = ResearchSystem.new(data, buildings)
 	add_system(research)
+	threats = ThreatSystem.new(crops, fields, terrain, machines)
+	add_system(threats)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

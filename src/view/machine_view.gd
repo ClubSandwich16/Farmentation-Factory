@@ -40,6 +40,14 @@ func _draw() -> void:
 			var bar := Rect2(rect.position.x + 5, rect.end.y - 8, rect.size.x - 10, 4)
 			draw_rect(bar, BAR_BG)
 			draw_rect(Rect2(bar.position, Vector2(bar.size.x * b.machine.fraction(b.def.crafting_speed), bar.size.y)), BAR_FG)
+		elif b.machine.contaminated:
+			# Contaminated: a green bubbling badge, top left.
+			var at := Vector2(rect.position.x + 10, rect.position.y + 10)
+			draw_circle(at, 7.5, Color(0, 0, 0, 0.5))
+			draw_circle(at, 6.5, Color(0.45, 0.75, 0.2))
+			for k in 3:
+				var ph := Time.get_ticks_msec() / 300.0 + k * 2.0
+				draw_circle(at + Vector2(cos(ph) * 3.0, sin(ph * 1.4) * 3.0), 1.6, Color(0.85, 1.0, 0.6))
 		elif _world.machines.is_output_blocked(b) and fmod(Time.get_ticks_msec() / 1000.0, 1.0) < 0.7:
 			# Output full: a red badge with a bar, top right.
 			var at := Vector2(rect.end.x - 9, rect.position.y + 9)

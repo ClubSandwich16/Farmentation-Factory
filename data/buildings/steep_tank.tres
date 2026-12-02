@@ -13,3 +13,4 @@ look = &"steep_tank"
 crafting_categories = Array[StringName]([&"steeping"])
 crafting_speed = 1.0
 fluid_ports = true
+contamination_risk = 1.0
