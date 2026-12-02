@@ -13,6 +13,10 @@ static var _box := StyleBoxFlat.new()
 ## Draws `def` filling `rect` (world px), facing `facing`.
 ## `tint` multiplies every colour; its alpha fades the whole building.
 ## `ghost` adds direction marks that a placed building gets from other views.
+const FLOW_FROM := Color(1.0, 0.72, 0.25, 0.95)
+const FLOW_TO := Color(0.45, 0.95, 0.5, 0.95)
+
+
 static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tint := Color.WHITE, ghost := false) -> void:
 	if def.is_underpass():
 		draw_underpass(ci, rect, facing, 1, def.color * tint)
@@ -20,7 +24,7 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 	if def.is_inserter():
 		draw_inserter_base(ci, rect, facing, def.color * tint)
 		if ghost:
-			draw_inserter_arm(ci, rect.get_center(), facing, 0.5, def.color * tint, null, rect.size.x)
+			draw_inserter_arm(ci, rect.get_center(), facing, 0.0, def.color * tint, null, rect.size.x)
 		return
 	if def.splitter:
 		draw_splitter(ci, rect, facing, def.color * tint)
@@ -407,6 +411,26 @@ static func draw_inserter_base(ci: CanvasItem, rect: Rect2, facing: int, color: 
 	var tip := c + fwd * (rect.size.x * 0.48)
 	var back := tip - fwd * 5.0
 	ci.draw_colored_polygon(PackedVector2Array([tip, back + side * 4.0, back - side * 4.0]), color.darkened(0.2))
+
+
+## Where an inserter at `tile` takes from (amber, behind) and drops to
+## (green arrow, in front), so its direction is clear at a glance.
+static func draw_inserter_flow(ci: CanvasItem, tile: Vector2i, facing: int, zoom: float) -> void:
+	var ts := float(TileGrid.TILE_SIZE)
+	var fwd := Facing.to_vector(facing)
+	var w := 2.0 / zoom
+	var from := Rect2(TileGrid.tile_to_world(tile - fwd), Vector2(ts, ts)).grow(-3.0)
+	var to := Rect2(TileGrid.tile_to_world(tile + fwd), Vector2(ts, ts)).grow(-3.0)
+	ci.draw_rect(from, FLOW_FROM * Color(1, 1, 1, 0.25))
+	ci.draw_rect(from, FLOW_FROM, false, w)
+	ci.draw_rect(to, FLOW_TO * Color(1, 1, 1, 0.25))
+	ci.draw_rect(to, FLOW_TO, false, w)
+	var a := from.get_center()
+	var b := to.get_center()
+	var dir := Vector2(fwd)
+	var side := dir.orthogonal()
+	ci.draw_line(a, b - dir * 7.0, FLOW_TO, 3.0 / zoom)
+	ci.draw_colored_polygon(PackedVector2Array([b + dir * 3.0, b - dir * 9.0 + side * 6.0, b - dir * 9.0 - side * 6.0]), FLOW_TO)
 
 
 ## The inserter's arm, `t` of the way (0..1) from the pick-up side to the

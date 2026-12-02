@@ -132,6 +132,7 @@ func _ready() -> void:
 	var tutorial := TutorialPanel.new()
 	$UI.add_child(tutorial)
 	tutorial.setup(world)
+	tutorial.avoid = [_crafting]
 	world.tutorial.changed.connect(func() -> void:
 		if world.tutorial.active and world.tutorial.index > 0:
 			_sound.play(&"craft"))

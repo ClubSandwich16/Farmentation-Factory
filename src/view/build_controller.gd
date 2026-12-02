@@ -36,9 +36,12 @@ const TUNNEL := Color(1.0, 0.85, 0.4, 0.45)
 const TUNNEL_PREVIEW := Color(0.6, 1.0, 0.6, 0.8)
 ## A right click that moves less than this (screen px) removes; more is a pan.
 const CLICK_SLOP := 6.0
+## Seconds between items picked off a belt while F is held.
+const PICKUP_EVERY := 0.12
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
+var _pickup_wait := 0.0
 ## What number keys 1-9 pick: the building menu's current tab.
 var quick_list: Array[BuildingDef] = []
 ## True while the hoe is in hand (tills fields instead of building).
@@ -134,7 +137,8 @@ func _ghost_facing() -> int:
 	return facing if selected and selected.rotatable else Facing.NORTH
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_pick_up_from_belt(delta)
 	var tile := TileGrid.world_to_tile(get_global_mouse_position())
 	if tile != _cursor_tile:
 		_cursor_tile = tile
@@ -171,6 +175,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("build_rotate") and planter:
 		next_crop()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("build_rotate") and selected == null and not hoe:
+		# Nothing in hand: R turns the building under the cursor.
+		var steps0 := -1 if (event as InputEventKey).shift_pressed else 1
+		var under := _world.buildings.building_at(_cursor_tile)
+		if under and under.def.rotatable and under.def.size == Vector2i.ONE:
+			if not _reach():
+				out_of_reach.emit()
+			elif _world.buildings.set_facing(under, Facing.turn(under.facing, steps0)):
+				sound.emit(&"place")
+				queue_redraw()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("build_rotate"):
@@ -240,11 +256,34 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 				if train:
 					_world.trains.remove(train)  # Trains come off before the rail under them.
 					sound.emit(&"remove")
-				elif _world.buildings.remove_at(_cursor_tile) != null:
+				elif _world.deconstruct(_cursor_tile, _world.pockets) != null:
 					sound.emit(&"remove")
 				else:
 					_world.fields.untill(_cursor_tile)
 			_right_press_pos = null
+
+
+## Holding F over a belt (nothing in hand) picks its items up, a few a second.
+func _pick_up_from_belt(delta: float) -> void:
+	if _world == null or selected or hoe or planter or not Input.is_physical_key_pressed(KEY_F):
+		_pickup_wait = 0.0
+		return
+	_pickup_wait -= delta
+	if _pickup_wait > 0.0:
+		return
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null or not b.def.is_belt():
+		return
+	if not _reach():
+		out_of_reach.emit()
+		_pickup_wait = 0.5
+		return
+	var item := _world.belts.peek(_cursor_tile)
+	if item and _world.pockets.space_for(item) > 0:
+		_world.belts.take(_cursor_tile)
+		_world.pockets.insert(item, 1)
+		sound.emit(&"pick")
+	_pickup_wait = PICKUP_EVERY
 
 
 ## True if the tile under the cursor is within the farmer's reach.
@@ -338,6 +377,8 @@ func _draw() -> void:
 		if b:
 			var r := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
 			draw_rect(r, HOVER_OUTLINE, false, 2.0 / zoom)
+			if b.def.is_inserter():
+				BuildingPainter.draw_inserter_flow(self, b.origin, b.facing, zoom)
 		if _world.gathering.target != null:
 			_draw_gather_progress(_world.gathering.target, _world.gathering.fraction(_world), zoom)
 		return
@@ -354,6 +395,8 @@ func _draw() -> void:
 			_draw_tunnel(entrance, origin, TUNNEL_PREVIEW)
 	else:
 		BuildingPainter.draw(self, selected, rect, f, tint, true)
+	if selected.is_inserter():
+		BuildingPainter.draw_inserter_flow(self, origin, f, zoom)
 	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)
 
 

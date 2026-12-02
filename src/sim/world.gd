@@ -103,6 +103,29 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(achievements)
 
 
+## Removes the building on `tile`, putting what it held (items on its belt,
+## a machine's ingredients and products, a chest's contents, an inserter's
+## hand) into `into` as far as there is room. Returns the building or null.
+func deconstruct(tile: Vector2i, into: Inventory) -> PlacedBuilding:
+	var b := buildings.building_at(tile)
+	if b == null:
+		return null
+	if b.def.is_belt():
+		for t in b.tiles():
+			var item := belts.take(t)
+			while item != null:
+				into.insert(item, 1)
+				item = belts.take(t)
+	for inv: Inventory in [b.inventory, b.machine.input if b.machine else null, b.machine.output if b.machine else null]:
+		if inv == null:
+			continue
+		for pair: Array in inv.summary():
+			into.insert(pair[0], pair[1])
+	if b.hand:
+		into.insert(b.hand, 1)
+	return buildings.remove_at(tile)
+
+
 ## True if `def` can be built at `origin`: the footprint must be free of
 ## buildings and fields, and on land you can build on (not water or trees).
 func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:

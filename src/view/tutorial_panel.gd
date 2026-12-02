@@ -12,12 +12,16 @@ var _done: Button
 var _body: VBoxContainer
 var _hide: Button
 var _elapsed := 0.0
+## Panels the card steps aside for (placed to their right while they're open).
+var avoid: Array[Control] = []
+
+const HOME := Vector2(16, 200)
 
 
 ## Starts following `world`'s tutorial.
 func setup(world: World) -> void:
 	_world = world
-	position = Vector2(16, 200)
+	position = HOME
 	custom_minimum_size = Vector2(340, 0)
 	size = Vector2(340, 0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -72,11 +76,22 @@ func _toggle_body() -> void:
 
 
 func _process(delta: float) -> void:
+	_step_aside()
 	_elapsed += delta
 	if _elapsed < 0.25 or not visible:
 		return
 	_elapsed = 0.0
 	_update_progress()
+
+
+## Moves the card right of any open panel it would cover, else back home.
+func _step_aside() -> void:
+	var x := HOME.x
+	var card := Rect2(HOME, size)
+	for c in avoid:
+		if c.visible and c.get_global_rect().intersects(card):
+			x = maxf(x, c.get_global_rect().end.x + 12.0)
+	position = Vector2(x, HOME.y)
 
 
 func _refresh() -> void:

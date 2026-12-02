@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-01 (night: playtest round 1)
+
+- Blake's first playtest turned into a new roadmap milestone, M8 (in the design doc).
+- The tutorial card steps aside (to the right of it) while the crafting panel is open.
+- Inserters: the placement ghost now shows the arm resting at the pick-up side, as a placed inserter
+  does (it used to show it mid-swing, which looked turned 90°). With an inserter in hand or under the
+  cursor, an amber box marks where it takes from and a green arrow where it drops to.
+- R with nothing in hand turns the 1-tile building under the cursor (inserters, belts…), within reach.
+- Hold F over a belt with nothing in hand to pick its items up. Removing a building now puts what it
+  held into your pockets: belt items, a machine's ingredients and products, a chest's contents, an
+  inserter's hand (`World.deconstruct`). 4 new tests.
+
 ## 2026-12-01 (evening session)
 
 - Generated land (M3): every world now has a seed, and the ground is made from it chunk by chunk

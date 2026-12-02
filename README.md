@@ -16,7 +16,8 @@ Controls so far:
 | Look around | Right/middle-mouse drag or two-finger trackpad scroll (walk again to snap back) |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
 | Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Defense, Storage), then 1–9 or click |
-| Rotate | R (Shift+R turns the other way) |
+| Rotate | R (Shift+R turns the other way); with nothing in hand, R turns the building under the cursor |
+| Pick items off a belt | Hold F over it with nothing in hand (removing a belt or building also gives back its items) |
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
 | Hoe: till farm fields | H, then click or drag within reach (right-click a field to untill it) |
