@@ -53,14 +53,6 @@ func _process(_delta: float) -> void:
 		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))
 		lines.append("Click it to send trucks somewhere")
-	elif b.def.defense == &"fence":
-		lines.append("Wildlife can't get past fences. Close a field in to keep it safe.")
-	elif b.def.defense == &"gate":
-		lines.append("You can walk through; wildlife can't")
-	elif b.def.defense == &"trap":
-		lines.append("Re-arming…" if b.progress > 0 else "Armed: catches an animal that steps on it")
-	elif b.def.defense == &"turret":
-		lines.append("Fires blanks at animals within %d tiles: they run home" % b.def.defense_radius)
 	elif b.def.fluid_role == &"sprayer":
 		lines.append("Uses %s water/s to keep pests off crops within %d tiles" % [str(b.def.fluid_rate), b.def.defense_radius])
 		lines.append("Spraying" if b.phase == 1 else "Dry: connect it to water")

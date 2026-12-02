@@ -35,9 +35,6 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		var head := rect.get_center() + f * rect.size.x * 0.45
 		draw_car(ci, def, head - f * rect.size.x * TrainSystem.CAR_LENGTH * 0.5, f, rect.size.x, tint, null)
 		return
-	if def.defense == &"fence":
-		draw_fence(ci, rect, (1 << Facing.EAST) | (1 << Facing.WEST) if ghost else 0, def.color * tint)
-		return
 	if ghost and def.defense_radius > 0:
 		var reach := rect.grow(def.defense_radius * TileGrid.TILE_SIZE)
 		ci.draw_rect(reach, Color(1.0, 0.6, 0.3, 0.10 * tint.a))
@@ -224,27 +221,6 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
 				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
 			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
-		&"gate":
-			# Two posts and a crossed swing gate between them.
-			var w := body.size.x * 0.5
-			ci.draw_rect(Rect2(c + Vector2(-w, -4), Vector2(6, 8)), dark)
-			ci.draw_rect(Rect2(c + Vector2(w - 6, -4), Vector2(6, 8)), dark)
-			ci.draw_line(c + Vector2(-w + 6, -3), c + Vector2(w - 6, -3), light, 2.5)
-			ci.draw_line(c + Vector2(-w + 6, 3), c + Vector2(w - 6, 3), light, 2.5)
-			ci.draw_line(c + Vector2(-w + 6, 3), c + Vector2(w - 6, -3), light, 2.0)
-		&"trap":
-			# A ring of steel jaws on a base plate.
-			ci.draw_circle(c, short * 0.32, dark)
-			for k in 8:
-				var d := Vector2.RIGHT.rotated(TAU * k / 8.0)
-				ci.draw_line(c + d * short * 0.18, c + d * short * 0.32, light, 2.0)
-			ci.draw_circle(c, short * 0.1, light)
-		&"turret":
-			# A round base with a barrel pointing up-right.
-			ci.draw_circle(c, short * 0.34, light)
-			ci.draw_arc(c, short * 0.34, 0, TAU, 24, dark, 2.0)
-			ci.draw_line(c, c + Vector2(short * 0.34, -short * 0.34), dark, 5.0)
-			ci.draw_circle(c, short * 0.14, dark)
 		&"sprayer":
 			# A tank on a post with a nozzle.
 			ci.draw_circle(c, short * 0.24, light)
@@ -613,19 +589,3 @@ static func draw_car(ci: CanvasItem, def: BuildingDef, at: Vector2, f: Vector2, 
 				ItemIcons.draw_item(ci, item, at + f * half_len * (-0.66 + 0.44 * k), half_w * 0.55)
 
 
-## A fence tile: a post in the middle and rails to each neighbouring fence
-## (`mask`, a bit per Facing). Alone, just a post.
-static func draw_fence(ci: CanvasItem, rect: Rect2, mask: int, color: Color) -> void:
-	var c := rect.get_center()
-	var half := rect.size.x * 0.5
-	var dark := color.darkened(0.35)
-	for f in 4:
-		if mask & (1 << f):
-			var d := Vector2(Facing.to_vector(f))
-			var side := Vector2(-d.y, d.x)
-			for k in [-1, 1]:
-				ci.draw_line(c + side * 3.0 * k + Vector2(1, 2), c + d * half + side * 3.0 * k + Vector2(1, 2), Color(0, 0, 0, 0.25 * color.a), 2.5)
-				ci.draw_line(c + side * 3.0 * k, c + d * half + side * 3.0 * k, color, 2.5)
-	ci.draw_rect(Rect2(c - Vector2(4, 4) + Vector2(1, 2), Vector2(8, 8)), Color(0, 0, 0, 0.25 * color.a))
-	ci.draw_rect(Rect2(c - Vector2(4, 4), Vector2(8, 8)), dark)
-	ci.draw_rect(Rect2(c - Vector2(3, 3), Vector2(6, 6)), color)

@@ -28,6 +28,14 @@ times and watch the arrow.
   machine's ingredients and products, a chest's contents, an inserter's hand. If your pockets are full,
   what doesn't fit is lost (I'd like your view: should removal be refused instead?).
 
+## 4. Wildlife and defences are gone
+
+No more boars and deer, fences, gates, traps or scare turrets, and the Defense tab is gone. **Pests**
+and **contamination** stay as factory problems, as you said. The **sprayer** (pest control) moved to
+the **Farming** tab. Your old saves load fine: any fences/traps in them are dropped.
+
+**Try it:** F1 settings now only has *Pests in crops* and *Contamination* switches.
+
 ## What's next in M8 (bigger ones, need some design first)
 
 - Hand mill needs power (you crank it, or a water wheel); dragging items into machines.
@@ -35,8 +43,7 @@ times and watch the arrow.
 - A contracts map on its own key, with branching contracts that unlock tech, items and farmer upgrades.
   (Tab is taken by the build menu tabs; I'd suggest **C** for contracts.)
 - Inserters much later; transport tiers (belts short, trucks medium, trains long).
-- Removing defences and wildlife.
 
-**One question for you:** "take out the whole defense thing": should **crop pests** (they spread in big
-single-crop fields) and **contamination** (wet-mill tanks going bad) also go, or stay as factory
-problems without any combat? I've removed nothing yet.
+**Housekeeping note:** the unit test run prints a "298 ObjectDB instances were leaked at exit" warning.
+It's been there since the sound work (harmless, test-only; the game itself exits clean). I'll track it
+down on a quiet night.

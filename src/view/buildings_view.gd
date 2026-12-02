@@ -31,14 +31,6 @@ func _draw() -> void:
 			if spot and spot.index == 0 and spot.line.is_curve():
 				BuildingPainter.draw_belt_curve(self, rect, b.facing, spot.line.curve_from, b.def.color)
 				continue
-		if b.def.defense == &"fence":
-			var mask := 0
-			for f in 4:
-				var n := _world.buildings.building_at(b.origin + Facing.to_vector(f))
-				if n and (n.def.defense == &"fence" or n.def.defense == &"gate"):
-					mask |= 1 << f
-			BuildingPainter.draw_fence(self, rect, mask, b.def.color)
-			continue
 		if b.def.rail:
 			BuildingPainter.draw_rail(self, rect, _world.rails.rail_mask(b.origin), b.def.color)
 			continue

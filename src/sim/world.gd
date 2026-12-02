@@ -33,7 +33,7 @@ var trucks: TruckSystem
 var rails: RailSystem
 ## Trains on the rails.
 var trains: TrainSystem
-## Pests, wildlife and contamination (off unless `threats.level` is set).
+## Pests and contamination (off unless `threats.level` is set).
 var threats: ThreatSystem
 ## Technologies, labs and what's unlocked.
 var research: ResearchSystem
@@ -165,10 +165,10 @@ func till(tile: Vector2i) -> bool:
 
 
 ## True if the farmer can't walk onto `tile`: water, or a building that
-## isn't a belt, underpass, road, rail or gate.
+## isn't a belt, underpass, road or rail.
 func blocks_walking(tile: Vector2i) -> bool:
 	var b := buildings.building_at(tile)
-	if b != null and not b.def.is_belt() and not b.def.road and not b.def.rail and b.def.defense != &"gate":
+	if b != null and not b.def.is_belt() and not b.def.road and not b.def.rail:
 		return true
 	return terrain.ground_at(tile) == Terrain.Ground.WATER
 

@@ -1,5 +1,5 @@
 extends GutTest
-## Pests, wildlife and contamination.
+## Pests, sprayers and contamination.
 
 var data: GameData
 var w: World
@@ -43,7 +43,6 @@ func test_off_means_nothing_happens():
 	w.tick = SUMMER
 	_run(ThreatSystem.PEST_EVERY * 60)
 	assert_true(w.crops.pests.is_empty())
-	assert_true(w.threats.animals.is_empty())
 
 
 func test_monoculture():
@@ -100,23 +99,59 @@ func test_pests_slow_growth_and_halve_the_harvest():
 	assert_false(w.crops.pests.has(Vector2i(0, 0)), "harvesting clears them")
 
 
-func test_wildlife_comes_for_big_farms_and_eats():
-	_field(Vector2i(0, 0), 3)  # Too small to notice.
-	w.threats.level = 50.0
-	for i in 10:
-		w.threats._roll_wildlife()
-	assert_true(w.threats.animals.is_empty(), "small farms are left alone")
-	_field(Vector2i(10, 0), 6)
-	var before := w.crops.crops.size()
-	w.threats._roll_wildlife()
-	assert_eq(w.threats.animals.size(), 1)
-	var a: ThreatSystem.Animal = w.threats.animals[0]
+func _place(id: StringName, at: Vector2i) -> PlacedBuilding:
+	return w.buildings.place(data.building(id), at, Facing.NORTH)
+
+
+func test_sprayer_clears_and_keeps_off_pests():
+	_field(Vector2i(0, 0), 6)
+	w.crops.pests[Vector2i(1, 1)] = true
+	w.crops.pests[Vector2i(5, 5)] = true  # Out of reach (radius 3 from (1, 1) is 0..4).
+	_place(&"sprayer", Vector2i(1, -1))
+	_place(&"tank", Vector2i(-2, -2))
+	_place(&"pipe", Vector2i(0, -1))
+	var net := w.fluids.network_at(Vector2i(-2, -2))
+	net.budget = 1e9
+	net.add(data.fluid(&"water"), 1000.0)
+	w.threats.level = ThreatSystem.HARSH
+	w.tick = SUMMER
+	_run(roundi(ThreatSystem.PEST_EVERY * 1.2))
+	assert_false(w.crops.pests.has(Vector2i(1, 1)), "sprayed away")
+	assert_true(w.crops.pests.has(Vector2i(5, 5)), "out of reach")
+	for i in 30:
+		w.threats._roll_pests(Calendar.Season.SUMMER)
+	for t: Vector2i in w.crops.pests:
+		assert_false(w.threats.sprayed(t), "no pests where it sprays")
+
+
+func test_dry_sprayer_does_nothing():
+	_field(Vector2i(0, 0), 3)
+	w.crops.pests[Vector2i(1, 1)] = true
+	_place(&"sprayer", Vector2i(1, -1))
 	w.threats.level = 1.0
-	_run(SimClock.TICK_RATE * 60)
-	assert_lt(w.crops.crops.size(), before, "ate something")
-	assert_between(a.meals, 1, ThreatSystem.MEALS, "each animal eats a few, then leaves")
-	_run(SimClock.TICK_RATE * 60)
-	assert_false(w.threats.animals.has(a), "went home")
+	_run(roundi(ThreatSystem.PEST_EVERY * 1.2))
+	assert_true(w.crops.pests.has(Vector2i(1, 1)))
+
+
+func test_no_defence_buildings_left():
+	for id in [&"fence", &"gate", &"trap", &"scare_turret"]:
+		assert_null(data.building(id))
+	assert_eq(data.building(&"sprayer").category, &"farming")
+	assert_false(World.new(data, 1).research.is_building_unlocked(data.building(&"sprayer")), "sprayers need research")
+
+
+func test_old_saves_lose_wildlife_and_defences():
+	var d := SaveGame.to_dict(w)
+	d["format"] = 20
+	(d["buildings"] as Array).append({"uid": 999, "id": "fence", "x": 50, "y": 50, "facing": 0})
+	d["threats"]["kinds"] = [true, false, false]
+	d["threats"]["animals"] = [{"kind": "boar"}]
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, d)
+	assert_true(report.ok, report.error)
+	assert_true(report.warnings.is_empty(), "fences dropped quietly")
+	assert_false(w2.threats.contamination_on, "contamination switch kept")
+	assert_true(w2.threats.pests_on)
 
 
 func test_contamination_stops_a_machine_until_cleaned():
@@ -152,9 +187,6 @@ func test_threats_survive_save_and_load():
 	_field(Vector2i(10, 0), 6)
 	w.threats.level = ThreatSystem.NORMAL
 	w.crops.pests[Vector2i(2, 2)] = true
-	w.threats.level = 50.0
-	w.threats._roll_wildlife()
-	w.threats.level = ThreatSystem.NORMAL
 	var tank := w.buildings.place(data.building(&"steep_tank"), Vector2i(30, 0), Facing.EAST)
 	tank.machine.contaminated = true
 	var w2 := World.new(data, 1)
@@ -162,7 +194,6 @@ func test_threats_survive_save_and_load():
 	assert_true(report.ok, report.error)
 	assert_eq(w2.threats.level, ThreatSystem.NORMAL)
 	assert_true(w2.crops.pests.has(Vector2i(2, 2)))
-	assert_eq(w2.threats.animals.size(), 1)
 	assert_true(w2.buildings.building_at(Vector2i(31, 1)).machine.contaminated)
 
 
@@ -181,13 +212,10 @@ func test_difficulty_off_clears_everything():
 	_field(Vector2i(10, 0), 6)
 	w.threats.set_level(ThreatSystem.NORMAL)
 	w.crops.pests[Vector2i(1, 1)] = true
-	w.threats.level = 50.0
-	w.threats._roll_wildlife()
 	var tank := w.buildings.place(data.building(&"steep_tank"), Vector2i(30, 0), Facing.EAST)
 	tank.machine.contaminated = true
 	w.threats.set_level(ThreatSystem.OFF)
 	assert_true(w.crops.pests.is_empty())
-	assert_true(w.threats.animals.is_empty())
 	assert_false(tank.machine.contaminated)
 	assert_eq(w.threats.level_name(), "Off")
 
@@ -215,9 +243,9 @@ func test_level_names():
 
 func test_difficulty_settings_are_saved():
 	w.threats.set_level(ThreatSystem.COZY)
-	w.threats.set_kind(&"wildlife", false)
+	w.threats.set_kind(&"contamination", false)
 	var w2 := World.new(data, 1)
 	assert_true(SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w)))).ok)
 	assert_eq(w2.threats.level, ThreatSystem.COZY)
-	assert_false(w2.threats.wildlife_on)
+	assert_false(w2.threats.contamination_on)
 	assert_true(w2.threats.pests_on)

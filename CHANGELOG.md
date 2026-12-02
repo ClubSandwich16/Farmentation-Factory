@@ -11,6 +11,11 @@
 - Hold F over a belt with nothing in hand to pick its items up. Removing a building now puts what it
   held into your pockets: belt items, a machine's ingredients and products, a chest's contents, an
   inserter's hand (`World.deconstruct`). 4 new tests.
+- Removed wildlife and defences (Blake: "this is all about the factory"): no more boars and deer,
+  fences, gates, traps or scare turrets, and no Defense tab. Crop pests and wet-mill contamination stay;
+  the sprayer moves to the Farming tab (still needs Crop protection research). The Scarecrow achievement
+  is now Pest control (build a sprayer). Save format 21: older saves drop those buildings and animals
+  quietly and keep the pests/contamination switches.
 
 ## 2026-12-01 (evening session)
 
