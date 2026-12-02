@@ -263,3 +263,27 @@ then signals so several trains can share track safely.
 - **Cars are 2 tiles long** (Factorio's are about 7). Short cars suit tight curves and small
   bases; longer would look more like real trains. Fine?
 - **Removing a train removes all of it** (and its cargo). Uncoupling single cars could come later.
+
+## 11. Stations and schedules (M5)
+
+**Try it, a shuttle:**
+
+1. Build a loop of rail. Put two **Train stations** (Rail tab) beside it, apart from each other.
+   They show *Station 1*, *Station 2* above them.
+2. Put a locomotive and a wagon on the loop, click the train, and under **Schedule** pick
+   *Station 1* then *Station 2* from *Add station…*.
+3. Click each line's wait button to choose: Station 1 *until full*, Station 2 *until empty*.
+4. Press **Go**. The train drives to Station 1 and brakes so the **locomotive's front stops
+   beside the station**; the wagons line up behind it. Put inserters at the wagon to load (a chest
+   of corn → inserter → wagon). When full it goes to Station 2, where inserters pointing out of the
+   wagon unload it, and round it goes. ▶ in the panel shows where it's headed.
+
+If the track to the next station is cut, the panel says *No way along the track* and it tries again
+each second. A removed station is skipped.
+
+**Your call**
+
+- **Stations stop the locomotive's front** beside the sign, like Factorio. Working out where the
+  wagons will be takes a moment; a painted platform showing wagon spots would help. Want that?
+- **Station names are numbers** (Station 1, 2…, in build order). Renaming stations would need a
+  text box; worth it now?

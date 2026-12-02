@@ -8,7 +8,12 @@ extends SimSystem
 ## the tile's entry edge to its exit edge). Cars follow the trail, so they
 ## bend round curves. A train moves only if it has a locomotive and is set
 ## running; it stops at the end of the line or right behind another train.
-## Until schedules arrive it runs straight on at junctions where it can.
+## A train with no schedule runs straight on at junctions where it can.
+##
+## Schedules: a list of stations, each with a wait rule. A scheduled train
+## finds its way along the track to the next station (never reversing),
+## brakes to stop with its head at the station, waits until the rule is met,
+## then sets off for the one after, round and round.
 ##
 ## Wagons carry cargo. Each wagon has a PlacedBuilding (not on the grid) that
 ## holds its inventory, so inserters load and unload it like a chest while
@@ -23,6 +28,34 @@ const CAR_LENGTH := 2
 const MAX_SPEED := 7.0
 const ACCELERATION := 2.5
 const BRAKING := 6.0
+
+
+## How long a train waits at a station.
+enum Wait {
+	FULL, ## Until every wagon is full.
+	EMPTY, ## Until every wagon is empty.
+	IDLE, ## Until nothing has been loaded or unloaded for IDLE_SECONDS.
+	TIME, ## For a set number of seconds.
+}
+const WAIT_NAMES: Array[String] = ["until full", "until empty", "until idle 5 s", "for %d s"]
+## Seconds without loading or unloading that count as idle.
+const IDLE_SECONDS := 5.0
+## Times a TIME wait can be set to, cycled in the panel.
+const WAIT_TIMES: Array[int] = [5, 10, 30, 60]
+
+
+## One line of a schedule.
+class Stop:
+	extends RefCounted
+	## Uid of the station building.
+	var station_uid: int
+	var wait := TrainSystem.Wait.IDLE
+	## Seconds, for Wait.TIME.
+	var seconds := 10
+
+	## Readable wait rule, e.g. "until full".
+	func wait_text() -> String:
+		return TrainSystem.WAIT_NAMES[wait] % seconds if wait == TrainSystem.Wait.TIME else TrainSystem.WAIT_NAMES[wait]
 
 
 ## One car: a locomotive or a wagon.
@@ -46,6 +79,28 @@ class Train:
 	var speed := 0.0
 	## True while set to run.
 	var running := false
+	## Stations to visit in turn (empty: no schedule).
+	var schedule: Array[TrainSystem.Stop] = []
+	## Index of the schedule line the train is heading for or waiting at.
+	var current := 0
+	## True while stopped at a station waiting for its rule.
+	var waiting := false
+	## Ticks waited at this station, and ticks since cargo last changed.
+	var wait_ticks := 0
+	var idle_ticks := 0
+	var last_cargo := 0
+	## The way to the next station: rail tiles from the head tile on.
+	var route: Array[Vector2i] = []
+	## True if there's no way along the track to the next station.
+	var no_path := false
+
+	## Everything in the wagons.
+	func cargo_total() -> int:
+		var n := 0
+		for c in cars:
+			if c.cargo:
+				n += c.cargo.inventory.total()
+		return n
 
 	## The heading of the head: from the tile behind into the head tile.
 	func heading() -> Vector2i:
@@ -182,10 +237,182 @@ static func tile_path_point(tile: Vector2i, entry: Vector2i, exit_d: Vector2i, f
 	return [p, dir]
 
 
+## Every train station, in build order.
+func stations() -> Array[PlacedBuilding]:
+	var out: Array[PlacedBuilding] = []
+	var uids := _grid.buildings.keys()
+	uids.sort()
+	for uid: int in uids:
+		var b: PlacedBuilding = _grid.buildings[uid]
+		if b.def.train_station:
+			out.append(b)
+	return out
+
+
+## A station's name ("Station 2"), numbered in build order.
+func station_name(st: PlacedBuilding) -> String:
+	return "Station %d" % (stations().find(st) + 1)
+
+
+## The station building for a schedule line, or null if it was removed.
+func station_of(stop: Stop) -> PlacedBuilding:
+	var b: PlacedBuilding = _grid.buildings.get(stop.station_uid)
+	return b if b and b.def.train_station else null
+
+
+## The rail tile a station serves: the first rail beside it (north, east,
+## south, west), or null.
+func station_rail(st: PlacedBuilding) -> Variant:
+	for f in 4:
+		var t := st.origin + Facing.to_vector(f)
+		if _rails.is_rail(t):
+			return t
+	return null
+
+
+## Adds `st` to the end of a train's schedule.
+func add_stop(t: Train, st: PlacedBuilding, wait: Wait = Wait.IDLE) -> Stop:
+	var s := Stop.new()
+	s.station_uid = st.uid
+	s.wait = wait
+	t.schedule.append(s)
+	return s
+
+
+## Removes schedule line `i`.
+func remove_stop(t: Train, i: int) -> void:
+	if i < 0 or i >= t.schedule.size():
+		return
+	t.schedule.remove_at(i)
+	if t.current >= t.schedule.size():
+		t.current = 0
+	t.route.clear()
+	t.waiting = false
+
+
+## Moves a train on to the next line of its schedule now.
+func skip_stop(t: Train) -> void:
+	if t.schedule.is_empty():
+		return
+	t.current = (t.current + 1) % t.schedule.size()
+	t.route.clear()
+	t.waiting = false
+
+
+## Readable state of a train, e.g. "Heading to Station 2".
+func status(t: Train) -> String:
+	if not t.has_locomotive():
+		return "No locomotive: it can't move"
+	if not t.running:
+		return "Stopped"
+	if t.schedule.is_empty():
+		return "Moving at %.1f tiles/s" % t.speed if t.speed > 0.0 else "Stopped: end of the line or a train ahead"
+	var st := station_of(t.schedule[t.current])
+	var name := station_name(st) if st else "a removed station"
+	if t.waiting:
+		return "At %s, waiting %s" % [name, t.schedule[t.current].wait_text()]
+	if t.no_path:
+		return "No way along the track to %s" % name
+	if t.speed <= 0.0:
+		return "Waiting for the track ahead to clear (to %s)" % name
+	return "Heading to %s" % name
+
+
 func tick(_world: World) -> void:
 	_index()
 	for t in trains:
-		_move(t)
+		if t.running and t.has_locomotive() and not t.schedule.is_empty():
+			_run_schedule(t, _world.tick)
+		else:
+			_move(t)
+
+
+func _run_schedule(t: Train, now: int) -> void:
+	if t.waiting:
+		t.speed = 0.0
+		t.wait_ticks += 1
+		var total := t.cargo_total()
+		t.idle_ticks = 0 if total != t.last_cargo else t.idle_ticks + 1
+		t.last_cargo = total
+		if _wait_done(t):
+			skip_stop(t)
+		return
+	var st := station_of(t.schedule[t.current])
+	var goal: Variant = station_rail(st) if st else null
+	if goal == null:
+		# Station gone or not beside rail: try the next line.
+		t.no_path = true
+		t.speed = 0.0
+		if now % 60 == 0:
+			skip_stop(t)
+		return
+	if t.route.is_empty() or t.route[0] != t.trail[0] or t.route[-1] != goal:
+		if t.no_path and now % 60 != 0:
+			t.speed = 0.0
+			return
+		t.route = _rails.find_route(t.trail[0], t.heading(), goal)
+		t.no_path = t.route.is_empty()
+		if t.no_path:
+			t.speed = 0.0
+			return
+	# Brake so the head stops in the middle of the station's tile.
+	var to_go := (t.route.size() - 1) + 0.5 - t.offset
+	if t.route.size() == 1 and t.offset >= 0.5 - 0.02:
+		t.offset = minf(t.offset, 0.5)
+		t.speed = 0.0
+		t.waiting = true
+		t.wait_ticks = 0
+		t.idle_ticks = 0
+		t.last_cargo = t.cargo_total()
+		return
+	t.next = t.route[1] if t.route.size() > 1 else null
+	if t.next != null and _occupied.has(t.next) and _occupied[t.next] != t:
+		t.speed = 0.0
+		return
+	var limit := sqrt(2.0 * BRAKING * 0.6 * maxf(to_go, 0.0)) + 0.3
+	t.speed = minf(minf(MAX_SPEED, t.speed + ACCELERATION * SimClock.TICK_SECONDS), limit)
+	t.offset += t.speed * SimClock.TICK_SECONDS
+	if t.route.size() == 1:
+		t.offset = minf(t.offset, 0.5)
+	while t.offset >= 1.0 and t.route.size() > 1:
+		t.offset -= 1.0
+		t.trail.push_front(t.route[1])
+		t.trail.pop_back()
+		t.route.pop_front()
+		_occupied[t.trail[0]] = t
+		t.next = t.route[1] if t.route.size() > 1 else null
+		if t.next != null and _occupied.has(t.next) and _occupied[t.next] != t:
+			t.speed = 0.0
+			break
+	if t.route.size() == 1:
+		t.offset = minf(t.offset, 0.5)
+
+
+## True if the wait rule of the current schedule line is met.
+func _wait_done(t: Train) -> bool:
+	var stop := t.schedule[t.current]
+	match stop.wait:
+		Wait.FULL:
+			for c in t.cars:
+				if c.cargo and not _full(c.cargo.inventory):
+					return false
+			return t.wait_ticks > 30
+		Wait.EMPTY:
+			return t.cargo_total() == 0 and t.wait_ticks > 30
+		Wait.IDLE:
+			return t.idle_ticks >= roundi(IDLE_SECONDS * SimClock.TICK_RATE)
+		Wait.TIME:
+			return t.wait_ticks >= stop.seconds * SimClock.TICK_RATE
+	return true
+
+
+static func _full(inv: Inventory) -> bool:
+	if inv.used_slots() < inv.size():
+		return false
+	for pair: Array in inv.summary():
+		if inv.space_for(pair[0]) > 0:
+			return false
+	return true
 
 
 func _move(t: Train) -> void:

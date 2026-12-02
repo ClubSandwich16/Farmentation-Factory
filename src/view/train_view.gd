@@ -20,6 +20,14 @@ func _draw() -> void:
 		return
 	var ts := float(TileGrid.TILE_SIZE)
 	var trains := _world.trains
+	# Station names above their signs.
+	var font := ThemeDB.fallback_font
+	for st in trains.stations():
+		var p := TileGrid.tile_center(st.origin) - Vector2(0, ts * 0.62)
+		var text := trains.station_name(st)
+		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x
+		draw_rect(Rect2(p - Vector2(w * 0.5 + 4, 11), Vector2(w + 8, 15)), Color(0, 0, 0, 0.55))
+		draw_string(font, p - Vector2(w * 0.5, 0), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.WHITE)
 	for t in trains.trains:
 		for i in t.cars.size():
 			var c := t.cars[i]

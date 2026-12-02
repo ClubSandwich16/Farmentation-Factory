@@ -83,6 +83,13 @@
   tiles/s, go straight on at junctions where they can, and stop at the end of the line or right behind
   another train. Inserters load and unload wagons (20 slots) while the train stands still. Right-click a
   train to remove it. Save format 16 stores trains. 8 new tests.
+- Stations and schedules (M5): Train station (Rail tab) stands beside the track and is labelled
+  "Station N" on the map. A train's panel now has a schedule: add stations from "Add station…", click a
+  line's wait rule to cycle it (until full, until empty, until idle 5 s, for 5/10/30/60 s), ✕ to remove.
+  With a schedule, Go makes the train route itself to each station in turn (never reversing), brake to
+  stop with its locomotive's front at the station, wait, then go on. It reports when there's no way
+  along the track, skips removed stations and waits behind other trains. Save format 17 stores
+  schedules. 7 new tests.
 
 ## 2026-12-01
 

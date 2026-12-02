@@ -53,6 +53,13 @@ func _process(_delta: float) -> void:
 		lines[0] = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))
 		lines.append("Click it to send trucks somewhere")
+	elif b.def.train_station:
+		lines[0] = _world.trains.station_name(b)
+		if _world.trains.station_rail(b) == null:
+			lines.append("Not beside rail: build it next to the track")
+		else:
+			lines.append("Trains with it in their schedule stop with their front here")
+		lines.append("Click a train to add this station to its schedule")
 	elif b.def.rail:
 		lines[0] = _world.rails.shape_name(b.origin)
 		var train := _world.trains.train_at(b.origin)

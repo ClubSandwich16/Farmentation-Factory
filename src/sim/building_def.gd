@@ -126,3 +126,7 @@ func is_fluid() -> bool:
 ## Train cars: &"locomotive" or &"wagon". They go on rail as vehicles, not
 ## as buildings on the grid (see TrainSystem).
 @export var train_part: StringName = &""
+
+## A train station: stands beside rail; trains with it in their schedule stop
+## with their head on the rail next to it.
+@export var train_station: bool = false

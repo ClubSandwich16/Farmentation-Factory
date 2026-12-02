@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 16
+const FORMAT_VERSION := 17
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -309,6 +309,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		16:
+			# Format 17 added train schedules (optional fields; none before).
+			pass
 		15:
 			# Format 16 added trains. Older worlds had none.
 			d["trains"] = []
@@ -392,8 +395,12 @@ static func _trains_to_data(ts: TrainSystem) -> Array:
 		var trail := []
 		for tile in t.trail:
 			trail.append([tile.x, tile.y])
+		var sched := []
+		for st in t.schedule:
+			sched.append([st.station_uid, st.wait, st.seconds])
 		out.append({"cars": cars, "trail": trail, "offset": snappedf(t.offset, 0.0001),
-			"speed": snappedf(t.speed, 0.0001), "running": t.running})
+			"speed": snappedf(t.speed, 0.0001), "running": t.running,
+			"schedule": sched, "current": t.current, "waiting": t.waiting, "wait_ticks": t.wait_ticks})
 	return out
 
 
@@ -432,6 +439,19 @@ static func _load_trains(world: World, raw: Variant) -> void:
 		var sp: Variant = d.get("speed")
 		t.speed = clampf(float(sp), 0.0, TrainSystem.MAX_SPEED) if sp is float or sp is int else 0.0
 		t.running = d.get("running") == true
+		var sched: Variant = d.get("schedule", [])
+		if sched is Array:
+			for line: Variant in sched:
+				if line is Array and (line as Array).size() == 3:
+					var st := TrainSystem.Stop.new()
+					st.station_uid = _as_int(line[0], 0)
+					st.wait = clampi(_as_int(line[1], 0), 0, TrainSystem.Wait.TIME) as TrainSystem.Wait
+					st.seconds = clampi(_as_int(line[2], 10), 1, 3600)
+					t.schedule.append(st)
+		t.current = clampi(_as_int(d.get("current"), 0), 0, maxi(0, t.schedule.size() - 1))
+		t.waiting = d.get("waiting") == true and not t.schedule.is_empty()
+		t.wait_ticks = maxi(0, _as_int(d.get("wait_ticks"), 0))
+		t.last_cargo = t.cargo_total()
 		world.trains.trains.append(t)
 	world.trains.trains_changed.emit()
 
