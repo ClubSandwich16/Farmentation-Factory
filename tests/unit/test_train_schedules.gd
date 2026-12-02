@@ -11,6 +11,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	w = World.new(data, 42)
+	w.research.unlock_everything()
 
 
 func _line(from: Vector2i, to: Vector2i) -> void:

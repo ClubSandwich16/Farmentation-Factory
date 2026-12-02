@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/items/bread.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/buildings/water_pump.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/buildings/pipe.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/buildings/pump.tres" id="7_r"]
+[ext_resource type="Resource" path="res://data/buildings/tank.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/buildings/sprinkler.tres" id="9_r"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("3_r")
+amount = 20
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("4_r")
+amount = 20
+
+[resource]
+script = ExtResource("1_rd")
+id = &"pipes"
+display_name = "Pipes and pumps"
+description = "Water pumps on the shore, pipes, pumps, storage tanks, and sprinklers to water your fields."
+prerequisites = Array[Resource]([])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+time = 30.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("5_r"), ExtResource("6_r"), ExtResource("7_r"), ExtResource("8_r"), ExtResource("9_r")])
+unlocks_recipes = Array[ExtResource("91_rd")]([])

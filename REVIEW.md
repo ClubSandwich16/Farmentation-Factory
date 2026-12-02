@@ -314,3 +314,32 @@ past the next signal. Put chain signals on the way *into* a junction and plain s
 - **Deadlocks are possible** when blocks are laid out so two trains each wait for the other (e.g.
   a cross-track joining two halves of a loop into one block). That's realistic train-game
   behaviour, but a "deadlock" warning in the train panel could help.
+
+## 13. Research tree and labs (first M6 task)
+
+**What changed:** the newer systems now have to be researched. A new game starts with everything
+up to the first factory (belts, inserters, mills, ovens, fields, farm carts, contracts); the rest is
+a small tech tree. Press **T**:
+
+| Technology | Costs (placeholder) | Unlocks |
+| --- | --- | --- |
+| Pipes and pumps | 20 planks, 20 bread | water pump, pipe, pump, tank, sprinkler |
+| Roads and trucks | 20 bricks, 20 planks | road, truck stop |
+| Wet milling (after Pipes) | 30 corn meal, 20 bricks, 10 stone tools | steep tank, wet grinder, centrifuge, dryer |
+| Co-product recovery (after Wet milling) | 20 starch, 10 gluten meal | oil press, feed mixer |
+| Railways (after Roads) | 40 bricks, 40 planks, 20 stone tools | rail, locomotive, wagon, station |
+| Rail signals (after Railways) | 20 starch, 30 bricks | rail and chain signals |
+
+**Try it:** press T, click **Research** on *Pipes and pumps*. Build a **Lab** (Production tab) and
+put planks and bread in it: an inserter from a chest, or click the lab and *Hand over from
+inventory*. The lab only takes what's still needed. When it's done a message pops up and the
+Fluids tab buttons light up. Locked buttons show a padlock; pressing one says what to research.
+
+**Your saves are safe:** games saved before research get every technology done.
+
+**Your call**
+
+- **Costs use everyday products** (planks, bread, bricks, starch) instead of Factorio-style
+  "science packs". It keeps the tree tied to the farm and mill. Do you want dedicated research
+  items (e.g. "lab samples" crafted from several products) instead?
+- **The tree is small** and only gates what exists. It will grow with tiers 4 and 5.

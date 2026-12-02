@@ -33,6 +33,8 @@ var trucks: TruckSystem
 var rails: RailSystem
 ## Trains on the rails.
 var trains: TrainSystem
+## Technologies, labs and what's unlocked.
+var research: ResearchSystem
 ## Gathering trees, stone and clay by hand.
 var gathering := GatherSystem.new()
 ## The farmer: position, walking and hand crafting. Carries `pockets`.
@@ -85,11 +87,15 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	contracts = ContractSystem.new(data, buildings, pockets)
 	add_system(contracts)
 	add_system(gathering)
+	research = ResearchSystem.new(data, buildings)
+	add_system(research)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of
 ## buildings and fields, and on land you can build on (not water or trees).
 func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
+	if not research.is_building_unlocked(def):
+		return false
 	if def.train_part != &"":
 		return trains.can_place(def, origin, facing)
 	if not buildings.can_place(def, origin, facing):
@@ -104,6 +110,8 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 
 ## Puts a locomotive or wagon on the rail at `tile` (see TrainSystem.place).
 func place_car(def: BuildingDef, tile: Vector2i, facing: int) -> TrainSystem.Train:
+	if not research.is_building_unlocked(def):
+		return null
 	return trains.place(def, tile, facing)
 
 

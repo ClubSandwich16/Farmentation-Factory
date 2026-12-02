@@ -17,8 +17,8 @@ static func accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 			if a.item == item:
 				return b.machine.input.count(item) < a.amount * 2 and b.machine.input.space_for(item) > 0
 		return false
-	if b.def.contract_board:
-		# Only what the contract still needs, counting what's already waiting.
+	if b.def.contract_board or b.def.lab:
+		# Only what the contract or research still needs, counting what's waiting.
 		return b.inventory.count(item) < b.wanted.get(item.id, 0) and b.inventory.space_for(item) > 0
 	if b.def.field_tool == &"seed_drill":
 		# Only seeds of the crop it plants.
@@ -40,6 +40,8 @@ static func put(b: PlacedBuilding, item: ItemDef) -> bool:
 
 ## The item that would come out of `b` next, or null.
 static func next_out(b: PlacedBuilding) -> ItemDef:
+	if b.def.lab:
+		return null  # Labs keep what they're given.
 	if b.machine:
 		return b.machine.output.first_item()
 	if b.inventory:
@@ -49,6 +51,8 @@ static func next_out(b: PlacedBuilding) -> ItemDef:
 
 ## The first item that could come out of `b` and go into `into`, or null.
 static func next_out_for(b: PlacedBuilding, into: PlacedBuilding) -> ItemDef:
+	if b.def.lab:
+		return null
 	var inv := b.machine.output if b.machine else b.inventory
 	if inv == null:
 		return null

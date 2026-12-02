@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/items/gluten_meal.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/research/wet_milling.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/buildings/oil_press.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/buildings/feed_mixer.tres" id="7_r"]
+[ext_resource type="Resource" path="res://data/recipes/press_germ.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/recipes/mix_gluten_feed.tres" id="9_r"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("3_r")
+amount = 20
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("4_r")
+amount = 10
+
+[resource]
+script = ExtResource("1_rd")
+id = &"coproducts"
+display_name = "Co-product recovery"
+description = "Press germ into corn oil and meal, and mix fiber, meal and steepwater into corn gluten feed."
+prerequisites = Array[Resource]([ExtResource("5_r")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+time = 60.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r"), ExtResource("7_r")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("8_r"), ExtResource("9_r")])

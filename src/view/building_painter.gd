@@ -213,6 +213,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var x0 := body.position.x + 4 + k * (body.size.x - 8) / 5.0
 				ci.draw_line(Vector2(x0, body.end.y - 4), Vector2(x0 + 6, body.end.y - 10), stripe, 3.0)
 			ci.draw_rect(Rect2(c - Vector2(short * 0.18, short * 0.14), Vector2(short * 0.36, short * 0.22)), dark)
+		&"lab":
+			# A bench with a flask and a microscope.
+			ci.draw_rect(body.grow(-short * 0.14), light)
+			var flask := c + Vector2(-short * 0.16, 0)
+			ci.draw_colored_polygon(PackedVector2Array([flask + Vector2(-short * 0.12, short * 0.16), flask + Vector2(short * 0.12, short * 0.16), flask + Vector2(short * 0.04, -short * 0.06), flask + Vector2(-short * 0.04, -short * 0.06)]), Color(0.45, 0.85, 0.6) * tint)
+			ci.draw_rect(Rect2(flask + Vector2(-short * 0.04, -short * 0.18), Vector2(short * 0.08, short * 0.12)), dark)
+			ci.draw_circle(c + Vector2(short * 0.18, short * 0.05), short * 0.1, dark)
+			ci.draw_line(c + Vector2(short * 0.18, short * 0.05), c + Vector2(short * 0.22, -short * 0.18), dark, 3.0)
 		&"rail_signal":
 			# A mast with a lamp housing (TrainView lights the lamp).
 			ci.draw_rect(Rect2(c + Vector2(-2, -2), Vector2(4, short * 0.42)), dark)

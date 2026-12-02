@@ -12,6 +12,8 @@ const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
 
 var _data: GameData
+## Set by Main: greys out buildings that need research.
+var research: ResearchSystem
 var _tab := 0
 var _tab_buttons: Array[Button] = []
 var _row: HBoxContainer
@@ -89,6 +91,11 @@ func setup(data: GameData) -> void:
 	set_tab(0)
 
 
+## Redraws the current tab (after research unlocks something).
+func refresh() -> void:
+	set_tab(_tab)
+
+
 ## Shows tab `i` (wrapping round) and makes its buildings the number-key list.
 func set_tab(i: int) -> void:
 	_tab = posmod(i, GameData.CATEGORIES.size())
@@ -104,6 +111,10 @@ func set_tab(i: int) -> void:
 		var b := _make_button("%d  %s" % [k + 1, def.display_name], Vector2(120, 40))
 		b.icon = _swatch(def.color)
 		var tip := PackedStringArray(["%s (%dx%d)" % [def.display_name, def.size.x, def.size.y]])
+		if research and not research.is_building_unlocked(def):
+			b.modulate = Color(1, 1, 1, 0.4)
+			b.text = "%d  🔒 %s" % [k + 1, def.display_name]
+			tip.append("Needs research: %s (T)" % research.gate_of_building(def).display_name)
 		for r in _data.recipes_for(def):
 			tip.append(r.describe())
 		b.tooltip_text = "\n".join(tip)

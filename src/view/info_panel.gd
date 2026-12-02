@@ -63,6 +63,25 @@ func setup(world: World) -> void:
 	hide()
 
 
+func _lab_lines(b: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var rs := _world.research
+	if rs.current == null:
+		out.append("Not researching anything. Press T to pick a technology.")
+	else:
+		out.append("Researching %s (%d%%)" % [rs.current.display_name, roundi(rs.progress(rs.current) * 100)])
+		out.append("Working" if b.phase == 1 else "Waiting for items")
+		var needs := PackedStringArray()
+		for a in rs.current.cost:
+			var left := rs.remaining(rs.current, a.item)
+			if left > 0:
+				needs.append("%s × %d" % [a.item.display_name, left])
+		out.append("Still needs: " + ", ".join(needs))
+	for pair: Array in b.inventory.summary():
+		out.append("  Holding %s × %d" % [pair[0].display_name, pair[1]])
+	return out
+
+
 ## The main button: hand items to a contract board, or add a truck at a stop.
 func _on_action() -> void:
 	var b := _building
@@ -70,6 +89,11 @@ func _on_action() -> void:
 		return
 	if b.def.contract_board:
 		_world.contracts.deliver_from(_world.pockets)
+	elif b.def.lab:
+		for item_id: StringName in b.wanted.keys():
+			var item := _world.data.item(item_id)
+			while _world.pockets.count(item) > 0 and Storage.put(b, item):
+				_world.pockets.remove(item, 1)
 	elif b.def.truck_stop:
 		_world.trucks.add_truck(b)
 
@@ -131,7 +155,8 @@ func _options_for(b: PlacedBuilding) -> Array:
 	var out := []
 	if b.machine:
 		for r in _world.data.recipes_for(b.def):
-			out.append([r.display_name, r])
+			if _world.research.is_recipe_unlocked(r):
+				out.append([r.display_name, r])
 		return ["Recipe", out if out.size() > 1 else []]
 	if b.def.item_source:
 		for it in _world.data.items:
@@ -187,9 +212,9 @@ func _refresh() -> void:
 		(btn as Button).set_pressed_no_signal(btn.get_meta("value") == current)
 	var lines := PackedStringArray()
 	_bar.visible = false
-	_action.visible = b.def.contract_board or b.def.truck_stop
+	_action.visible = b.def.contract_board or b.def.truck_stop or b.def.lab
 	_action2.visible = b.def.truck_stop
-	if b.def.contract_board:
+	if b.def.contract_board or b.def.lab:
 		_action.text = "Hand over from inventory"
 	elif b.def.truck_stop:
 		var n := _world.trucks.trucks_of(b).size()
@@ -245,6 +270,8 @@ func _refresh() -> void:
 		_bar.value = InserterSystem.arm_position(b)
 	elif b.def.item_source:
 		lines.append("Makes items from nothing (testing aid)")
+	elif b.def.lab:
+		lines.append_array(_lab_lines(b))
 	elif b.def.truck_stop:
 		_title.text = "%s  ·  %s" % [b.def.display_name, _world.trucks.stop_name(b)]
 		lines.append_array(TruckInfo.lines_for(_world, b))

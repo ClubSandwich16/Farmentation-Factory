@@ -134,3 +134,7 @@ func is_fluid() -> bool:
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).
 @export var rail_signal: StringName = &""
+
+## A research lab: takes the items the current research needs and works
+## through them (see ResearchSystem).
+@export var lab: bool = false

@@ -16,6 +16,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var crops: Array[CropDef] = []
 ## Delivery contracts, worked through in this order.
 @export var contracts: Array[ContractDef] = []
+## Technologies to research.
+@export var research: Array[ResearchDef] = []
 ## Fluids that flow in pipes (water so far).
 @export var fluids: Array[FluidDef] = []
 ## Natural resource deposits on the land (trees, stone, clay).
@@ -50,6 +52,14 @@ func building(id: StringName) -> BuildingDef:
 	for d in buildings:
 		if d.id == id:
 			return d
+	return null
+
+
+## The technology with this id, or null.
+func research_def(id: StringName) -> ResearchDef:
+	for r in research:
+		if r.id == id:
+			return r
 	return null
 
 
@@ -163,6 +173,14 @@ func problems() -> PackedStringArray:
 		for a in c.requirements + c.rewards:
 			if a == null or a.item == null or item(a.item.id) != a.item:
 				out.append("Contract %s uses an item that isn't in the items list." % c.id)
+	_check_ids(research, "research", out)
+	for r in research:
+		for a in r.cost:
+			if a == null or a.item == null or item(a.item.id) != a.item:
+				out.append("Research %s costs an item that isn't in the items list." % r.id)
+		for p: Resource in r.prerequisites:
+			if not p is ResearchDef or research_def((p as ResearchDef).id) != p:
+				out.append("Research %s needs a technology that isn't in the research list." % r.id)
 	_check_ids(fluids, "fluid", out)
 	for b in buildings:
 		if b.fluid_output and fluid(b.fluid_output.id) != b.fluid_output:

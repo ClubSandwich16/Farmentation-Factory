@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 17
+const FORMAT_VERSION := 18
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -74,6 +74,7 @@ static func to_dict(world: World) -> Dictionary:
 		"player": _player_to_data(world.player),
 		"trucks": _trucks_to_data(world.trucks),
 		"trains": _trains_to_data(world.trains),
+		"research": _research_to_data(world.research),
 		"contracts": {"done": world.contracts.done, "delivered": world.contracts.delivered.duplicate()},
 	}
 
@@ -231,6 +232,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
 	_load_trains(world, d.get("trains"))
+	_load_research(world, d.get("research"))
 	world.buildings.raise_next_uid(_as_int(d.get("next_uid"), 1))
 	world.tick = maxi(0, _as_int(d.get("tick"), 0))
 	var lost := 0
@@ -309,6 +311,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		17:
+			# Format 18 added research. Older worlds were built with everything
+			# available, so they get every technology done.
+			d["research"] = {"all": true}
 		16:
 			# Format 17 added train schedules (optional fields; none before).
 			pass
@@ -382,6 +388,47 @@ static func _load_player(world: World, raw: Variant) -> void:
 	if not p.queue.is_empty():
 		p.craft_progress = clampi(_as_int(d.get("progress"), 0), 0, Player.craft_ticks(p.queue[0]))
 	p.queue_changed.emit()
+
+
+## Research: finished technologies, the current one, and items used so far.
+static func _research_to_data(rs: ResearchSystem) -> Dictionary:
+	var done := rs.done.keys().map(func(k: StringName) -> String: return String(k))
+	done.sort()
+	var used := {}
+	for k: StringName in rs.used:
+		used[String(k)] = rs.used[k].duplicate()
+	return {"done": done, "current": String(rs.current.id) if rs.current else "", "used": used}
+
+
+static func _load_research(world: World, raw: Variant) -> void:
+	var rs := world.research
+	rs.done.clear()
+	rs.used.clear()
+	rs.current = null
+	if not raw is Dictionary:
+		return
+	var d: Dictionary = raw
+	if d.get("all") == true:
+		rs.unlock_everything()
+		return
+	var done: Variant = d.get("done", [])
+	if done is Array:
+		for id: Variant in done:
+			if world.data.research_def(StringName(str(id))):
+				rs.done[StringName(str(id))] = true
+	var used: Variant = d.get("used", {})
+	if used is Dictionary:
+		for k: Variant in used:
+			var r := world.data.research_def(StringName(str(k)))
+			if r and used[k] is Dictionary:
+				var u := {}
+				for item_id: Variant in used[k]:
+					u[StringName(str(item_id))] = maxi(0, _as_int(used[k][item_id], 0))
+				rs.used[r.id] = u
+	var cur := world.data.research_def(StringName(str(d.get("current", ""))))
+	if cur and rs.is_available(cur):
+		rs.current = cur
+	rs.current_changed.emit(rs.current)
 
 
 ## Trains: their cars (with wagon cargo), the track they cover and how far

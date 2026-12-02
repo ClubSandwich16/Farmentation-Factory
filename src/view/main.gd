@@ -31,6 +31,7 @@ extends Node2D
 @onready var _truck_view: TruckView = $Trucks
 @onready var _train_view: TrainView = $Trains
 @onready var _train_panel: TrainPanel = $UI/TrainPanel
+@onready var _research_panel: ResearchPanel = $UI/ResearchPanel
 
 ## The running game world (simulation state).
 var world: World
@@ -50,6 +51,12 @@ func _ready() -> void:
 	_fluid_view.setup(world)
 	_truck_view.setup(world)
 	_train_view.setup(world)
+	_research_panel.setup(world)
+	_build.locked.connect(func(def: BuildingDef, needs: ResearchDef) -> void:
+		_toast.say("%s needs research: %s (press T)" % [def.display_name, needs.display_name], true))
+	world.research.researched.connect(func(r: ResearchDef) -> void:
+		_toast.say("Research done: %s" % r.display_name)
+		_toolbar.refresh())
 	_train_panel.setup(world)
 	_build.train_clicked.connect(_train_panel.open)
 	_build.building_clicked.connect(func(b: PlacedBuilding) -> void:
@@ -59,6 +66,7 @@ func _ready() -> void:
 	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))
 	_buildings_view.setup(world)
 	_build.setup(world)
+	_toolbar.research = world.research
 	_toolbar.setup(world.data)
 	_runner.setup(world)
 	_info.setup(world)
@@ -90,6 +98,9 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("craft_menu"):
 		_crafting.toggle()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("research_menu"):
+		_research_panel.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("map_toggle"):
 		_minimap.toggle_size()
@@ -143,6 +154,7 @@ func quick_load() -> void:
 	for w in report.warnings:
 		push_warning(w)
 	_camera.snap_to_player()
+	_toolbar.refresh()
 	var msg := "Game loaded  (%d buildings)" % world.buildings.count()
 	if not report.warnings.is_empty():
 		msg += "  ·  %d skipped" % report.warnings.size()

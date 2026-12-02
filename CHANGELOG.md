@@ -96,6 +96,15 @@
   inside a junction. Works for scheduled and free-running trains. Lamps show green or red; chain signals
   have a blue ring. Hovering a signal shows how many blocks the track is split into. 6 new tests.
 - M5 Trains complete.
+- Research and labs (M6): press T for the research panel. Six technologies, each with an item cost, lab
+  time and unlocks: Pipes and pumps; Roads and trucks; Wet milling (needs Pipes); Co-product recovery
+  (needs Wet milling); Railways (needs Roads); Rail signals (needs Railways). Everything from M0-M2 is
+  available from the start; the later buildings and the wet-mill recipes are locked (greyed with a lock
+  in the menu; picking one says what to research). Lab (Production tab, 2x2) takes only what the current
+  research still needs (up to 10 of each), via inserters or "Hand over from inventory", and works
+  through it; more labs finish faster; inserters can't take from labs. Progress is kept per technology.
+  `ResearchDef` data in `data/research/`. Save format 18; older saves get everything researched.
+  8 new tests.
 
 ## 2026-12-01
 

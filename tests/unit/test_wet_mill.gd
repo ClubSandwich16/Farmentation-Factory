@@ -11,6 +11,7 @@ func before_all() -> void:
 
 func before_each() -> void:
 	w = World.new(data, 42)
+	w.research.unlock_everything()
 
 
 func _place(id: StringName, at: Vector2i, facing := Facing.EAST) -> PlacedBuilding:

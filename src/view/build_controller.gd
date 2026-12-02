@@ -19,6 +19,8 @@ signal building_clicked(b: PlacedBuilding)
 signal planter_changed(crop: CropDef)
 ## Emitted when a hand action is tried on a tile the farmer can't reach.
 signal out_of_reach
+## Emitted when a building that needs research is picked.
+signal locked(def: BuildingDef, needs: ResearchDef)
 ## Emitted when a train is clicked with nothing in hand.
 signal train_clicked(t: TrainSystem.Train)
 
@@ -67,6 +69,9 @@ func select_index(index: int) -> void:
 	if _world == null or index < 0 or index >= quick_list.size():
 		return
 	var def := quick_list[index]
+	if def != selected and not _world.research.is_building_unlocked(def):
+		locked.emit(def, _world.research.gate_of_building(def))
+		return
 	select(null if def == selected else def)
 
 

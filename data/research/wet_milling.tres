@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/corn_meal.tres" id="3_r"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="4_r"]
+[ext_resource type="Resource" path="res://data/items/stone_tools.tres" id="5_r"]
+[ext_resource type="Resource" path="res://data/research/pipes.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/buildings/steep_tank.tres" id="7_r"]
+[ext_resource type="Resource" path="res://data/buildings/wet_grinder.tres" id="8_r"]
+[ext_resource type="Resource" path="res://data/buildings/centrifuge.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/buildings/dryer.tres" id="10_r"]
+[ext_resource type="Resource" path="res://data/recipes/steep_corn.tres" id="11_r"]
+[ext_resource type="Resource" path="res://data/recipes/wet_grind.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/recipes/separate_starch.tres" id="13_r"]
+[ext_resource type="Resource" path="res://data/recipes/dry_starch.tres" id="14_r"]
+[ext_resource type="Resource" path="res://data/recipes/dry_gluten.tres" id="15_r"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("3_r")
+amount = 30
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("4_r")
+amount = 20
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_ia")
+item = ExtResource("5_r")
+amount = 10
+
+[resource]
+script = ExtResource("1_rd")
+id = &"wet_milling"
+display_name = "Wet milling"
+description = "Steep corn and split it into starch, gluten, germ and fiber: steep tanks, wet grinders, centrifuges and dryers."
+prerequisites = Array[Resource]([ExtResource("6_r")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+time = 60.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r"), ExtResource("15_r")])
