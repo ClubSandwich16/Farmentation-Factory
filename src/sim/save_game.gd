@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 21
+const FORMAT_VERSION := 22
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -327,21 +327,17 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
-		20:
-			# Format 21 removed wildlife and its defences (fences, gates, traps,
-			# scare turrets): drop them and the wildlife switch.
-			var gone := ["fence", "gate", "trap", "scare_turret"]
-			var kept := []
-			for e: Variant in d.get("buildings", []):
-				if not (e is Dictionary and str((e as Dictionary).get("id", "")) in gone):
-					kept.append(e)
-			d["buildings"] = kept
+		21:
+			# Format 21 (one evening's build) had no wildlife and saved two threat
+			# switches; wildlife is back, so put its switch back (on).
 			var th: Variant = d.get("threats")
 			if th is Dictionary:
-				(th as Dictionary).erase("animals")
 				var k: Variant = (th as Dictionary).get("kinds")
-				if k is Array and (k as Array).size() == 3:
-					(th as Dictionary)["kinds"] = [k[0], k[2]]
+				if k is Array and (k as Array).size() == 2:
+					(th as Dictionary)["kinds"] = [k[0], true, k[1]]
+		20:
+			# Format 21 changed only the threat switches (see 21).
+			pass
 		19:
 			# Format 20 added tutorial progress (older worlds are past it) and the
 			# harvest count (older worlds start from 0).
@@ -429,7 +425,7 @@ static func _load_player(world: World, raw: Variant) -> void:
 	p.queue_changed.emit()
 
 
-## Threats: difficulty level and pest-ridden crops.
+## Threats: difficulty level, pest-ridden crops and animals out raiding.
 static func _threats_to_data(world: World) -> Dictionary:
 	var th := world.threats
 	var pests := []
@@ -437,15 +433,22 @@ static func _threats_to_data(world: World) -> Dictionary:
 	tiles.sort()
 	for t: Vector2i in tiles:
 		pests.append([t.x, t.y])
-	return {"level": th.level, "kinds": [th.pests_on, th.contamination_on], "pests": pests, "warned": th.warned.keys().map(func(k: StringName) -> String: return String(k))}
+	var animals := []
+	for a in th.animals:
+		animals.append({"kind": String(a.kind), "x": snappedf(a.position.x, 0.01), "y": snappedf(a.position.y, 0.01),
+			"tx": a.target.x, "ty": a.target.y, "state": a.state, "meals": a.meals,
+			"hx": snappedf(a.home.x, 0.01), "hy": snappedf(a.home.y, 0.01)})
+	return {"level": th.level, "kinds": [th.pests_on, th.wildlife_on, th.contamination_on], "pests": pests, "animals": animals, "warned": th.warned.keys().map(func(k: StringName) -> String: return String(k))}
 
 
 static func _load_threats(world: World, raw: Variant) -> void:
 	var th := world.threats
+	th.animals.clear()
 	th.warned.clear()
 	world.crops.pests.clear()
 	th.level = 0.0
 	th.pests_on = true
+	th.wildlife_on = true
 	th.contamination_on = true
 	if not raw is Dictionary:
 		return
@@ -453,8 +456,9 @@ static func _load_threats(world: World, raw: Variant) -> void:
 	var lv: Variant = d.get("level")
 	th.level = clampf(float(lv), 0.0, 3.0) if lv is float or lv is int else 0.0
 	var kinds: Variant = d.get("kinds")
-	th.pests_on = not (kinds is Array and (kinds as Array).size() == 2 and kinds[0] == false)
-	th.contamination_on = not (kinds is Array and (kinds as Array).size() == 2 and kinds[1] == false)
+	th.pests_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[0] == false)
+	th.wildlife_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[1] == false)
+	th.contamination_on = not (kinds is Array and (kinds as Array).size() == 3 and kinds[2] == false)
 	var pests: Variant = d.get("pests", [])
 	if pests is Array:
 		for p: Variant in pests:
@@ -462,6 +466,20 @@ static func _load_threats(world: World, raw: Variant) -> void:
 				var t := Vector2i(_as_int(p[0], 0), _as_int(p[1], 0))
 				if world.crops.crop_at(t):
 					world.crops.pests[t] = true
+	var animals: Variant = d.get("animals", [])
+	if animals is Array:
+		for e: Variant in animals:
+			if not e is Dictionary:
+				continue
+			var ad: Dictionary = e
+			var a := ThreatSystem.Animal.new()
+			a.kind = &"deer" if ad.get("kind") == "deer" else &"boar"
+			a.position = Vector2(float(ad.get("x", 0.0)), float(ad.get("y", 0.0)))
+			a.home = Vector2(float(ad.get("hx", 0.0)), float(ad.get("hy", 0.0)))
+			a.target = Vector2i(_as_int(ad.get("tx"), 0), _as_int(ad.get("ty"), 0))
+			a.state = clampi(_as_int(ad.get("state"), 0), 0, ThreatSystem.AnimalState.LEAVE) as ThreatSystem.AnimalState
+			a.meals = _as_int(ad.get("meals"), 0)
+			th.animals.append(a)
 	var warned: Variant = d.get("warned", [])
 	if warned is Array:
 		for k: Variant in warned:

@@ -8,6 +8,7 @@
 [ext_resource type="Resource" path="res://data/items/stone_tools.tres" id="4_r"]
 [ext_resource type="Resource" path="res://data/research/pipes.tres" id="5_r"]
 [ext_resource type="Resource" path="res://data/buildings/sprayer.tres" id="6_r"]
+[ext_resource type="Resource" path="res://data/buildings/scare_turret.tres" id="7_r"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
@@ -23,9 +24,9 @@ amount = 15
 script = ExtResource("1_rd")
 id = &"crop_protection"
 display_name = "Crop protection"
-description = "Sprayers that keep pests off the crops around them (fed with piped water)."
+description = "Sprayers that keep pests off the crops around them (piped water), and scare turrets that send wildlife running."
 prerequisites = Array[Resource]([ExtResource("5_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
 time = 45.0
-unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r")])
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r"), ExtResource("7_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

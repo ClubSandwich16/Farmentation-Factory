@@ -28,13 +28,12 @@ times and watch the arrow.
   machine's ingredients and products, a chest's contents, an inserter's hand. If your pockets are full,
   what doesn't fit is lost (I'd like your view: should removal be refused instead?).
 
-## 4. Wildlife and defences are gone
+## 4. Wildlife and defences: back as they were
 
-No more boars and deer, fences, gates, traps or scare turrets, and the Defense tab is gone. **Pests**
-and **contamination** stay as factory problems, as you said. The **sprayer** (pest control) moved to
-the **Farming** tab. Your old saves load fine: any fences/traps in them are dropped.
+I took them out, then put them back after your second message: boars and deer, fences, gates, traps,
+scare turrets and the sprayer are all as before. Saves from the in-between build load fine.
 
-**Try it:** F1 settings now only has *Pests in crops* and *Contamination* switches.
+**Your call:** the scare turret is the most "defence-game" piece. Keep it, or drop just that one?
 
 ## 5. The hand mill needs turning (water wheel and shafts)
 

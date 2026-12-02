@@ -11,11 +11,9 @@
 - Hold F over a belt with nothing in hand to pick its items up. Removing a building now puts what it
   held into your pockets: belt items, a machine's ingredients and products, a chest's contents, an
   inserter's hand (`World.deconstruct`). 4 new tests.
-- Removed wildlife and defences (Blake: "this is all about the factory"): no more boars and deer,
-  fences, gates, traps or scare turrets, and no Defense tab. Crop pests and wet-mill contamination stay;
-  the sprayer moves to the Farming tab (still needs Crop protection research). The Scarecrow achievement
-  is now Pest control (build a sprayer). Save format 21: older saves drop those buildings and animals
-  quietly and keep the pests/contamination switches.
+- Wildlife and defences: removed, then put back the same evening at Blake's word (animals, fences, gates
+  and traps are fine sprinkled in; it just shouldn't be a defence game). Save format 22 reads saves from
+  the short-lived no-wildlife build (format 21).
 - Shaft power (M8): the hand mill no longer runs by itself (`power_use`). Hold **G** next to it to crank
   it, or build a **Water wheel** (Production tab, back to the water) and join it with **Drive shafts**.
   Wheels, shafts and powered machines that touch form a network (`PowerSystem`); a wheel gives 2, a hand

@@ -2,13 +2,13 @@ class_name SettingsPanel
 extends PanelContainer
 ## Game settings (F1, or the ⚙ button by the map): difficulty, i.e. how hard
 ## nature pushes back. Off / Cozy / Normal / Harsh, and each kind of threat
-## (pests, contamination) can be switched off on its own (saved
+## (pests, wildlife, contamination) can be switched off on its own (saved
 ## with the game); and sound and music volume (kept on this computer).
 
 const BLURBS: Array[String] = [
-	"Off: no pests, no contamination. Just build.",
+	"Off: no pests, no wildlife, no contamination. Just build.",
 	"Cozy: threats are rare and gentle.",
-	"Normal: pests love monoculture, wet tanks need cleaning.",
+	"Normal: pests love monoculture, animals raid big farms, wet tanks need cleaning.",
 	"Harsh: all of it, much more often.",
 ]
 
@@ -64,7 +64,7 @@ func setup(world: World, sound: SoundBoard = null) -> void:
 	_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_blurb.add_theme_font_size_override("font_size", 13)
 	box.add_child(_blurb)
-	for pair: Array in [[&"pests", "Pests in crops"], [&"contamination", "Contamination in wet-mill machines"]]:
+	for pair: Array in [[&"pests", "Pests in crops"], [&"wildlife", "Wildlife raiding fields"], [&"contamination", "Contamination in wet-mill machines"]]:
 		var cb := CheckBox.new()
 		cb.text = pair[1]
 		cb.focus_mode = Control.FOCUS_NONE
@@ -154,6 +154,7 @@ func _process(_delta: float) -> void:
 	_blurb.text = BLURBS[ThreatSystem.LEVEL_NAMES.find(name)]
 	var off := not th.enabled()
 	_kinds[&"pests"].set_pressed_no_signal(th.pests_on)
+	_kinds[&"wildlife"].set_pressed_no_signal(th.wildlife_on)
 	_kinds[&"contamination"].set_pressed_no_signal(th.contamination_on)
 	for cb: CheckBox in _kinds.values():
 		cb.disabled = off

@@ -106,11 +106,11 @@ amount = 1
 
 [sub_resource type="Resource" id="Ach_12"]
 script = ExtResource("1_ach")
-id = &"pest_control"
-title = "Pest control"
-description = "Build a sprayer."
+id = &"scarecrow"
+title = "Scarecrow"
+description = "Build a scare turret."
 goal = &"building"
-target = &"sprayer"
+target = &"scare_turret"
 amount = 1
 
 [resource]

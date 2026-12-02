@@ -58,6 +58,14 @@ func _process(_delta: float) -> void:
 	elif b.def.power_role == &"shaft":
 		var net := _world.power.network_of(b)
 		lines.append("Carries turning power: %s given, %s used" % [str(snappedf(net.supply, 0.1)), str(snappedf(net.demand, 0.1))] if net else "Carries turning power between wheels and machines")
+	elif b.def.defense == &"fence":
+		lines.append("Wildlife can't get past fences. Close a field in to keep it safe.")
+	elif b.def.defense == &"gate":
+		lines.append("You can walk through; wildlife can't")
+	elif b.def.defense == &"trap":
+		lines.append("Re-arming…" if b.progress > 0 else "Armed: catches an animal that steps on it")
+	elif b.def.defense == &"turret":
+		lines.append("Fires blanks at animals within %d tiles: they run home" % b.def.defense_radius)
 	elif b.def.fluid_role == &"sprayer":
 		lines.append("Uses %s water/s to keep pests off crops within %d tiles" % [str(b.def.fluid_rate), b.def.defense_radius])
 		lines.append("Spraying" if b.phase == 1 else "Dry: connect it to water")
