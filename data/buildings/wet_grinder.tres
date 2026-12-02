@@ -10,6 +10,7 @@ size = Vector2i(2, 2)
 color = Color(0.45, 0.52, 0.60, 1)
 category = &"wet_mill"
 look = &"wet_grinder"
+back_output = true
 crafting_categories = Array[StringName]([&"wet_milling"])
 crafting_speed = 1.0
 fluid_ports = true

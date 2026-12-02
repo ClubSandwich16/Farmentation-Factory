@@ -1,5 +1,5 @@
 extends GutTest
-## Fences, traps, scare turrets and sprayers.
+## Fences, gates, traps and sprayers.
 
 var data: GameData
 var w: World
@@ -89,17 +89,6 @@ func test_trap_catches_an_animal_and_re_arms():
 	assert_eq(trap.progress, 0, "armed again")
 
 
-func test_scare_turret_sends_animals_home():
-	_field(Vector2i(0, 0), 3)
-	_place(&"scare_turret", Vector2i(-2, -2))
-	w.threats.level = 1.0
-	var a := _animal_at(Vector2i(-20, 0), Vector2i(0, 0))
-	var before := w.crops.crops.size()
-	_run(10.0)
-	assert_eq(w.crops.crops.size(), before, "scared off before eating")
-	assert_eq(a.state, ThreatSystem.AnimalState.LEAVE)
-
-
 func test_sprayer_clears_and_keeps_off_pests():
 	_field(Vector2i(0, 0), 6)
 	w.crops.pests[Vector2i(1, 1)] = true
@@ -135,8 +124,8 @@ func test_defences_are_in_their_own_tab_and_protection_needs_research():
 	assert_true(w2.research.is_building_unlocked(data.building(&"fence")))
 	assert_true(w2.research.is_building_unlocked(data.building(&"trap")))
 	assert_false(w2.research.is_building_unlocked(data.building(&"sprayer")))
-	assert_false(w2.research.is_building_unlocked(data.building(&"scare_turret")))
-	assert_eq(data.buildings_in(&"defense").size(), 5)
+	assert_null(data.building(&"scare_turret"), "no scare turret")
+	assert_eq(data.buildings_in(&"defense").size(), 4)
 
 
 func test_gates_let_the_farmer_through_but_not_animals():
@@ -151,3 +140,13 @@ func test_gates_let_the_farmer_through_but_not_animals():
 	var a := _animal_at(Vector2i(-10, 1), Vector2i(0, 1))
 	_run(15.0)
 	assert_eq(a.meals, 0)
+
+
+func test_old_saves_drop_scare_turrets():
+	var d := SaveGame.to_dict(w)
+	d["format"] = 22
+	(d["buildings"] as Array).append({"uid": 999, "id": "scare_turret", "x": 50, "y": 50, "facing": 0})
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, d)
+	assert_true(report.ok, report.error)
+	assert_true(report.warnings.is_empty(), "dropped quietly")

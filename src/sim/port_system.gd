@@ -4,6 +4,7 @@ extends SimSystem
 ##
 ## - **Machine outputs:** a machine pushes its products onto any belt that
 ##   touches its front side (the side it faces) and doesn't run into it.
+##   Machines with `back_output` send co-products out of the back instead.
 ## - **Chutes:** a chute takes items off the belt behind it and drops them
 ##   into the building in front: only what that building takes (a machine's
 ##   ingredients, anything for a chest, what a lab or contract board wants).
@@ -32,13 +33,23 @@ func _mark_dirty() -> void:
 
 ## Pairs [inside tile, outside tile] along the front side of `b`.
 static func front_edge(b: PlacedBuilding) -> Array:
+	return edge(b, b.facing)
+
+
+## Pairs [inside tile, outside tile] along the back side of `b`.
+static func back_edge(b: PlacedBuilding) -> Array:
+	return edge(b, Facing.turn(b.facing, 2))
+
+
+## Pairs [inside tile, outside tile] along the side of `b` facing `side`.
+static func edge(b: PlacedBuilding, side: int) -> Array:
 	var size := b.size()
-	var f := Facing.to_vector(b.facing)
+	var f := Facing.to_vector(side)
 	var out := []
 	var n := size.y if f.x != 0 else size.x
 	for k in n:
 		var inside: Vector2i
-		match b.facing:
+		match side:
 			Facing.NORTH:
 				inside = b.origin + Vector2i(k, 0)
 			Facing.SOUTH:
@@ -73,8 +84,26 @@ func tick(world: World) -> void:
 
 
 func _push_out(b: PlacedBuilding) -> void:
-	for pair: Array in front_edge(b):
-		var item := b.machine.output.first_item()
+	var out := b.machine.output
+	if out.total() == 0:
+		return
+	var r := b.machine.recipe
+	var main: ItemDef = r.outputs[0].item if r and not r.outputs.is_empty() else null
+	var split := b.def.back_output and main != null
+	_push_side(b, front_edge(b), func(item: ItemDef) -> bool: return not split or item == main)
+	if split:
+		_push_side(b, back_edge(b), func(item: ItemDef) -> bool: return item != main)
+
+
+## Pushes one item per belt along `side` (pairs from `edge`), choosing the
+## first item in the output that `wanted` accepts.
+func _push_side(b: PlacedBuilding, side: Array, wanted: Callable) -> void:
+	for pair: Array in side:
+		var item: ItemDef = null
+		for p: Array in b.machine.output.summary():
+			if wanted.call(p[0]):
+				item = p[0]
+				break
 		if item == null:
 			return
 		var to: Vector2i = pair[1]

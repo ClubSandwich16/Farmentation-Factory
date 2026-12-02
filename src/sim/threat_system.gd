@@ -15,8 +15,7 @@ extends SimSystem
 ##
 ## Defences: animals walk round fences and water (and give up on crops they
 ## can't reach, so a fenced field is safe); a trap catches an animal that
-## steps on it and re-arms after TRAP_RESET seconds; a scare turret sends
-## animals in reach running home; a sprayer with water clears pests near it
+## steps on it and re-arms after TRAP_RESET seconds; a sprayer with water clears pests near it
 ## and keeps new ones away.
 ##
 ## Random rolls use a generator seeded from the world seed, so a run is
@@ -54,8 +53,6 @@ const MEALS := 3
 
 ## Seconds a trap takes to re-arm after catching something.
 const TRAP_RESET := 30.0
-## How often turrets look for animals, in ticks.
-const TURRET_EVERY := 15
 ## Furthest (tiles) an animal will search for a way round fences.
 const PATH_MARGIN := 24
 
@@ -98,7 +95,7 @@ var _crops: CropSystem
 var _fields: FieldGrid
 var _terrain: Terrain
 var _grid: BuildingGrid
-## Traps, turrets and sprayers (rebuilt when buildings change).
+## Traps and sprayers (rebuilt when buildings change).
 var _defences: Array[PlacedBuilding] = []
 var _defences_dirty := true
 
@@ -179,11 +176,11 @@ func tick(world: World) -> void:
 		_defences_dirty = false
 		_defences.clear()
 		for b: PlacedBuilding in _grid.buildings.values():
-			if b.def.defense in [&"trap", &"turret"] or b.def.fluid_role == &"sprayer":
+			if b.def.defense == &"trap" or b.def.fluid_role == &"sprayer":
 				_defences.append(b)
 	for b in _defences:
 		if b.def.defense != &"" and b.progress > 0:
-			b.progress -= 1  # Trap re-arming, turret flash fading.
+			b.progress -= 1  # Trap re-arming.
 	if not enabled():
 		if not animals.is_empty():
 			animals.clear()
@@ -192,8 +189,6 @@ func tick(world: World) -> void:
 		_roll_pests(Calendar.season(world.tick))
 	if wildlife_on and world.tick % WILD_EVERY == 0:
 		_roll_wildlife()
-	if world.tick % TURRET_EVERY == 0:
-		_fire_turrets()
 	for a in animals.duplicate():
 		_step_animal(a)
 
@@ -245,19 +240,6 @@ func find_path(from: Vector2i, to: Vector2i) -> Array[Vector2i]:
 		path.push_front(came[path[0]])
 	path.pop_front()
 	return path
-
-
-func _fire_turrets() -> void:
-	for b in _defences:
-		if b.def.defense != &"turret":
-			continue
-		var c := TileGrid.tile_center(b.origin)
-		for a in animals:
-			if a.state != AnimalState.LEAVE and a.position.distance_to(c) <= b.def.defense_radius * TileGrid.TILE_SIZE:
-				a.state = AnimalState.LEAVE
-				a.path.clear()
-				b.progress = 20  # Muzzle flash for the view.
-				_warn(&"scared", "A scare turret sent a %s running." % a.kind)
 
 
 func _mark_defences_dirty() -> void:

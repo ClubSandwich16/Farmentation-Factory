@@ -62,3 +62,36 @@ func test_inserters_need_research():
 	var w2 := World.new(null, 1)
 	assert_false(w2.research.is_building_unlocked(w2.data.building(&"inserter")))
 	assert_null(w2.place(w2.data.building(&"inserter"), Vector2i(0, 0), 0))
+
+
+func test_co_products_leave_by_the_back():
+	var mill := w.place(w.data.building(&"hand_mill"), Vector2i(0, 0), Facing.EAST)
+	for y in range(-1, 4):
+		w.place(w.data.building(&"belt"), Vector2i(2, y), Facing.SOUTH)
+		w.place(w.data.building(&"belt"), Vector2i(-1, y), Facing.SOUTH)
+	w.step()
+	var bran := w.data.item(&"bran")
+	mill.machine.output.insert(flour, 3)
+	mill.machine.output.insert(bran, 2)
+	_run(PortSystem.OUT_EVERY * 6)
+	assert_eq(mill.machine.output.total(), 0)
+	var front := 0
+	var back := 0
+	for e: Array in w.belts.all_items():
+		if e[0].x == 2:
+			assert_eq(e[3], flour, "only flour out the front")
+			front += 1
+		else:
+			assert_eq(e[3], bran, "only bran out the back")
+			back += 1
+	assert_eq([front, back], [3, 2])
+
+
+func test_without_a_back_belt_co_products_wait():
+	var mill := w.place(w.data.building(&"hand_mill"), Vector2i(0, 0), Facing.EAST)
+	for y in range(-1, 4):
+		w.place(w.data.building(&"belt"), Vector2i(2, y), Facing.SOUTH)
+	w.step()
+	mill.machine.output.insert(w.data.item(&"bran"), 2)
+	_run(PortSystem.OUT_EVERY * 6)
+	assert_eq(mill.machine.output.total(), 2, "bran backs up: the co-product needs its own way out")

@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 22
+const FORMAT_VERSION := 23
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -327,6 +327,13 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		22:
+			# Format 23 removed the scare turret: drop any.
+			var kept := []
+			for e: Variant in d.get("buildings", []):
+				if not (e is Dictionary and str((e as Dictionary).get("id", "")) == "scare_turret"):
+					kept.append(e)
+			d["buildings"] = kept
 		21:
 			# Format 21 (one evening's build) had no wildlife and saved two threat
 			# switches; wildlife is back, so put its switch back (on).

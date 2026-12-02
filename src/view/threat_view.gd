@@ -39,16 +39,13 @@ func _draw() -> void:
 			var ph := _time * 1.5 + k * 2.1 + tile.x * 0.7 + tile.y * 1.3
 			var p := c + Vector2(cos(ph), sin(ph * 1.3)) * ts * 0.28
 			draw_circle(p, 2.2, BUG)
-	# Defences that change: sprung traps, turret flashes, sprayer mist.
+	# Defences that change: sprung traps, sprayer mist.
 	for b: PlacedBuilding in _world.threats._defences:
 		var c := TileGrid.tile_center(b.origin)
 		if not view.has_point(c):
 			continue
 		if b.def.defense == &"trap" and b.progress > 0:
 			draw_line(c - Vector2(8, 0), c + Vector2(8, 0), Color(0.15, 0.15, 0.15), 3.0)  # Jaws shut.
-		elif b.def.defense == &"turret" and b.progress > 0:
-			var tip := c + Vector2(ts * 0.36, -ts * 0.36)
-			draw_circle(tip, 4.0 + b.progress * 0.4, Color(1.0, 0.85, 0.3, b.progress / 20.0))
 		elif b.def.fluid_role == &"sprayer" and b.phase == 1:
 			var r := b.def.defense_radius * ts
 			var t := fmod(_time * 0.6, 1.0)

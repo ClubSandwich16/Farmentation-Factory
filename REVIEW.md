@@ -33,7 +33,7 @@ times and watch the arrow.
 I took them out, then put them back after your second message: boars and deer, fences, gates, traps,
 scare turrets and the sprayer are all as before. Saves from the in-between build load fine.
 
-**Your call:** the scare turret is the most "defence-game" piece. Keep it, or drop just that one?
+The scare turret is gone (your call). Old saves just lose any they had.
 
 ## 5. The hand mill needs turning (water wheel and shafts)
 
@@ -77,8 +77,10 @@ uses. The old "Put ingredients in" / "Take out" buttons are gone.
 **Try it:** belt → chute → hand mill (facing a belt) → belt. Crank it or add a wheel and watch flour
 come out onto the belt.
 
-**Your call:** should co-products come out of the same side, or should some machines get a second
-output side (e.g. bran out the back)? Right now everything shares the front.
+**Second outputs:** the hand mill, grinder and wet grinder now send the main product out of the
+front (pale notch) and **co-products out of the back** (tan notch): flour one way, bran the other.
+If nothing takes the bran at the back, it fills up and the mill stops, so co-products still need a
+plan. Other machines have one product and use the front only.
 
 ## What's next in M8 (bigger ones, need some design first)
 

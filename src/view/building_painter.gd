@@ -93,6 +93,10 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		var edge := c + Vector2(fwd.x * body.size.x, fwd.y * body.size.y) * 0.5
 		var sdo := Vector2(-fwd.y, fwd.x) * 7.0
 		ci.draw_colored_polygon(PackedVector2Array([edge + fwd * 5.0, edge - fwd * 3.0 + sdo, edge - fwd * 3.0 - sdo]), Color(1, 0.95, 0.75, 0.9 * tint.a))
+		if def.back_output:
+			# Co-products leave by the back: a tan notch pointing out that way.
+			var bedge := c - Vector2(fwd.x * body.size.x, fwd.y * body.size.y) * 0.5
+			ci.draw_colored_polygon(PackedVector2Array([bedge - fwd * 5.0, bedge + fwd * 3.0 + sdo, bedge + fwd * 3.0 - sdo]), Color(0.85, 0.65, 0.35, 0.9 * tint.a))
 	match def.look:
 		&"crate":
 			var r := body.grow(-5)
@@ -264,12 +268,6 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 8.0)
 				ci.draw_line(c + d * short * 0.18, c + d * short * 0.32, light, 2.0)
 			ci.draw_circle(c, short * 0.1, light)
-		&"turret":
-			# A round base with a barrel pointing up-right.
-			ci.draw_circle(c, short * 0.34, light)
-			ci.draw_arc(c, short * 0.34, 0, TAU, 24, dark, 2.0)
-			ci.draw_line(c, c + Vector2(short * 0.34, -short * 0.34), dark, 5.0)
-			ci.draw_circle(c, short * 0.14, dark)
 		&"sprayer":
 			# A tank on a post with a nozzle.
 			ci.draw_circle(c, short * 0.24, light)

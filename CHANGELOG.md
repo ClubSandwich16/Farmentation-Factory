@@ -31,6 +31,11 @@
   **Inserters** now need the new **Mechanical arms** research (after Co-product recovery), meant for
   final products. Tutorial: "Belts and chutes" replaces the inserter step. Know-how now needs 8
   technologies. 5 new tests.
+- No scare turret (Blake): removed; Crop protection unlocks only the sprayer, and the Scarecrow achievement
+  is now Pest control. Save format 23 drops any scare turrets.
+- Second outputs: the hand mill, grinder and wet grinder send co-products (bran, fibre…) out of their
+  **back** (tan notch) and the main product out of the front (`back_output`). With no belt at the back,
+  co-products back up and stop the machine. 3 new tests.
 
 ## 2026-12-01 (evening session)
 

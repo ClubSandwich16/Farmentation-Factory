@@ -139,6 +139,10 @@ func is_fluid() -> bool:
 ## through them (see ResearchSystem).
 @export var lab: bool = false
 
+## Co-products (every recipe output after the first) leave by the back side
+## instead of the front, so they can go their own way on a second belt.
+@export var back_output: bool = false
+
 ## A chute: drops items from the belt behind it into the building in front.
 @export var chute: bool = false
 
@@ -156,7 +160,7 @@ func is_fluid() -> bool:
 
 ## Defences against wildlife: &"fence" (animals can't cross), &"gate" (a
 ## fence the farmer can walk through), &"trap"
-## (catches an animal that steps on it) or &"turret" (scares animals away).
+## (catches an animal that steps on it).
 @export var defense: StringName = &""
-## How far (tiles) a turret or sprayer reaches.
+## How far (tiles) a sprayer reaches.
 @export var defense_radius: int = 0
