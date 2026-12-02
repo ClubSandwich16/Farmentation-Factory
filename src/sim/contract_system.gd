@@ -107,21 +107,26 @@ func still_needed(item: ItemDef, c: ContractDef = null) -> int:
 
 ## The contract that goods arriving by `route` go to: the active one if it
 ## ships that way, else the first open contract that does; null if none.
-func target_for(route: StringName) -> ContractDef:
+## With `town` set, only that town's contracts count (a depot's deliveries).
+func target_for(route: StringName, town: StringName = &"") -> ContractDef:
 	var c := active()
-	if c and c.route == route:
+	if c and _ships(c, route, town):
 		return c
 	for o in open_contracts():
-		if o.route == route:
+		if _ships(o, route, town):
 			return o
 	return null
 
 
+func _ships(c: ContractDef, route: StringName, town: StringName) -> bool:
+	return c.route == route and (town == &"" or (c.town != null and (c.town as TownDef).id == town))
+
+
 ## Delivers up to `n` of `item` arriving by `route` (&"local": pockets or a
-## board; &"truck": a freight depot) to the contract taking that route (see
-## `target_for`). Returns how many it took.
-func deliver(item: ItemDef, n: int, route: StringName = &"local") -> int:
-	var c := target_for(route)
+## board; &"truck": a town's freight depot, named by `town`) to the contract
+## taking it (see `target_for`). Returns how many it took.
+func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringName = &"") -> int:
+	var c := target_for(route, town)
 	if c == null:
 		return 0
 	var take := mini(n, still_needed(item, c))

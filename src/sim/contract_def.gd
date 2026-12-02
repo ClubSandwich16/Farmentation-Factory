@@ -25,6 +25,8 @@ extends Resource
 ## or &"truck" (unloaded by a truck at a freight depot). Trains, ships and
 ## planes come later.
 @export var route: StringName = &"local"
+## Where a truck contract's buyer is (TownDef): its freight depot stands there.
+@export var town: Resource
 
 
 ## A short description of the farmer upgrade, or "".
@@ -47,5 +49,5 @@ func upgrade_text() -> String:
 func route_text() -> String:
 	match route:
 		&"truck":
-			return "By truck: a truck unloads at a Freight depot"
+			return "By truck to %s's freight depot" % (town as TownDef).display_name if town else "By truck"
 	return "By hand or a contract board"

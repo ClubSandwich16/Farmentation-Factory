@@ -31,9 +31,12 @@ static func _depot_lines(world: World, depot: PlacedBuilding) -> PackedStringArr
 	var ts := world.trucks
 	if ts.road_tile_of(depot) == null:
 		out.append("Not on a road: build a road next to it")
-	var c := world.contracts.target_for(&"truck")
+	var town := world.towns.town_of(depot)
+	if town:
+		out.append(town.description)
+	var c := ts.buyer_at(depot)
 	if c == null:
-		out.append("No open contract ships by truck")
+		out.append("No open contract here right now")
 	else:
 		out.append("Buyer collecting: %s" % c.title)
 		for a in c.requirements:

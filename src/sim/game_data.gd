@@ -16,6 +16,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var crops: Array[CropDef] = []
 ## Delivery contracts, worked through in this order.
 @export var contracts: Array[ContractDef] = []
+## Towns that buy by truck (contract destinations).
+@export var towns: Array[TownDef] = []
 ## Technologies to research.
 @export var research: Array[ResearchDef] = []
 ## Fluids that flow in pipes (water so far).
@@ -101,7 +103,7 @@ const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"],
 func buildings_in(category: StringName) -> Array[BuildingDef]:
 	var out: Array[BuildingDef] = []
 	for b in buildings:
-		if b.category == category:
+		if b.category == category and b.player_built:
 			out.append(b)
 	return out
 

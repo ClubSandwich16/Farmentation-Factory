@@ -161,7 +161,10 @@ func test_trucks_survive_save_and_load():
 func _depot_route() -> Array:
 	_road(Vector2i(0, 2), Vector2i(12, 2))
 	var home := _stop(Vector2i(0, 0))
+	# Stand in for Millbrook's depot right at the end of the road (the real
+	# one is placed by TownSystem far away; see test_towns.gd).
 	var depot := w.buildings.place(data.building(&"freight_depot"), Vector2i(11, 0), Facing.NORTH)
+	w.buildings.set_setting(depot, &"millbrook")
 	w.trucks.set_destination(home, depot)
 	return [home, depot]
 
@@ -201,3 +204,15 @@ func test_depot_takes_nothing_without_a_truck_contract():
 	_run(30.0)
 	assert_eq(s[0].inventory.count(flour), 20, "nothing loaded for a depot with no buyer")
 	assert_eq(w.trucks.trucks[0].state, TruckSystem.State.LOADING)
+
+
+func test_depots_only_take_their_own_towns_goods():
+	_open_truck_contract()
+	var s := _depot_route()
+	w.buildings.set_setting(s[1], &"ashford")
+	s[0].inventory.insert(data.item(&"flour"), 40)
+	w.trucks.add_truck(s[0])
+	_run(30.0)
+	assert_eq(w.contracts.still_needed(data.item(&"flour"), w.contracts.contract(&"flour_wholesale")), 120, "Ashford doesn't buy Millbrook's flour")
+	assert_eq(w.trucks.stop_name(s[1]), "Ashford depot")
+	assert_eq(w.trucks.stop_name(s[0]), "Stop 1", "depots don't take stop numbers")

@@ -21,6 +21,7 @@ const EDGE := Color(1, 1, 1, 0.35)
 const VIEW := Color(1, 1, 1, 0.8)
 const FIELD := Color(0.45, 0.30, 0.17)
 const PLAYER := Color(1.0, 0.95, 0.6)
+const TOWN := Color(0.95, 0.85, 0.3)
 const UNBAKED := Color(0.2, 0.22, 0.2)
 
 var big := false
@@ -131,6 +132,19 @@ func _draw() -> void:
 		if area.has_point(p):
 			var sz := Vector2(b.size()) * sc
 			draw_rect(Rect2(world_to_map(p), Vector2(maxf(sz.x, dot), maxf(sz.y, dot))), b.def.color.lightened(0.15))
+	# Towns: a flag and the name at each depot.
+	var font := get_theme_default_font()
+	for t in _world.data.towns:
+		var depot := _world.towns.depot_of(t)
+		if depot == null:
+			continue
+		var m := world_to_map(TileGrid.tile_to_world(depot.origin + Vector2i.ONE))
+		if not Rect2(Vector2.ZERO, size).has_point(m):
+			continue
+		draw_line(m, m - Vector2(0, 12), Color(0.1, 0.1, 0.1), 1.5)
+		draw_colored_polygon(PackedVector2Array([m - Vector2(0, 12), m - Vector2(-8, 9), m - Vector2(0, 6)]), TOWN)
+		if big:
+			draw_string(font, m + Vector2(4, 12), t.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
 	# What's on screen, then the farmer.
 	var cam := get_viewport().get_camera_2d()
 	if cam:

@@ -18,7 +18,7 @@ var _selected: ContractDef
 var _hint: Label
 
 const HINT_LOCAL := "Or feed a Contract board (Storage tab) with a belt and a chute."
-const HINT_TRUCK := "Build a Freight depot (Logistics tab, after Roads and trucks) on a road, then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
+const HINT_TRUCK := "Build a road out to the town's depot (research Roads and trucks), then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
 
 
 ## Builds the panel for `world`. Starts hidden.
@@ -152,6 +152,13 @@ func _process(_delta: float) -> void:
 	if c.upgrade != &"":
 		lines.append("Farmer upgrade: " + c.upgrade_text())
 	lines.append("Delivery: " + c.route_text())
+	if c.town:
+		var depot := _world.towns.depot_of(c.town)
+		if depot:
+			var d := depot.origin
+			lines.append("  %d tiles %s of your farm (marked on the map, M)" % [roundi(Vector2(d).length()), TownSystem.direction_word(d)])
+		else:
+			lines.append("  About %d tiles out. Its depot shows up when this contract opens." % (c.town as TownDef).distance)
 	var opens := PackedStringArray()
 	for other in _world.data.contracts:
 		if other.prerequisites.has(c):

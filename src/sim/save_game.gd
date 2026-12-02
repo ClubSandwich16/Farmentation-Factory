@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 25
+const FORMAT_VERSION := 26
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -232,6 +232,8 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	lost_stacks += lost_stacks_pockets
 	_load_contracts(world, d.get("contracts"))
 	_load_economy(world, d.get("economy"))
+	world.towns.remove_orphans()
+	world.towns.ensure()
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
@@ -322,6 +324,20 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		25:
+			# Format 26 put freight depots in towns (placed by the game). Drop the
+			# depots players built themselves and refund what they cost.
+			var kept := []
+			var refund := 0
+			for e: Variant in d.get("buildings", []):
+				if e is Dictionary and str((e as Dictionary).get("id", "")) == "freight_depot":
+					refund += 200
+				else:
+					kept.append(e)
+			d["buildings"] = kept
+			var eco: Variant = d.get("economy")
+			if eco is Dictionary and refund > 0:
+				eco["money"] = _as_int(eco.get("money"), 0) + refund
 		24:
 			# Format 25 added money and research points. The loader gives older
 			# worlds the starting money plus what their finished contracts paid.

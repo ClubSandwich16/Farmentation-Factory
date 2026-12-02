@@ -10,10 +10,10 @@ extends SimSystem
 ## empty (or the stop is full), and drives back. Trucks don't block each
 ## other yet.
 ##
-## A freight depot is a destination only: what a truck unloads there goes to
-## the open contract that ships by truck (ContractSystem.target_for). Trucks
-## headed for a depot load only what that contract still needs, and put
-## anything else back at home.
+## A freight depot (in a town, see TownSystem) is a destination only: what a
+## truck unloads there goes to that town's open truck contract
+## (ContractSystem.target_for). Trucks headed for a depot load only what that
+## contract still needs, and put anything else back at home.
 
 ## Emitted when a truck is added or removed.
 signal trucks_changed
@@ -62,6 +62,8 @@ var trucks: Array[Truck] = []
 var _grid: BuildingGrid
 ## Where freight depot deliveries go (set by World).
 var contracts: ContractSystem
+## Towns, for naming depots (set by World).
+var towns: TownSystem
 
 
 func _init(grid: BuildingGrid) -> void:
@@ -112,7 +114,16 @@ func stops() -> Array[PlacedBuilding]:
 
 ## A short name for a stop ("Stop 3"), numbered in build order.
 func stop_name(stop: PlacedBuilding) -> String:
-	return "Stop %d" % (stops().find(stop) + 1)
+	var town := towns.town_of(stop) if towns else null
+	if town:
+		return "%s depot" % town.display_name
+	var n := 0
+	for st in stops():
+		if not st.def.freight_depot:
+			n += 1
+		if st == stop:
+			break
+	return "Stop %d" % n
 
 
 ## Where trucks from `home` go: the stop chosen in its setting, or null.
@@ -223,19 +234,19 @@ func _at_stop(t: Truck, stop: PlacedBuilding, loading: bool) -> void:
 	while t.transfer >= 1.0:
 		t.transfer -= 1.0
 		if not loading and stop.def.freight_depot:
-			var sold := _first_deliverable(t.cargo)
+			var sold := _first_deliverable(t.cargo, stop)
 			if sold == null:
 				break
 			t.cargo.remove(sold, 1)
-			contracts.deliver(sold, 1, &"truck")
+			contracts.deliver(sold, 1, &"truck", stop.setting)
 		elif loading and for_depot:
 			# Put back what the depot's contract doesn't want, then load what it does.
-			var spare := _first_unwanted(t.cargo, stop.inventory)
+			var spare := _first_unwanted(t.cargo, stop.inventory, dest)
 			if spare:
 				t.cargo.remove(spare, 1)
 				stop.inventory.insert(spare, 1)
 			else:
-				var want := _first_wanted(stop.inventory, t.cargo)
+				var want := _first_wanted(stop.inventory, t.cargo, dest)
 				if want == null:
 					break
 				stop.inventory.remove(want, 1)
@@ -253,7 +264,7 @@ func _at_stop(t: Truck, stop: PlacedBuilding, loading: bool) -> void:
 	if loading:
 		var full := t.cargo.used_slots() >= t.cargo.size() and _first_movable(stop.inventory, t.cargo) == null
 		if for_depot:
-			full = t.cargo.total() > 0 and _first_unwanted(t.cargo, stop.inventory) == null and (full or _covers_contract(t.cargo))
+			full = t.cargo.total() > 0 and _first_unwanted(t.cargo, stop.inventory, dest) == null and (full or _covers_contract(t.cargo, dest))
 		if dest and (full or (t.idle >= PATIENCE and t.cargo.total() > 0)):
 			depart(t, home, State.TO_DEST)
 	else:
@@ -261,45 +272,50 @@ func _at_stop(t: Truck, stop: PlacedBuilding, loading: bool) -> void:
 			depart(t, home, State.TO_HOME)
 
 
-## How many more of `item` the truck contract wants than `cargo` already holds
-## (negative when the cargo holds more than it wants).
-func _still_wanted(item: ItemDef, cargo: Inventory) -> int:
-	var c := contracts.target_for(&"truck") if contracts else null
+## The contract whose buyer collects at `depot`, or null.
+func buyer_at(depot: PlacedBuilding) -> ContractDef:
+	if contracts == null or depot == null or not depot.def.freight_depot:
+		return null
+	return contracts.target_for(&"truck", depot.setting)
+
+
+## How many more of `item` the buyer at `depot` wants than `cargo` already
+## holds (negative when the cargo holds more than it wants).
+func _still_wanted(item: ItemDef, cargo: Inventory, depot: PlacedBuilding) -> int:
+	var c := buyer_at(depot)
 	return (contracts.still_needed(item, c) if c else 0) - cargo.count(item)
 
 
-## True if `cargo` already holds everything the truck contract still needs.
-func _covers_contract(cargo: Inventory) -> bool:
-	var c := contracts.target_for(&"truck") if contracts else null
+## True if `cargo` already holds everything the buyer at `depot` still needs.
+func _covers_contract(cargo: Inventory, depot: PlacedBuilding) -> bool:
+	var c := buyer_at(depot)
 	if c == null:
 		return true
 	for a in c.requirements:
-		if _still_wanted(a.item, cargo) > 0:
+		if _still_wanted(a.item, cargo, depot) > 0:
 			return false
 	return true
 
 
-## An item at the stop that the truck contract still wants and fits in `cargo`.
-func _first_wanted(from: Inventory, cargo: Inventory) -> ItemDef:
+## An item at the stop that the buyer at `depot` still wants and fits in `cargo`.
+func _first_wanted(from: Inventory, cargo: Inventory, depot: PlacedBuilding) -> ItemDef:
 	for pair: Array in from.summary():
-		if cargo.space_for(pair[0]) > 0 and _still_wanted(pair[0], cargo) > 0:
+		if cargo.space_for(pair[0]) > 0 and _still_wanted(pair[0], cargo, depot) > 0:
 			return pair[0]
 	return null
 
 
-## An item in `cargo` beyond what the truck contract wants that fits back at home.
-func _first_unwanted(cargo: Inventory, home_inv: Inventory) -> ItemDef:
+## An item in `cargo` beyond what the buyer at `depot` wants that fits back at home.
+func _first_unwanted(cargo: Inventory, home_inv: Inventory, depot: PlacedBuilding) -> ItemDef:
 	for pair: Array in cargo.summary():
-		if _still_wanted(pair[0], cargo) < 0 and home_inv.space_for(pair[0]) > 0:
+		if _still_wanted(pair[0], cargo, depot) < 0 and home_inv.space_for(pair[0]) > 0:
 			return pair[0]
 	return null
 
 
-## An item in `cargo` that the truck contract will take right now.
-func _first_deliverable(cargo: Inventory) -> ItemDef:
-	if contracts == null:
-		return null
-	var c := contracts.target_for(&"truck")
+## An item in `cargo` that the buyer at `depot` will take right now.
+func _first_deliverable(cargo: Inventory, depot: PlacedBuilding) -> ItemDef:
+	var c := buyer_at(depot)
 	if c == null:
 		return null
 	for pair: Array in cargo.summary():

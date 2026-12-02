@@ -41,6 +41,8 @@ var research: ResearchSystem
 var power: PowerSystem
 ## Machine outputs onto belts, and chutes.
 var ports: PortSystem
+## Towns that buy by truck, and their freight depots.
+var towns: TownSystem
 ## Irrigation trenches.
 var trenches: TrenchSystem
 ## The new-player tutorial.
@@ -119,6 +121,9 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	research = ResearchSystem.new(data, buildings)
 	research.contracts = contracts
 	trucks.contracts = contracts
+	towns = TownSystem.new(data, buildings, terrain, fields, contracts)
+	trucks.towns = towns
+	add_system(towns)
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)
@@ -129,12 +134,12 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(achievements)
 
 
-## Removes the building on `tile`, putting what it held (items on its belt,
+## Removes the building on `tile` (not town depots), putting what it held (items on its belt,
 ## a machine's ingredients and products, a chest's contents, an inserter's
 ## hand) into `into` as far as there is room. Returns the building or null.
 func deconstruct(tile: Vector2i, into: Inventory) -> PlacedBuilding:
 	var b := buildings.building_at(tile)
-	if b == null:
+	if b == null or not b.def.player_built:
 		return null
 	if b.def.is_belt():
 		for t in b.tiles():
@@ -160,7 +165,7 @@ func _on_contract_done(_c: ContractDef) -> void:
 ## True if `def` can be built at `origin`: the footprint must be free of
 ## buildings and fields, and on land you can build on (not water or trees).
 func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
-	if not research.is_building_unlocked(def):
+	if not research.is_building_unlocked(def) or not def.player_built:
 		return false
 	if def.train_part != &"":
 		return trains.can_place(def, origin, facing)

@@ -14,3 +14,4 @@ category = &"logistics"
 look = &"freight_depot"
 truck_stop = true
 freight_depot = true
+player_built = false

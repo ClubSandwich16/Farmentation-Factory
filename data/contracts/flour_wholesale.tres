@@ -4,6 +4,7 @@
 [ext_resource type="Resource" path="res://data/items/flour.tres" id="2_req"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="3_rew"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="4_cd"]
+[ext_resource type="Resource" path="res://data/towns/millbrook.tres" id="5_town"]
 [ext_resource type="Resource" path="res://data/contracts/pig_feed.tres" id="90_pre"]
 
 [sub_resource type="Resource" id="req"]
@@ -20,7 +21,7 @@ amount = 30
 script = ExtResource("4_cd")
 id = &"flour_wholesale"
 title = "Flour by the truckload"
-description = "The town bakery wants flour every week. Too much to carry: send it by road to the freight depot."
+description = "Millbrook's bakery wants flour every week. Too much to carry: build a road to the village and send it by truck."
 requirements = Array[ExtResource("1_ia")]([SubResource("req")])
 reward_money = 1000
 reward_points = 45
@@ -28,3 +29,4 @@ rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
 prerequisites = Array[Resource]([ExtResource("90_pre")])
 upgrade = &"pockets"
 route = &"truck"
+town = ExtResource("5_town")

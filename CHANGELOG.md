@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-02 (towns: contract destinations on the map)
+
+- Blake: contract destinations should be places out on the map. **Towns** (`TownDef`, `data/towns/`):
+  **Millbrook** (about 45 tiles out, buys flour) and **Ashford** (about 100 tiles out, buys starch).
+  A town appears when one of its contracts opens: `TownSystem` places its freight depot on buildable land
+  at its distance from the farm, in a direction picked from the world seed, and a toast says how far
+  and which way. Cottages and the town's name are drawn around it (`TownView`); the map (M) marks it with
+  a flag.
+- Truck contracts name their town (`ContractDef.town`); a depot only takes goods for its own town's
+  contract. Depots are named after their town ("Millbrook depot") in the truck stop's destination list.
+- The freight depot is no longer something you build (`BuildingDef.player_built`): it's gone from the
+  toolbar and the Roads research, and town depots can't be removed. Save format 26 drops depots built
+  in the earlier build tonight and refunds their $200.
+- 8 new tests (357 total).
+
 ## 2026-12-02 (night: contract deliveries by truck)
 
 - Contracts now say how the goods must arrive (`ContractDef.route`): **local** (pockets or a contract

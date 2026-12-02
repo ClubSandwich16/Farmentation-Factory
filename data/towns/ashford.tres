@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TownDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/town_def.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")
+id = &"ashford"
+display_name = "Ashford"
+description = "A mill town on the river, home of the paper mill."
+distance = 100

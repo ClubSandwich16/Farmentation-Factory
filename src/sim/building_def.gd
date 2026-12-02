@@ -119,10 +119,13 @@ func is_fluid() -> bool:
 @export var road: bool = false
 ## A truck stop: storage that trucks load from and unload into. Must touch a road.
 @export var truck_stop: bool = false
-## A freight depot: a truck stop where the buyer collects. Trucks sent here
-## hand their cargo to the open contract that ships by truck. No trucks are
-## based here and it stores nothing itself.
+## A freight depot: a truck stop in a town where the buyer collects. Trucks
+## sent here hand their cargo to that town's open truck contract. No trucks
+## are based here and it stores nothing itself. Placed by TownSystem.
 @export var freight_depot: bool = false
+## False for buildings the world places itself (town depots): not on the
+## toolbar, and the player can't build or remove them.
+@export var player_built: bool = true
 
 
 ## A rail tile: trains run on it; it joins up with neighbouring rails.

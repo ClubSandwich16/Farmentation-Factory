@@ -6,23 +6,29 @@ farmer upgrade. Trains, ships and planes are left as a new roadmap line under it
 
 (GodotSteam in M7 is still waiting on your Steam App ID, so I skipped past it again.)
 
-## 1. Contracts that ship by truck
+## 1. Contracts that ship by truck, to towns on the map
 
-Some contracts are now too big to carry: the buyer collects at a **Freight depot**, and only goods a
-**truck** unloads there count.
+Some contracts are too big to carry: the buyer is in a **town** out on the map, and only goods a
+**truck** unloads at that town's **freight depot** count. (After your reply I replaced the depot you could
+build yourself with towns, same evening.)
 
-- **Freight depot**: Logistics tab, $200, unlocked with the *Roads and trucks* research. A blue yard
-  with crates and a yellow flag. Put it on a road.
-- Click one of your **truck stops** and pick the depot under *Trucks from here deliver to*.
-- Trucks bound for a depot only load what the contract still needs, so a mixed stop is fine: the rest
-  stays put (and anything the buyer doesn't want goes back into the stop).
-- A truck contract fills **in the background**: you can work on a local contract by hand at the same time.
-- On the contracts map (C), truck contracts have a **truck icon** and a *Delivery:* line; the "Hand over"
-  button is replaced by a hint.
+- **Millbrook** (about 45 tiles from the farm) buys flour; **Ashford** (about 100 tiles) buys starch.
+  Later contracts reach farther out.
+- A town **appears when one of its contracts opens**: a toast tells you how far and which way, the map
+  (M) shows a yellow flag with its name, and in the world you'll see cottages around its depot.
+- Build a **road** from your truck stop out to the depot, click the **truck stop**, pick e.g.
+  *Millbrook depot* under *Trucks from here deliver to*, and add a truck.
+- Trucks bound for a depot only load what that town's contract still needs (a mixed stop is fine).
+- A truck contract fills **in the background**: work on a local contract by hand at the same time.
+- On the contracts map (C), truck contracts have a **truck icon**, say which town, and how far and
+  which way it is.
+- You can't build or remove depots yourself. Saves with a depot from the earlier build lose it and get
+  the $200 back.
 
-**Try it:** finish First harvest → Flour → Bran for the pigs, research *Roads and trucks* (T), then:
-truck stop → road → freight depot. Put flour in the truck stop (drag from your inventory), click the stop,
-send its trucks to the depot, add a truck. Hover the depot to see how much the buyer has collected.
+**Try it:** finish First harvest → Flour → Bran for the pigs (Millbrook appears), research *Roads and
+trucks* (T), press M to find Millbrook, then lay road from a truck stop near your mill to the depot. Put
+flour in the stop, send its trucks to *Millbrook depot*, add a truck. Hover the depot to see what the
+buyer has collected.
 
 ## 2. New contracts and a new upgrade
 
@@ -36,10 +42,10 @@ send its trucks to the depot, add a truck. Hover the depot to see how much the b
 
 ## Your calls
 
-- **Where is the buyer?** Right now you build the depot wherever you like, so a truck route can be
-  two tiles long. Should depots be fixed places on the map (a town at the edge of your land you must
-  build a road to)? That would make the "trucks for medium distance" tier really mean distance.
-  Same idea later for a rail station in town, a harbour, an airstrip.
+- **Town distances:** Millbrook 45 tiles, Ashford 100. 100 tiles of road is a lot at $3 a tile plus
+  rivers in the way; is that the right size for "medium distance", or should Ashford wait for trains?
+- Towns are just a depot and some cottages for now. Should they grow, have a market, or offer their own
+  contracts board when you arrive?
 - All the numbers (amounts, pay, which contract gives which upgrade) are first guesses.
 - Other farmer upgrades you mentioned (a cart, a bike): a cart could be "bigger pockets, but only while
   walking on roads". Tell me if you want it.

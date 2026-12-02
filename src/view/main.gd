@@ -57,6 +57,13 @@ func _ready() -> void:
 	_minimap.setup(world, _ground, _camera)
 	_fluid_view.setup(world)
 	_truck_view.setup(world)
+	var town_view := TownView.new()
+	add_child(town_view)
+	move_child(town_view, _truck_view.get_index())
+	town_view.setup(world)
+	world.towns.town_appeared.connect(func(t: TownDef) -> void:
+		var d := world.towns.depot_of(t).origin
+		_toast.say("%s wants to buy: its freight depot is %d tiles %s (M for the map)" % [t.display_name, roundi(Vector2(d).length()), TownSystem.direction_word(d)]))
 	_train_view.setup(world)
 	_research_panel.setup(world)
 	_threat_view.setup(world)
