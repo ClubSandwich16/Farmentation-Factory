@@ -22,5 +22,7 @@ id = &"pig_feed"
 title = "Bran for the pigs"
 description = "A farmer down the road will take your bran for his pigs."
 requirements = Array[ExtResource("1_7lv62")]([SubResource("Resource_figfx")])
+reward_money = 200
+reward_points = 10
 rewards = Array[ExtResource("1_7lv62")]([SubResource("Resource_g032f")])
 prerequisites = Array[Resource]([ExtResource("90_pre0")])

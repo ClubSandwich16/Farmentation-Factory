@@ -12,6 +12,8 @@ extends Node2D
 ## Emitted when the chosen building changes; `def` is null when none.
 ## Emitted when the player tries to crank a machine from too far away.
 signal crank_too_far
+## Emitted when there isn't money to build what was clicked.
+signal cant_afford(price: int)
 signal selection_changed(def: BuildingDef)
 ## Emitted when the hoe is picked up or put away.
 signal hoe_changed(active: bool)
@@ -260,7 +262,7 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
 				var train := _world.trains.train_at(_cursor_tile)
 				if train:
-					_world.trains.remove(train)  # Trains come off before the rail under them.
+					_world.remove_train(train)  # Trains come off before the rail under them.
 					sound.emit(&"remove")
 				elif _world.deconstruct(_cursor_tile, _world.pockets) != null:
 					sound.emit(&"remove")
@@ -334,7 +336,13 @@ func _try_place() -> void:
 		return
 	_last_painted = _cursor_tile
 	if selected.train_part != &"":
-		_world.place_car(selected, _cursor_tile, _ghost_facing())
+		if not _world.economy.can_afford(selected.price):
+			cant_afford.emit(selected.price)
+		else:
+			_world.place_car(selected, _cursor_tile, _ghost_facing())
+		return
+	if not _world.economy.can_afford(selected.price):
+		cant_afford.emit(selected.price)
 		return
 	var b := _world.place(selected, ghost_origin(), _ghost_facing())
 	if b:
@@ -361,6 +369,10 @@ func _drag_belts_to(target: Vector2i) -> void:
 		if _drag_belt and _drag_belt.origin == at:
 			_world.buildings.set_facing(_drag_belt, dir)
 		at += step
+		if not _world.economy.can_afford(selected.price):
+			cant_afford.emit(selected.price)
+			_painting = false
+			break
 		var placed := _world.place(selected, at, dir)
 		_drag_belt = placed
 	_last_painted = target
@@ -406,7 +418,7 @@ func _draw() -> void:
 		return
 	var f := _ghost_facing()
 	var origin := ghost_origin()
-	var ok := _world.can_place(selected, origin, f)
+	var ok := _world.can_place(selected, origin, f) and _world.economy.can_afford(selected.price)
 	var rect := Rect2(TileGrid.tile_to_world(origin), Vector2(selected.footprint(f)) * ts)
 	var tint := GHOST_OK if ok else GHOST_BLOCKED
 	if selected.is_underpass():

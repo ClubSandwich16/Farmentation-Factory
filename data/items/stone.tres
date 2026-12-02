@@ -6,5 +6,6 @@
 script = ExtResource("1_nrqy1")
 id = &"stone"
 display_name = "Stone"
+value = 1
 color = Color(0.62, 0.62, 0.6, 1)
 icon = &"rock"

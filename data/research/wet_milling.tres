@@ -41,6 +41,7 @@ display_name = "Wet milling"
 description = "Steep corn and split it into starch, gluten, germ and fiber: steep tanks, wet grinders, centrifuges and dryers."
 prerequisites = Array[Resource]([ExtResource("6_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+points = 30
 time = 60.0
 needs_contract = ExtResource("95_gate")
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])

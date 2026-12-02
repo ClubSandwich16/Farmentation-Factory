@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"chute"
 display_name = "Chute"
+price = 5
 size = Vector2i(1, 1)
 rotatable = true
 color = Color(0.60, 0.52, 0.40, 1)

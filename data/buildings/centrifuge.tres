@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"centrifuge"
 display_name = "Centrifuge"
+price = 250
 size = Vector2i(2, 2)
 color = Color(0.58, 0.62, 0.70, 1)
 category = &"wet_mill"

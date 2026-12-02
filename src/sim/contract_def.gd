@@ -12,6 +12,9 @@ extends Resource
 @export var requirements: Array[ItemAmount] = []
 ## Items put in the farmer's pockets when it's done.
 @export var rewards: Array[ItemAmount] = []
+## Money and research points paid when it's done.
+@export var reward_money: int = 0
+@export var reward_points: int = 0
 ## Contracts that must be done before this one opens (ContractDef).
 @export var prerequisites: Array[Resource] = []
 ## An upgrade for the farmer when it's done: &"reach" (+3 tiles), &"speed"

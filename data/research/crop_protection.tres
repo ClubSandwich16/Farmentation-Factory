@@ -26,6 +26,7 @@ display_name = "Crop protection"
 description = "Sprayers that keep pests off the crops around them (fed with piped water)."
 prerequisites = Array[Resource]([ExtResource("5_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 15
 time = 45.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

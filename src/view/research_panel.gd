@@ -6,6 +6,9 @@ extends PanelContainer
 
 var _world: World
 var _list: VBoxContainer
+var _hint: Label
+
+const HINT := "Buy a technology with research points (RP, from contracts), or pick one and feed its items into\nLabs (Production tab) by hand or with a belt and chute. More labs research faster.   You have %d RP."
 var _rows: Dictionary[StringName, Array] = {}
 
 
@@ -32,7 +35,8 @@ func setup(world: World) -> void:
 	close.pressed.connect(hide)
 	head.add_child(close)
 	var hint := Label.new()
-	hint.text = "Pick a technology, then feed its items into Labs (Production tab) with inserters or by hand.\nMore labs research faster."
+	_hint = hint
+	hint.text = "Buy a technology with research points (RP, from contracts), or pick one and feed its items into\nLabs (Production tab) by hand or with a belt and chute. More labs research faster.  You have %d RP." % _world.economy.points
 	hint.add_theme_font_size_override("font_size", 13)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.7))
 	box.add_child(hint)
@@ -57,6 +61,11 @@ func setup(world: World) -> void:
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.custom_minimum_size = Vector2(130, 0)
 		btn.pressed.connect(_on_pick.bind(r))
+		var buy := Button.new()
+		buy.focus_mode = Control.FOCUS_NONE
+		buy.custom_minimum_size = Vector2(130, 0)
+		buy.pressed.connect(func() -> void: _world.research.buy(r, _world.economy))
+		top.add_child(buy)
 		top.add_child(btn)
 		var info := Label.new()
 		info.add_theme_font_size_override("font_size", 13)
@@ -68,7 +77,7 @@ func setup(world: World) -> void:
 		bar.show_percentage = false
 		bar.custom_minimum_size = Vector2(0, 6)
 		row.add_child(bar)
-		_rows[r.id] = [name, btn, info, bar]
+		_rows[r.id] = [name, btn, info, bar, buy]
 	hide()
 
 
@@ -86,6 +95,7 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var rs := _world.research
+	_hint.text = HINT % _world.economy.points
 	for r in _world.data.research:
 		var parts: Array = _rows[r.id]
 		var name: Label = parts[0]
@@ -116,5 +126,9 @@ func _process(_delta: float) -> void:
 		bar.value = rs.progress(r)
 		bar.visible = not done and rs.progress(r) > 0.0
 		btn.disabled = done or not rs.is_available(r)
+		var buy: Button = parts[4]
+		buy.visible = not done and r.points > 0
+		buy.text = "Buy: %d RP" % r.points
+		buy.disabled = not rs.is_available(r) or _world.economy.points < r.points
 		btn.text = "Done" if done else ("Researching" if rs.current == r else "Research")
 		name.modulate = Color(0.7, 1.0, 0.7) if done else (Color.WHITE if rs.is_available(r) else Color(1, 1, 1, 0.5))

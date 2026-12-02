@@ -96,6 +96,7 @@ func _ready() -> void:
 	_build.building_clicked.connect(func(b: PlacedBuilding) -> void:
 		if b:
 			_train_panel.close_panel())
+	_build.cant_afford.connect(func(price: int) -> void: _toast.say("Not enough money: it costs $%d, you have $%d. Contracts (C) and market stalls pay." % [price, world.economy.money], true))
 	_build.crank_too_far.connect(func() -> void: _toast.say("Stand right next to it to crank (G)", true))
 	_build.out_of_reach.connect(func() -> void: _toast.say("Too far away: walk closer (WASD)", true))
 	world.player.crafted.connect(func(r: RecipeDef) -> void: _toast.say("Crafted: %s" % r.display_name))

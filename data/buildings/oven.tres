@@ -6,6 +6,7 @@
 script = ExtResource("1_rewx5")
 id = &"oven"
 display_name = "Oven"
+price = 60
 size = Vector2i(2, 2)
 color = Color(0.62, 0.36, 0.26, 1)
 category = &"production"

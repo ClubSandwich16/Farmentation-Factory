@@ -7,6 +7,8 @@ extends Resource
 @export var id: StringName
 ## Name shown to the player.
 @export var display_name: String
+## What a market stall pays for one.
+@export var value: int = 0
 ## How many fit in one inventory slot.
 @export var stack_size: int = 50
 ## Colour used for the item's icon on belts and in menus.

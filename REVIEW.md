@@ -117,6 +117,26 @@ Your old save loads with the contracts you'd done (in the old order) still done.
 what, and what other farmer upgrades you'd like (bigger pockets, a cart, a bike…). Delivery by
 truck/train/boat/air is on the roadmap for later.
 
+## 10. Money and research points
+
+As you described: **contracts pay money and research points (RP)**, and **building costs money**.
+
+- Money and RP are shown **top right**. A new game starts with **$250**.
+- Every building has a price on its toolbar button (belt $2, chute $5, hand mill $30, water wheel $50,
+  lab $80, steep tank $150, locomotive $600 …). Removing a building gives the full price back. If you
+  can't afford it, the ghost goes red and a message says what it costs.
+- Contracts pay from $150 (First harvest) to $1,200 (Nothing goes to waste), plus 10–60 RP. The
+  contracts map shows each one's pay.
+- **Research (T):** each technology has a **Buy: N RP** button. Labs still work as the other way in
+  (feed them items).
+- **The backup income:** a **Market stall** (Storage tab, $50). Drop goods in by hand or with a belt and
+  chute and it sells them for a little money each (wheat $1, flour $3, bread $6, starch $6 …).
+
+Your existing save gets $250 plus what its finished contracts would have paid.
+
+**Your call:** all the numbers are first guesses: starting money, prices, contract pay, RP costs, market
+prices. Play a bit and tell me where it feels too tight or too loose.
+
 ## What's next in M8 (bigger ones, need some design first)
 
 - Inserters much later; transport tiers (belts short, trucks medium, trains long).

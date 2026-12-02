@@ -6,6 +6,7 @@
 script = ExtResource("1_si5uq")
 id = &"seed_drill"
 display_name = "Seed drill"
+price = 100
 color = Color(0.35, 0.55, 0.3, 1)
 category = &"farming"
 look = &"seed_drill"

@@ -30,6 +30,8 @@ var done: int:
 	get:
 		return finished.size()
 var _chosen: ContractDef
+## Where contract money and research points go.
+var economy: Economy
 
 
 func _init(data: GameData, grid: BuildingGrid, pockets: Inventory) -> void:
@@ -193,6 +195,8 @@ func _check_done(c: ContractDef) -> void:
 			return
 	for r in c.rewards:
 		_pockets.insert(r.item, r.amount)
+	if economy:
+		economy.earn(c.reward_money, c.reward_points)
 	finished[c.id] = true
 	progress.erase(c.id)
 	if _chosen == c:

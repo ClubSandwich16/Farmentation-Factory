@@ -6,5 +6,6 @@
 script = ExtResource("1_06jm8")
 id = &"bran"
 display_name = "Bran"
+value = 1
 color = Color(0.7, 0.52, 0.3, 1)
 icon = &"strands"

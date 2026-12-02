@@ -15,3 +15,5 @@ func _process(_delta: float) -> void:
 		var s := runner.clock.speed()
 		var speed := ("%sx" % s) if s != floorf(s) else ("%dx" % int(s))
 		text = "%s   %s" % [time, speed]
+	var e := runner.world.economy
+	text = "$%d   ·   %d RP      %s" % [e.money, e.points, text]

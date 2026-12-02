@@ -27,6 +27,7 @@ display_name = "Rail signals"
 description = "Block and chain signals so several trains can share the track."
 prerequisites = Array[Resource]([ExtResource("5_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 25
 time = 60.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r"), ExtResource("7_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

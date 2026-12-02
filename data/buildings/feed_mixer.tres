@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"feed_mixer"
 display_name = "Feed mixer"
+price = 120
 size = Vector2i(2, 2)
 color = Color(0.60, 0.55, 0.36, 1)
 category = &"wet_mill"

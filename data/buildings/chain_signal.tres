@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"chain_signal"
 display_name = "Chain signal"
+price = 25
 rotatable = false
 color = Color(0.30, 0.36, 0.50, 1)
 category = &"rail"

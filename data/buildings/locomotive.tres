@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"locomotive"
 display_name = "Locomotive"
+price = 600
 color = Color(0.70, 0.18, 0.15, 1)
 category = &"rail"
 look = &"locomotive"

@@ -24,6 +24,8 @@ const DEFAULT_PATH := "res://data/game_data.tres"
 @export var deposits: Array[DepositDef] = []
 ## What the player starts with in their pockets: [ItemAmount, ...].
 @export var starting_items: Array[ItemAmount] = []
+## Money a new game starts with.
+@export var starting_money: int = 250
 ## The new-player tutorial.
 @export var tutorial: TutorialDef
 ## Achievements (also on Steam).

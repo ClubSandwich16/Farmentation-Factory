@@ -29,6 +29,7 @@ display_name = "Co-product recovery"
 description = "Press germ into corn oil and meal, and mix fiber, meal and steepwater into corn gluten feed."
 prerequisites = Array[Resource]([ExtResource("5_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 40
 time = 60.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r"), ExtResource("7_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("8_r"), ExtResource("9_r")])

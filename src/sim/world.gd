@@ -60,6 +60,10 @@ var crops: CropSystem
 ## The farmer's inventory ("pockets"): seeds, harvests, gathered resources,
 ## crafts. Carried by `player`.
 var pockets := Inventory.new(30)
+## Money and research points.
+var economy := Economy.new()
+## Market stalls.
+var markets: MarketSystem
 ## Ticks run since the world began.
 var tick := 0
 
@@ -104,6 +108,10 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	player = Player.new(pockets)
 	add_system(player)
 	contracts = ContractSystem.new(data, buildings, pockets)
+	contracts.economy = economy
+	economy.money = data.starting_money
+	markets = MarketSystem.new(buildings, economy)
+	add_system(markets)
 	add_system(contracts)
 	add_system(gathering)
 	research = ResearchSystem.new(data, buildings)
@@ -138,6 +146,7 @@ func deconstruct(tile: Vector2i, into: Inventory) -> PlacedBuilding:
 			into.insert(pair[0], pair[1])
 	if b.hand:
 		into.insert(b.hand, 1)
+	economy.earn(b.def.price)
 	return buildings.remove_at(tile)
 
 
@@ -165,15 +174,28 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 
 ## Puts a locomotive or wagon on the rail at `tile` (see TrainSystem.place).
 func place_car(def: BuildingDef, tile: Vector2i, facing: int) -> TrainSystem.Train:
-	if not research.is_building_unlocked(def):
+	if not research.is_building_unlocked(def) or not economy.can_afford(def.price):
 		return null
-	return trains.place(def, tile, facing)
+	var t := trains.place(def, tile, facing)
+	if t:
+		economy.spend(def.price)
+	return t
+
+
+## Takes a train off the rails, paying back what its cars cost.
+func remove_train(t: TrainSystem.Train) -> void:
+	var refund := 0
+	for c in t.cars:
+		refund += c.def.price
+	trains.remove(t)
+	economy.earn(refund)
 
 
 ## Builds `def` if the space is free (see can_place). Returns it or null.
 func place(def: BuildingDef, origin: Vector2i, facing: int) -> PlacedBuilding:
-	if not can_place(def, origin, facing):
+	if not can_place(def, origin, facing) or not economy.can_afford(def.price):
 		return null
+	economy.spend(def.price)
 	return buildings.place(def, origin, facing)
 
 

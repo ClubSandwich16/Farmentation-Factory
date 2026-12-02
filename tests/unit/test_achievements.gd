@@ -10,6 +10,7 @@ var got: Array[StringName] = []
 func before_each() -> void:
 	w = World.new(null, 1)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	got.clear()
 	w.achievements.earned.connect(_on_earned)
 

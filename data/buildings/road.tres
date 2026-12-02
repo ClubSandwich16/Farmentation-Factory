@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"road"
 display_name = "Road"
+price = 3
 rotatable = false
 color = Color(0.36, 0.35, 0.33, 1)
 category = &"logistics"

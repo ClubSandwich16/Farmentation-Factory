@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"trench"
 display_name = "Trench"
+price = 1
 size = Vector2i(1, 1)
 rotatable = false
 color = Color(0.48, 0.36, 0.24, 1)

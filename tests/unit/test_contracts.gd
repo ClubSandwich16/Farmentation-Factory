@@ -12,6 +12,7 @@ func before_all() -> void:
 func test_contracts_start_at_the_first():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	assert_eq(w.contracts.active().id, &"first_harvest")
 	assert_eq(w.contracts.still_needed(wheat), 20)
 	assert_eq(w.contracts.still_needed(data.item(&"flour")), 0)
@@ -20,6 +21,7 @@ func test_contracts_start_at_the_first():
 func test_delivering_from_pockets_finishes_and_rewards():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	watch_signals(w.contracts)
 	w.pockets.insert(wheat, 30)  # 12 starting + 30.
 	var corn_before := w.pockets.count(data.item(&"corn"))
@@ -33,6 +35,7 @@ func test_delivering_from_pockets_finishes_and_rewards():
 func test_partial_delivery_counts():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	w.pockets.clear()
 	w.pockets.insert(wheat, 7)
 	assert_eq(w.contracts.deliver_from(w.pockets), 7)
@@ -43,6 +46,7 @@ func test_partial_delivery_counts():
 func test_board_fed_by_inserter_only_takes_what_is_needed():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	var chest := w.place(data.building(&"chest"), Vector2i(0, 0), Facing.NORTH)
 	w.place(data.building(&"inserter"), Vector2i(1, 0), Facing.EAST)
 	w.place(data.building(&"contract_board"), Vector2i(2, 0), Facing.NORTH)
@@ -59,6 +63,7 @@ func test_board_fed_by_inserter_only_takes_what_is_needed():
 func test_contract_progress_survives_save_and_load():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	w.pockets.insert(wheat, 30)
 	w.contracts.deliver_from(w.pockets)
 	w.pockets.insert(data.item(&"flour"), 4)
@@ -73,6 +78,7 @@ func test_contract_progress_survives_save_and_load():
 func test_all_contracts_done():
 	var w := World.new(data)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	for c in data.contracts:
 		for a in c.requirements:
 			w.pockets.insert(a.item, a.amount)

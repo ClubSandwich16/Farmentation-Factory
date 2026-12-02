@@ -139,6 +139,8 @@ func _process(_delta: float) -> void:
 	var rew := PackedStringArray()
 	for r in c.rewards:
 		rew.append(r.describe())
+	if c.reward_money > 0 or c.reward_points > 0:
+		rew.insert(0, "$%d, %d RP" % [c.reward_money, c.reward_points])
 	lines.append("Reward: " + ", ".join(rew))
 	if c.upgrade != &"":
 		lines.append("Farmer upgrade: " + c.upgrade_text())
@@ -223,7 +225,7 @@ class _Map:
 				draw_rect(r.grow(1), Color.WHITE, false, 1.5)
 			var mark := "✓ " if cs.finished.has(c.id) else ""
 			draw_string(font, r.position + Vector2(8, 20), mark + c.title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 14, Color.WHITE)
-			var sub := c.upgrade_text() if c.upgrade != &"" else ", ".join(c.requirements.map(func(a: ItemAmount) -> String: return a.item.display_name))
+			var sub := "$%d · %d RP" % [c.reward_money, c.reward_points] + ("  · " + c.upgrade_text() if c.upgrade != &"" else "")
 			draw_string(font, r.position + Vector2(8, 40), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 12, Color(1, 1, 1, 0.75))
 
 	func _gui_input(event: InputEvent) -> void:

@@ -64,7 +64,7 @@ amount = 20
 script = ExtResource("1_step")
 id = &"deliver"
 title = "Your first contract"
-text = "Contracts are how the village pays you. Press C for the contracts map: First harvest wants 20 wheat. Click it and press Hand over from your inventory. Finished contracts open new ones, research and farmer upgrades."
+text = "Contracts are how the village pays you. Press C for the contracts map: First harvest wants 20 wheat. Click it and press Hand over from your inventory. Contracts pay money (top right) to build with, research points (RP) to buy technology, and open new contracts."
 goal = &"contracts"
 amount = 1
 

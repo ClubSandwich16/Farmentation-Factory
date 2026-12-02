@@ -10,6 +10,8 @@ extends Resource
 @export var id: StringName
 ## Name shown to the player.
 @export var display_name: String
+## What it costs to build (money); removing it gives this back.
+@export var price: int = 0
 ## Footprint in tiles when facing north (rotation 0).
 @export var size: Vector2i = Vector2i.ONE
 ## Whether R turns it. Chests look the same every way, so they don't rotate.
@@ -145,6 +147,9 @@ func is_fluid() -> bool:
 
 ## An irrigation trench (see TrenchSystem). Walkable.
 @export var trench: bool = false
+
+## A market stall: sells what it's given for each item's value.
+@export var market: bool = false
 
 ## A chute: drops items from the belt behind it into the building in front.
 @export var chute: bool = false

@@ -47,6 +47,13 @@
   some open **research** (`ResearchDef.needs_contract`: Pipes after the bakery order, Wet milling after
   corn meal, Roads after the pig-feed bran, Railways after "Nothing goes to waste"). Save format 24; older
   saves load with their first N contracts done. Tutorial updated. 4 new tests.
+- Money and research points (M8, Blake's design): contracts pay **money** and **research points (RP)**
+  (`reward_money`, `reward_points`). Every building has a **price** (belt $2 … locomotive $600); placing it
+  spends money and removing it refunds it in full. New games start with $250. A **Market stall** (Storage
+  tab, $50) sells whatever it's given (by hand or belt + chute) at each item's `value`: the backup income.
+  Research can be **bought with RP** (`ResearchDef.points`) or done with labs as before. Money and RP show
+  top right; toolbar buttons show prices. Save format 25; older saves get the starting money plus what
+  their finished contracts paid. 7 new tests.
 
 ## 2026-12-01 (evening session)
 

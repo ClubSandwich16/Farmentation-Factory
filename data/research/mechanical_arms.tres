@@ -26,6 +26,7 @@ display_name = "Mechanical arms"
 description = "Inserters: swinging arms that pick finished goods off belts and out of machines and chests. For packing and loading final products."
 prerequisites = Array[Resource]([ExtResource("5_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 40
 time = 60.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("6_r")])
 unlocks_recipes = Array[ExtResource("91_rd")]([])

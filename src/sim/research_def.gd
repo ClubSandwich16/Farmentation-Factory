@@ -16,6 +16,8 @@ extends Resource
 @export var cost: Array[ItemAmount] = []
 ## Lab-seconds of work for the whole technology (split over the items).
 @export var time: float = 30.0
+## Research points to buy it outright (0 = labs only).
+@export var points: int = 0
 ## A contract that must be finished before this can be researched (ContractDef).
 @export var needs_contract: Resource
 @export var unlocks_buildings: Array[BuildingDef] = []

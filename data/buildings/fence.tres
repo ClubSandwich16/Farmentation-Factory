@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"fence"
 display_name = "Fence"
+price = 1
 rotatable = false
 color = Color(0.55, 0.42, 0.28, 1)
 category = &"defense"

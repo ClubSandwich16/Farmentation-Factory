@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"pipe"
 display_name = "Pipe"
+price = 3
 size = Vector2i(1, 1)
 rotatable = false
 color = Color(0.55, 0.58, 0.62, 1)

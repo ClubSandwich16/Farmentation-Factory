@@ -28,5 +28,7 @@ id = &"first_starch"
 title = "The first wet mill"
 description = "A laundry and a feed mill both want what corn really holds: starch for one, gluten meal for the other."
 requirements = Array[ExtResource("1_ia")]([SubResource("req_starch"), SubResource("req_gm")])
+reward_money = 800
+reward_points = 40
 rewards = Array[ExtResource("1_ia")]([SubResource("rew_corn")])
 prerequisites = Array[Resource]([ExtResource("90_pre0")])

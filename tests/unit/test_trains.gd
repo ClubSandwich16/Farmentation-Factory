@@ -13,6 +13,7 @@ func before_all() -> void:
 func before_each() -> void:
 	w = World.new(data, 42)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 
 
 func _line(from: Vector2i, to: Vector2i) -> void:

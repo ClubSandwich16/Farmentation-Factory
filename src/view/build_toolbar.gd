@@ -108,12 +108,12 @@ func set_tab(i: int) -> void:
 	controller.quick_list = _defs
 	for k in _defs.size():
 		var def := _defs[k]
-		var b := _make_button("%d  %s" % [k + 1, def.display_name], Vector2(120, 40))
+		var b := _make_button("%d  %s  $%d" % [k + 1, def.display_name, def.price], Vector2(120, 40))
 		b.icon = _swatch(def.color)
-		var tip := PackedStringArray(["%s (%dx%d)" % [def.display_name, def.size.x, def.size.y]])
+		var tip := PackedStringArray(["%s (%dx%d)  ·  costs $%d (refunded when removed)" % [def.display_name, def.size.x, def.size.y, def.price]])
 		if research and not research.is_building_unlocked(def):
 			b.modulate = Color(1, 1, 1, 0.4)
-			b.text = "%d  🔒 %s" % [k + 1, def.display_name]
+			b.text = "%d  🔒 %s  $%d" % [k + 1, def.display_name, def.price]
 			tip.append("Needs research: %s (T)" % research.gate_of_building(def).display_name)
 		for r in _data.recipes_for(def):
 			tip.append(r.describe())

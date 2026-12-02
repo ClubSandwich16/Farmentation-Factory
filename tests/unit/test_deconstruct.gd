@@ -7,6 +7,7 @@ var w: World
 func before_each() -> void:
 	w = World.new(null, 1)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 
 
 func test_removing_a_belt_returns_its_items():

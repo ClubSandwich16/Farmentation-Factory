@@ -76,6 +76,15 @@ func is_available(r: ResearchDef) -> bool:
 	return true
 
 
+## Buys `r` outright with research points from `economy`. Returns false if
+## it isn't available, can't be bought with points, or there aren't enough.
+func buy(r: ResearchDef, economy: Economy) -> bool:
+	if not is_available(r) or r.points <= 0 or not economy.spend_points(r.points):
+		return false
+	_finish(r)
+	return true
+
+
 ## Starts researching `r` (null stops). Returns false if it isn't available.
 func set_current(r: ResearchDef) -> bool:
 	if r != null and not is_available(r):
@@ -173,11 +182,16 @@ func _work(lab: PlacedBuilding) -> void:
 	for a in r.cost:
 		if remaining(r, a.item) > 0:
 			return
+	_finish(r)
+
+
+func _finish(r: ResearchDef) -> void:
 	done[r.id] = true
 	used.erase(r.id)
-	current = null
+	if current == r:
+		current = null
+		current_changed.emit(null)
 	researched.emit(r)
-	current_changed.emit(null)
 
 
 func _mark_labs_dirty() -> void:

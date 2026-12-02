@@ -33,7 +33,8 @@ Controls so far:
 | Feed a machine or chest by hand | Click it, then drag stacks between its slots and your inventory (Shift+click moves a whole stack) |
 | Title screen | Shown at start: Continue, New game (seed + difficulty), Settings, Quit; F1 → Main menu to return |
 | Settings (difficulty, volume, main menu, quit) | F1, or the ⚙ Settings button under the map |
-| Research | T opens the research panel; build Labs (Production) and feed them the items it needs |
+| Money and research points | Shown top right. Contracts pay both; a Market stall (Storage tab) sells goods for money. Buildings cost money (refunded when removed) |
+| Research | T: buy a technology with research points, or pick one and feed Labs (Production) the items it needs |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |

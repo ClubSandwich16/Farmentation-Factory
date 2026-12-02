@@ -6,6 +6,7 @@
 script = ExtResource("1_rywm6")
 id = &"belt"
 display_name = "Belt"
+price = 2
 color = Color(0.24, 0.25, 0.27, 1)
 category = &"logistics"
 look = &"belt"

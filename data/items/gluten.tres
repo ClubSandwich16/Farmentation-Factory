@@ -6,5 +6,6 @@
 script = ExtResource("1_item")
 id = &"gluten"
 display_name = "Gluten"
+value = 4
 color = Color(0.92, 0.78, 0.22, 1)
 icon = &"blob"

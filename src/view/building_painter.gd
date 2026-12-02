@@ -171,6 +171,15 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 3.0)
 				ci.draw_line(c, c + d * short * 0.22, dark, 2.0)
 			draw_chevron(ci, c + fwd * short * 0.3, facing, dark, 4.0)
+		&"stall":
+			# A striped awning over a counter of goods.
+			var aw := Rect2(body.position + Vector2(3, 3), Vector2(body.size.x - 6, body.size.y * 0.4))
+			var stripes := 6
+			for k in stripes:
+				var sw := aw.size.x / stripes
+				ci.draw_rect(Rect2(aw.position + Vector2(k * sw, 0), Vector2(sw, aw.size.y)), (Color(0.85, 0.3, 0.25) if k % 2 == 0 else Color(0.95, 0.92, 0.85)) * tint)
+			for k in 3:
+				ci.draw_circle(Vector2(body.position.x + body.size.x * (0.25 + 0.25 * k), body.end.y - body.size.y * 0.25), short * 0.08, light)
 		&"chute":
 			# A funnel narrowing toward the front (where it drops items).
 			var sd3 := Vector2(-fwd.y, fwd.x)

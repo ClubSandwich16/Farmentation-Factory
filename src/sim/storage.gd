@@ -17,6 +17,8 @@ static func accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 			if a.item == item:
 				return b.machine.input.count(item) < a.amount * 2 and b.machine.input.space_for(item) > 0
 		return false
+	if b.def.market:
+		return item.value > 0 and b.inventory.space_for(item) > 0
 	if b.def.contract_board or b.def.lab:
 		# Only what the contract or research still needs, counting what's waiting.
 		return b.inventory.count(item) < b.wanted.get(item.id, 0) and b.inventory.space_for(item) > 0
@@ -117,6 +119,8 @@ static func hand_accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 	if b.machine:
 		return b.machine.recipe != null and b.machine.recipe.inputs.any(
 				func(a: ItemAmount) -> bool: return a.item == item)
+	if b.def.market:
+		return item.value > 0
 	if b.def.contract_board or b.def.lab:
 		return b.inventory != null and b.wanted.get(item.id, 0) > b.inventory.count(item)
 	if b.def.field_tool == &"seed_drill":
@@ -156,7 +160,7 @@ static func inventory_of(b: PlacedBuilding, role: StringName) -> Inventory:
 ## Takes up to `n` of `item` out of `b`'s `role` inventory into `into` by
 ## hand. Contract boards keep what they're given. Returns how many moved.
 static func move_out(b: PlacedBuilding, role: StringName, item: ItemDef, n: int, into: Inventory) -> int:
-	if b.def.contract_board:
+	if b.def.contract_board or b.def.market:
 		return 0
 	var inv := inventory_of(b, role)
 	if inv == null or item == null:

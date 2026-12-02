@@ -6,5 +6,6 @@
 script = ExtResource("1_qoeom")
 id = &"corn_meal"
 display_name = "Corn meal"
+value = 3
 color = Color(0.95, 0.85, 0.5, 1)
 icon = &"sack"

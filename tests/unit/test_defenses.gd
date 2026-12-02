@@ -13,6 +13,7 @@ func before_all() -> void:
 func before_each() -> void:
 	w = World.new(data, 42)
 	w.research.unlock_everything()
+	w.economy.money = 1_000_000
 	corn = data.crops[0] if data.crops[0].id == &"corn" else data.crops[1]
 
 

@@ -27,6 +27,7 @@ display_name = "Roads and trucks"
 description = "Roads, truck stops and trucks that carry goods between them."
 prerequisites = Array[Resource]([])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 15
 time = 30.0
 needs_contract = ExtResource("95_gate")
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("5_r"), ExtResource("6_r")])

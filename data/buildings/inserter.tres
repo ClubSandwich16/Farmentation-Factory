@@ -6,6 +6,7 @@
 script = ExtResource("1_s54bw")
 id = &"inserter"
 display_name = "Inserter"
+price = 25
 color = Color(0.86, 0.66, 0.22, 1)
 category = &"logistics"
 look = &"inserter"

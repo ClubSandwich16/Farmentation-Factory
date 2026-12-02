@@ -6,5 +6,6 @@
 script = ExtResource("1_2i6lc")
 id = &"flour"
 display_name = "Flour"
+value = 3
 color = Color(0.96, 0.94, 0.88, 1)
 icon = &"sack"

@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 24
+const FORMAT_VERSION := 25
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -79,6 +79,7 @@ static func to_dict(world: World) -> Dictionary:
 		"research": _research_to_data(world.research),
 		"threats": _threats_to_data(world),
 		"contracts": _contracts_to_data(world.contracts),
+		"economy": {"money": world.economy.money, "points": world.economy.points, "market": world.markets.earned},
 		"tutorial": {"step": world.tutorial.index, "active": world.tutorial.active},
 		"harvested": world.crops.harvested,
 	}
@@ -229,6 +230,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				b.phase = 3  # Lost its item: swing back empty.
 	lost_stacks += lost_stacks_pockets
 	_load_contracts(world, d.get("contracts"))
+	_load_economy(world, d.get("economy"))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
@@ -319,6 +321,10 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		24:
+			# Format 25 added money and research points. The loader gives older
+			# worlds the starting money plus what their finished contracts paid.
+			pass
 		23:
 			# Format 24 made contracts a tree: {"finished", "progress", "chosen"}.
 			# The loader still reads the old {"done", "delivered"} (first N done).
@@ -522,6 +528,24 @@ static func _load_contracts(world: World, raw: Variant) -> void:
 			prog[String(world.data.contracts[n].id)] = dl
 		cs.restore(fin, prog, world.data.contracts[n].id if n < world.data.contracts.size() else &"")
 	cs.apply_upgrades(world.player, world.gathering)
+
+
+static func _load_economy(world: World, raw: Variant) -> void:
+	var e := world.economy
+	e.money = world.data.starting_money
+	e.points = 0
+	world.markets.earned = 0
+	if raw is Dictionary:
+		e.money = maxi(0, _as_int(raw.get("money"), e.money))
+		e.points = maxi(0, _as_int(raw.get("points"), 0))
+		world.markets.earned = maxi(0, _as_int(raw.get("market"), 0))
+	else:
+		# Before format 25 there was no money: pay out what finished contracts would have.
+		for c in world.data.contracts:
+			if world.contracts.finished.has(c.id):
+				e.money += c.reward_money
+				e.points += c.reward_points
+	e.changed.emit()
 
 
 ## Research: finished technologies, the current one, and items used so far.

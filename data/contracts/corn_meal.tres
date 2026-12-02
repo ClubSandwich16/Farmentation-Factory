@@ -28,5 +28,7 @@ id = &"corn_meal"
 title = "Corn meal"
 description = "Mill corn for porridge season."
 requirements = Array[ExtResource("1_ey3tw")]([SubResource("Resource_eaj5k")])
+reward_money = 300
+reward_points = 20
 rewards = Array[ExtResource("1_ey3tw")]([SubResource("Resource_hhd6s"), SubResource("Resource_w18bi")])
 prerequisites = Array[Resource]([ExtResource("90_pre0")])

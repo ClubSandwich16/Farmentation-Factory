@@ -6,6 +6,7 @@
 script = ExtResource("1_q4bn1")
 id = &"kiln"
 display_name = "Kiln"
+price = 60
 size = Vector2i(2, 2)
 color = Color(0.7, 0.4, 0.3, 1)
 category = &"production"

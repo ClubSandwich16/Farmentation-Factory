@@ -6,6 +6,7 @@
 script = ExtResource("1_32m10")
 id = &"chest"
 display_name = "Wooden chest"
+price = 10
 rotatable = false
 color = Color(0.62, 0.45, 0.28, 1)
 category = &"storage"

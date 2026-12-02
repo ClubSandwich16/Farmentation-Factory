@@ -6,6 +6,7 @@
 script = ExtResource("1_kfh14")
 id = &"hand_mill"
 display_name = "Hand mill"
+price = 30
 size = Vector2i(2, 2)
 color = Color(0.58, 0.58, 0.55, 1)
 category = &"production"

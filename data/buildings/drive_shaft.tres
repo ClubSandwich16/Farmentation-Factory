@@ -6,6 +6,7 @@
 script = ExtResource("1_bdef")
 id = &"drive_shaft"
 display_name = "Drive shaft"
+price = 3
 size = Vector2i(1, 1)
 rotatable = false
 color = Color(0.62, 0.48, 0.30, 1)
