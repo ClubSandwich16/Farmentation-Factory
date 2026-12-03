@@ -123,7 +123,7 @@ func is_fluid() -> bool:
 ## sent here hand their cargo to that town's open truck contract. No trucks
 ## are based here and it stores nothing itself. Placed by TownSystem.
 @export var freight_depot: bool = false
-## False for buildings the world places itself (town depots): not on the
+## False for buildings the world places itself (town depots and goods yards): not on the
 ## toolbar, and the player can't build or remove them.
 @export var player_built: bool = true
 
@@ -139,6 +139,10 @@ func is_fluid() -> bool:
 ## A train station: stands beside rail; trains with it in their schedule stop
 ## with their head on the rail next to it.
 @export var train_station: bool = false
+## A goods yard: a train station in a town where the buyer collects. Trains
+## stopping here hand the buyer whatever that town's open train contract
+## still needs. Placed by TownSystem, with a loop of track around it.
+@export var goods_yard: bool = false
 
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).

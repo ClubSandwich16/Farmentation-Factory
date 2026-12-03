@@ -123,6 +123,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	trucks.contracts = contracts
 	towns = TownSystem.new(data, buildings, terrain, fields, contracts)
 	trucks.towns = towns
+	trains.contracts = contracts
+	trains.towns = towns
 	add_system(towns)
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)

@@ -1,17 +1,22 @@
 class_name TownSystem
 extends SimSystem
-## Towns: the places that buy by truck (TownDef). A town appears when one of
-## its contracts opens or is done: its freight depot is placed on buildable
-## land about `distance` tiles from the farm, in a direction picked from the
-## world seed (the same seed always puts it in the same place). A depot
+## Towns: the places that buy by truck or train (TownDef). A town appears when
+## one of its contracts opens or is done. It gets a terminal for each way its
+## contracts ship: a freight depot for trucks, a goods yard for trains. The
+## first is placed on buildable land about `distance` tiles from the farm, in a
+## direction picked from the world seed (the same seed always puts it in the
+## same place); a second stands near the first. A goods yard comes with a loop
+## of track around it, so trains can come in, stop and turn back. A terminal
 ## belongs to its town through its setting (the town id); the player can't
-## build or remove depots.
+## build or remove terminals.
 
 ## Emitted when a town's depot is placed, with that town.
 signal town_appeared(town: TownDef)
 
 ## How far (in tiles) the site search may stray from the ideal spot.
 const SEARCH := 24
+## Which building each delivery route needs in a town.
+const TERMINALS: Dictionary[StringName, StringName] = {&"truck": &"freight_depot", &"train": &"goods_yard"}
 ## Ticks between checks for towns to reveal.
 const CHECK_EVERY := 30
 
@@ -38,15 +43,50 @@ func town(id: StringName) -> TownDef:
 	return null
 
 
-## The town a freight depot belongs to, or null.
-func town_of(depot: PlacedBuilding) -> TownDef:
-	return town(depot.setting) if depot and depot.def.freight_depot else null
+## True if `b` is a town terminal (a freight depot or a goods yard).
+static func is_terminal(b: PlacedBuilding) -> bool:
+	return b != null and (b.def.freight_depot or b.def.goods_yard)
 
 
-## The depot standing in `t`, or null if the town hasn't appeared yet.
+## The town a freight depot or goods yard belongs to, or null.
+func town_of(terminal: PlacedBuilding) -> TownDef:
+	return town(terminal.setting) if is_terminal(terminal) else null
+
+
+## The depot standing in `t`, or null if it has none (yet).
 func depot_of(t: TownDef) -> PlacedBuilding:
+	return _terminal(t, &"freight_depot")
+
+
+## The goods yard standing in `t`, or null if it has none (yet).
+func yard_of(t: TownDef) -> PlacedBuilding:
+	return _terminal(t, &"goods_yard")
+
+
+## Where `t` is on the map: its depot, else its goods yard; null if it hasn't
+## appeared yet.
+func anchor_of(t: TownDef) -> PlacedBuilding:
+	var d := depot_of(t)
+	return d if d else yard_of(t)
+
+
+## What the town's buyers are reached by, in words ("freight depot", "goods yard").
+func terminal_word(t: TownDef) -> String:
+	return "freight depot" if routes_of(t).has(&"truck") else "goods yard"
+
+
+## The routes `t`'s contracts ship by (&"truck", &"train"), in data order.
+func routes_of(t: TownDef) -> Array[StringName]:
+	var out: Array[StringName] = []
+	for c in _data.contracts:
+		if c.town == t and TERMINALS.has(c.route) and not out.has(c.route):
+			out.append(c.route)
+	return out
+
+
+func _terminal(t: TownDef, building: StringName) -> PlacedBuilding:
 	for b: PlacedBuilding in _grid.buildings.values():
-		if b.def.freight_depot and b.setting == t.id:
+		if b.def.id == building and b.setting == t.id:
 			return b
 	return null
 
@@ -59,12 +99,13 @@ func is_revealed(t: TownDef) -> bool:
 	return false
 
 
-## Where `t`'s depot goes: the buildable spot nearest the ideal one (its
-## distance from the farm, at an angle from the seed), or null if none is
-## found nearby.
-func find_site(t: TownDef) -> Variant:
-	var def := depot_def()
-	var ideal := ideal_tile(t)
+## Where a terminal of `def` (default: a freight depot) goes in `t`: the
+## buildable spot nearest `near` (default: the ideal spot, its distance from
+## the farm at an angle from the seed), or null if none is found nearby.
+func find_site(t: TownDef, def: BuildingDef = null, near: Variant = null) -> Variant:
+	if def == null:
+		def = depot_def()
+	var ideal: Vector2i = near if near != null else ideal_tile(t)
 	for r in SEARCH + 1:
 		for dy in range(-r, r + 1):
 			for dx in range(-r, r + 1):
@@ -88,25 +129,58 @@ func depot_def() -> BuildingDef:
 	return _data.building(&"freight_depot")
 
 
-## Places the depot of every town that should have appeared but hasn't.
+## Places the terminals of every town that should have appeared but hasn't.
 func ensure() -> void:
 	for t in _data.towns:
-		if depot_of(t) != null or not is_revealed(t):
+		if not is_revealed(t):
 			continue
-		var site: Variant = find_site(t)
-		if site == null:
-			continue
-		var b := _grid.place(depot_def(), site, Facing.NORTH)
-		if b:
+		var was_there := anchor_of(t) != null
+		for route in routes_of(t):
+			var id: StringName = TERMINALS[route]
+			if _terminal(t, id) != null:
+				continue
+			var def := _data.building(id)
+			var anchor := anchor_of(t)
+			# A second terminal stands a little way off the first.
+			var near: Variant = anchor.origin + Vector2i(0, 7) if anchor else null
+			var site: Variant = find_site(t, def, near)
+			if site == null:
+				continue
+			var b := _grid.place(def, site, Facing.NORTH)
+			if b == null:
+				continue
 			_grid.set_setting(b, t.id)
+			if def.goods_yard:
+				_lay_loop(b)
+		if not was_there and anchor_of(t) != null:
 			town_appeared.emit(t)
 
 
-## Removes freight depots that belong to no town. Returns how many went.
+## The rail tiles of the loop around a goods yard: a ring one tile out from
+## its footprint, so a train can run round the yard and leave the way it came.
+static func loop_tiles(yard: PlacedBuilding) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var sz := yard.size()
+	for y in range(-1, sz.y + 1):
+		for x in range(-1, sz.x + 1):
+			if x == -1 or y == -1 or x == sz.x or y == sz.y:
+				out.append(yard.origin + Vector2i(x, y))
+	return out
+
+
+## Lays the loop of track around a goods yard.
+func _lay_loop(yard: PlacedBuilding) -> void:
+	var rail := _data.building(&"rail")
+	for tile in loop_tiles(yard):
+		if _grid.building_at(tile) == null:
+			_grid.place(rail, tile, Facing.NORTH)
+
+
+## Removes freight depots and goods yards that belong to no town. Returns how many went.
 func remove_orphans() -> int:
 	var n := 0
 	for b: PlacedBuilding in _grid.buildings.values().duplicate():
-		if b.def.freight_depot and town(b.setting) == null:
+		if is_terminal(b) and town(b.setting) == null:
 			_grid.remove_at(b.origin)
 			n += 1
 	return n
@@ -127,13 +201,15 @@ func tick(world: World) -> void:
 		ensure()
 
 
-## A 2x2 depot fits at `at` with land around it for a road.
+## A terminal fits at `at` with land around it: one tile for a depot's road,
+## two for a goods yard's loop of track and a way in to it.
 func _site_ok(def: BuildingDef, at: Vector2i) -> bool:
 	if not _grid.can_place(def, at, Facing.NORTH):
 		return false
-	for y in range(-1, def.size.y + 1):
-		for x in range(-1, def.size.x + 1):
+	var m := 2 if def.goods_yard else 1
+	for y in range(-m, def.size.y + m):
+		for x in range(-m, def.size.x + m):
 			var t := at + Vector2i(x, y)
-			if not _terrain.can_build(t) or _fields.has(t):
+			if not _terrain.can_build(t) or _fields.has(t) or _grid.building_at(t) != null:
 				return false
 	return true

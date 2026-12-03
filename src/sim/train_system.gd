@@ -23,6 +23,11 @@ extends SimSystem
 ## Wagons carry cargo. Each wagon has a PlacedBuilding (not on the grid) that
 ## holds its inventory, so inserters load and unload it like a chest while
 ## the train stands still.
+##
+## Goods yards (in towns, see TownSystem) are stations where a buyer collects:
+## while a train stands there, the buyer takes from its wagons whatever that
+## town's open train contract still needs (ContractSystem.target_for), and the
+## train leaves once there is nothing more it wants, whatever its wait rule.
 
 ## Emitted when trains are added, removed or coupled.
 signal trains_changed
@@ -49,6 +54,8 @@ const WAIT_NAMES: Array[String] = ["until full", "until empty", "until idle 5 s"
 const IDLE_SECONDS := 5.0
 ## Times a TIME wait can be set to, cycled in the panel.
 const WAIT_TIMES: Array[int] = [5, 10, 30, 60]
+## Ticks between items the buyer at a goods yard takes off a train.
+const UNLOAD_EVERY := 3
 
 
 ## One line of a schedule.
@@ -121,6 +128,10 @@ class Train:
 
 
 var trains: Array[Train] = []
+## Where goods yard deliveries go (set by World).
+var contracts: ContractSystem
+## Towns, for naming goods yards (set by World).
+var towns: TownSystem
 
 var _grid: BuildingGrid
 var _rails: RailSystem
@@ -258,9 +269,14 @@ func stations() -> Array[PlacedBuilding]:
 	return out
 
 
-## A station's name ("Station 2"), numbered in build order.
+## A station's name: "Station 2" (numbered in build order, goods yards left
+## out), or "Kingsport goods yard".
 func station_name(st: PlacedBuilding) -> String:
-	return "Station %d" % (stations().find(st) + 1)
+	if st.def.goods_yard:
+		var town := towns.town_of(st) if towns else null
+		return "%s goods yard" % town.display_name if town else "Goods yard"
+	var own := stations().filter(func(b: PlacedBuilding) -> bool: return not b.def.goods_yard)
+	return "Station %d" % (own.find(st) + 1)
 
 
 ## The station building for a schedule line, or null if it was removed.
@@ -269,14 +285,48 @@ func station_of(stop: Stop) -> PlacedBuilding:
 	return b if b and b.def.train_station else null
 
 
-## The rail tile a station serves: the first rail beside it (north, east,
-## south, west), or null.
+## The rail tile a station serves: the first rail beside it (for each of its
+## tiles in turn: north, east, south, west), or null.
 func station_rail(st: PlacedBuilding) -> Variant:
-	for f in 4:
-		var t := st.origin + Facing.to_vector(f)
-		if _rails.is_rail(t):
-			return t
+	var own := st.tiles()
+	for tile in own:
+		for f in 4:
+			var t := tile + Facing.to_vector(f)
+			if not own.has(t) and _rails.is_rail(t):
+				return t
 	return null
+
+
+## The contract whose buyer collects at goods yard `yard`, or null.
+func buyer_at(yard: PlacedBuilding) -> ContractDef:
+	if contracts == null or yard == null or not yard.def.goods_yard:
+		return null
+	return contracts.target_for(&"train", yard.setting)
+
+
+## The goods yard train `t` is standing at, or null.
+func yard_at(t: Train) -> PlacedBuilding:
+	if not t.waiting or t.schedule.is_empty():
+		return null
+	var st := station_of(t.schedule[t.current])
+	return st if st and st.def.goods_yard else null
+
+
+## Hands the buyer at `yard` one item from `t`'s wagons that its contract
+## still needs. Returns false if there was nothing it wanted.
+func _unload_one(t: Train, yard: PlacedBuilding) -> bool:
+	var c := buyer_at(yard)
+	if c == null:
+		return false
+	for car in t.cars:
+		if car.cargo == null:
+			continue
+		for pair: Array in car.cargo.inventory.summary():
+			if contracts.still_needed(pair[0], c) > 0:
+				car.cargo.inventory.remove(pair[0], 1)
+				contracts.deliver(pair[0], 1, &"train", yard.setting)
+				return true
+	return false
 
 
 ## Adds `st` to the end of a train's schedule.
@@ -319,6 +369,8 @@ func status(t: Train) -> String:
 	var st := station_of(t.schedule[t.current])
 	var name := station_name(st) if st else "a removed station"
 	if t.waiting:
+		if st and st.def.goods_yard:
+			return "At %s, the buyer is unloading" % name
 		return "At %s, waiting %s" % [name, t.schedule[t.current].wait_text()]
 	if t.no_path:
 		return "No way along the track to %s" % name
@@ -340,6 +392,12 @@ func _run_schedule(t: Train, now: int) -> void:
 	if t.waiting:
 		t.speed = 0.0
 		t.wait_ticks += 1
+		var yard := yard_at(t)
+		if yard:
+			# The buyer unloads; the train leaves once it wants nothing more.
+			if t.wait_ticks % UNLOAD_EVERY == 0 and not _unload_one(t, yard) and t.wait_ticks > 30:
+				skip_stop(t)
+			return
 		var total := t.cargo_total()
 		t.idle_ticks = 0 if total != t.last_cargo else t.idle_ticks + 1
 		t.last_cargo = total

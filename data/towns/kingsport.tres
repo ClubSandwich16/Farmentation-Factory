@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TownDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/town_def.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")
+id = &"kingsport"
+display_name = "Kingsport"
+description = "A harbour town on the coast. Cattle boats and feed merchants buy by the trainload."
+distance = 170

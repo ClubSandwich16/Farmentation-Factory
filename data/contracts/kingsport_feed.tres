@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/gluten_feed.tres" id="2_gf"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="3_st"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="4_corn"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/towns/kingsport.tres" id="6_town"]
+[ext_resource type="Resource" path="res://data/contracts/feed_and_oil.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req_gf"]
+script = ExtResource("1_ia")
+item = ExtResource("2_gf")
+amount = 200
+
+[sub_resource type="Resource" id="req_st"]
+script = ExtResource("1_ia")
+item = ExtResource("3_st")
+amount = 100
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("4_corn")
+amount = 80
+
+[resource]
+script = ExtResource("5_cd")
+id = &"kingsport_feed"
+title = "Feed for the cattle boats"
+description = "Kingsport's feed merchants load the cattle boats with gluten feed, and its laundries want starch. Far too far for trucks: lay rail to the goods yard."
+requirements = Array[ExtResource("1_ia")]([SubResource("req_gf"), SubResource("req_st")])
+reward_money = 3000
+reward_points = 120
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])
+upgrade = &"reach"
+route = &"train"
+town = ExtResource("6_town")

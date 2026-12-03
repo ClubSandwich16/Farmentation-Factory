@@ -5,7 +5,8 @@ extends SimSystem
 ## (`set_active`), or the first open one is used. Local contracts take items
 ## straight from the farmer's pockets (contracts map, C) or through a contract
 ## board (belts and chutes feed it like a chest). Truck contracts take only
-## what trucks unload at a freight depot, so one can fill in the background
+## what trucks unload at a freight depot, and train contracts only what trains
+## unload at a goods yard, so one can fill in the background
 ## while you work on a local one (see `target_for`). Finishing a contract gives
 ## its rewards, its farmer upgrade, and opens what it unlocks.
 
@@ -123,7 +124,8 @@ func _ships(c: ContractDef, route: StringName, town: StringName) -> bool:
 
 
 ## Delivers up to `n` of `item` arriving by `route` (&"local": pockets or a
-## board; &"truck": a town's freight depot, named by `town`) to the contract
+## board; &"truck": a town's freight depot; &"train": a town's goods yard; the
+## town named by `town`) to the contract
 ## taking it (see `target_for`). Returns how many it took.
 func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringName = &"") -> int:
 	var c := target_for(route, town)
@@ -140,7 +142,7 @@ func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringNa
 
 
 ## Hands over whatever the active contract needs from `inv` (the pockets).
-## Returns how many items went (none for a contract that ships by truck).
+## Returns how many items went (none for a contract that ships by truck or train).
 func deliver_from(inv: Inventory) -> int:
 	var c := active()
 	if c == null or c.route != &"local":

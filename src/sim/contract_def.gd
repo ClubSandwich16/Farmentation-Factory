@@ -21,11 +21,13 @@ extends Resource
 ## (+20% walking), &"craft" (+50% hand crafting), &"gather" (+50% gathering),
 ## &"pockets" (+10 inventory slots).
 @export var upgrade: StringName = &""
-## How the goods must arrive: &"local" (from your pockets or a contract board)
-## or &"truck" (unloaded by a truck at a freight depot). Trains, ships and
-## planes come later.
+## How the goods must arrive: &"local" (from your pockets or a contract board),
+## &"truck" (unloaded by a truck at a town's freight depot) or &"train"
+## (unloaded from a train standing at a town's goods yard). Ships and planes
+## come later.
 @export var route: StringName = &"local"
-## Where a truck contract's buyer is (TownDef): its freight depot stands there.
+## Where a truck or train contract's buyer is (TownDef): its freight depot or
+## goods yard stands there.
 @export var town: Resource
 
 
@@ -50,4 +52,6 @@ func route_text() -> String:
 	match route:
 		&"truck":
 			return "By truck to %s's freight depot" % (town as TownDef).display_name if town else "By truck"
+		&"train":
+			return "By train to %s's goods yard" % (town as TownDef).display_name if town else "By train"
 	return "By hand or a contract board"
