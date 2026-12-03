@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-03 (night: contract deliveries by train)
+
+- Contracts can now ship by **train** (`ContractDef.route = &"train"`). A train contract takes only what
+  trains bring to its town's **goods yard**; it fills in the background like a truck contract.
+- **Goods yard** (`BuildingDef.goods_yard`, `data/buildings/goods_yard.tres`): a 2x2 train station in a
+  town, placed by the game (not on the toolbar, can't be removed). It comes with a **loop of track** round
+  it, so a train can come in, stop and turn back (trains never reverse). Put it in a train's schedule
+  like any station: while the train stands there, the buyer takes whatever the town's open train
+  contract still needs from the wagons, about 20 items a second, and the train heads on when there's
+  nothing more it wants, whatever its wait rule (`TrainSystem.yard_at`, `buyer_at`). Its schedule line
+  reads "Leaves when unloaded".
+- Towns get a terminal for each way their contracts ship (`TownSystem.routes_of`): a freight depot for
+  trucks, a goods yard for trains, the second one near the first. Views find a town by
+  `TownSystem.anchor_of` (depot, else yard). Stations with a 2x2 footprint find rail beside any of
+  their tiles. Goods yards are named after their town and don't take a station number.
+- New far town **Kingsport** (about 170 tiles out, a harbour town) and its train contract **Feed for the
+  cattle boats**: 200 gluten feed and 100 starch, after Nothing goes to waste (which also opens
+  Railways). Pays $3,000 and 120 RP, 80 corn, and Longer reach. Train contracts have a wagon icon on the
+  contracts map. Pillar of the village now needs all 11 contracts.
+- No save format change: the yard is placed when you load a save where Kingsport's contract is open.
+- 9 new tests (366 total).
+
 ## 2026-12-02 (towns: contract destinations on the map)
 
 - Blake: contract destinations should be places out on the map. **Towns** (`TownDef`, `data/towns/`):

@@ -39,7 +39,7 @@ Controls so far:
 | Soil overlay (off / fertility / moisture) | O |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
-| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute |
+| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
@@ -76,7 +76,7 @@ Or in the editor: open the **GUT** panel at the bottom and press **Run All**.
 | --- | --- |
 | `src/sim/` | Game rules and data, no rendering |
 | `src/view/` | Nodes that draw the simulation and handle input |
-| `data/` | Game content as `.tres` resources: items, recipes, buildings, crops, contracts, deposits |
+| `data/` | Game content as `.tres` resources: items, recipes, buildings, crops, contracts, towns, deposits |
 | `scenes/` | Godot scenes |
 | `tests/unit/` | GUT unit tests |
 | `addons/gut/` | Test framework (third party, MIT) |
