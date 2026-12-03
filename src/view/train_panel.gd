@@ -147,6 +147,10 @@ func _rebuild() -> void:
 		wait.text = "Wait " + stop.wait_text()
 		wait.tooltip_text = "Click to change how long the train waits here"
 		wait.pressed.connect(_cycle_wait.bind(stop))
+		if st and st.def.goods_yard:
+			wait.text = "Leaves when unloaded"
+			wait.tooltip_text = "The buyer takes what its contract needs; then the train heads on"
+			wait.disabled = true
 		row.add_child(wait)
 		var del := Button.new()
 		del.focus_mode = Control.FOCUS_NONE

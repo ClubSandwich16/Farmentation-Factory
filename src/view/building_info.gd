@@ -83,6 +83,9 @@ func _process(_delta: float) -> void:
 		else:
 			lines.append("Splits the track into blocks: one train per block")
 		lines.append("Track is split into %d block(s)" % _world.rails.block_count())
+	elif b.def.goods_yard:
+		lines[0] = _world.trains.station_name(b)
+		lines.append_array(_yard_lines(b))
 	elif b.def.train_station:
 		lines[0] = _world.trains.station_name(b)
 		if _world.trains.station_rail(b) == null:
@@ -252,3 +255,22 @@ static func power_line(world: World, b: PlacedBuilding) -> String:
 	if net == null or net.supply <= 0.0:
 		return "Needs turning: hold G next to it, or join it to a water wheel with drive shafts"
 	return "Water power: %d%% speed (%s given, %s wanted)" % [roundi(f * 100), str(snappedf(net.supply, 0.1)), str(snappedf(maxf(net.demand, b.def.power_use), 0.1))]
+
+
+## Lines for a town's goods yard: who buys there and how far along they are.
+func _yard_lines(yard: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var town := _world.towns.town_of(yard)
+	if town:
+		out.append(town.description)
+	var c := _world.trains.buyer_at(yard)
+	if c == null:
+		out.append("No open train contract here right now")
+	else:
+		out.append("Buyer collecting: %s" % c.title)
+		for a in c.requirements:
+			var left := _world.contracts.still_needed(a.item, c)
+			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
+	out.append("Lay rail from your farm to the loop round the yard, then put")
+	out.append("this yard in a train's schedule: the buyer unloads what it wants")
+	return out

@@ -52,6 +52,8 @@ func _draw() -> void:
 	# Station names above their signs.
 	var font := ThemeDB.fallback_font
 	for st in trains.stations():
+		if st.def.goods_yard:
+			continue  # The town's name is shown there (TownView).
 		var p := TileGrid.tile_center(st.origin) - Vector2(0, ts * 0.62)
 		var text := trains.station_name(st)
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x

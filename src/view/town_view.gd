@@ -1,7 +1,7 @@
 class_name TownView
 extends Node2D
-## Draws the towns around their freight depots: a few cottages and the
-## town's name. Purely looks: the cottages stand on free land around the depot
+## Draws the towns around their freight depot or goods yard: a few cottages
+## and the town's name. Purely looks: the cottages stand on free land around it
 ## and step aside if you build there.
 
 ## Where cottages stand, in tiles from the depot's origin (outside the ring
@@ -29,7 +29,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	var ts := float(TileGrid.TILE_SIZE)
 	for t in _world.data.towns:
-		var depot := _world.towns.depot_of(t)
+		var depot := _world.towns.anchor_of(t)
 		if depot == null:
 			continue
 		for i in HOUSES.size():
@@ -37,7 +37,8 @@ func _draw() -> void:
 			if _world.buildings.building_at(tile) != null or not _world.terrain.can_build(tile) or _world.fields.has(tile):
 				continue
 			_cottage(TileGrid.tile_to_world(tile), ts, i)
-		var top := TileGrid.tile_to_world(depot.origin) + Vector2(ts, -10)
+		# Above the depot, or above the loop of track round a goods yard.
+		var top := TileGrid.tile_to_world(depot.origin) + Vector2(ts, -10 - (ts if depot.def.goods_yard else 0.0))
 		var text := t.display_name
 		var w := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
 		draw_rect(Rect2(top - Vector2(w * 0.5 + 6, 18), Vector2(w + 12, 22)), Color(0, 0, 0, 0.45))

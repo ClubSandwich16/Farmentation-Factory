@@ -278,6 +278,17 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var pole := c + Vector2(short * 0.26, short * 0.26)
 			ci.draw_line(pole, pole - Vector2(0, short * 0.52), dark, 2.5)
 			ci.draw_colored_polygon(PackedVector2Array([pole - Vector2(0, short * 0.52), pole - Vector2(-short * 0.2, short * 0.44), pole - Vector2(0, short * 0.36)]), Color(0.95, 0.85, 0.3) * tint)
+		&"goods_yard":
+			# A goods shed: a platform with a long pitched roof and a sack stack.
+			ci.draw_rect(body.grow(-short * 0.1), light)
+			var shed := Rect2(c - Vector2(short * 0.34, short * 0.3), Vector2(short * 0.68, short * 0.36))
+			ci.draw_rect(shed, Color(0.82, 0.74, 0.6) * tint)
+			ci.draw_colored_polygon(PackedVector2Array([shed.position + Vector2(-4, 0), shed.position + Vector2(shed.size.x * 0.5, -short * 0.16), shed.position + Vector2(shed.size.x + 4, 0)]), Color(0.6, 0.3, 0.24) * tint)
+			ci.draw_rect(Rect2(c + Vector2(-short * 0.08, -short * 0.06), Vector2(short * 0.16, short * 0.12)), dark)
+			var sack := Color(0.9, 0.84, 0.66) * tint
+			for k in 3:
+				ci.draw_circle(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, sack)
+				ci.draw_arc(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, 0, TAU, 12, dark, 1.0)
 		&"gate":
 			# Two posts and a crossed swing gate between them.
 			var w := body.size.x * 0.5

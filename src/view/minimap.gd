@@ -135,7 +135,7 @@ func _draw() -> void:
 	# Towns: a flag and the name at each depot.
 	var font := get_theme_default_font()
 	for t in _world.data.towns:
-		var depot := _world.towns.depot_of(t)
+		var depot := _world.towns.anchor_of(t)
 		if depot == null:
 			continue
 		var m := world_to_map(TileGrid.tile_to_world(depot.origin + Vector2i.ONE))
