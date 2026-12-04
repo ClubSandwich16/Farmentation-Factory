@@ -86,6 +86,10 @@ func _process(_delta: float) -> void:
 	elif b.def.goods_yard:
 		lines[0] = _world.trains.station_name(b)
 		lines.append_array(_yard_lines(b))
+	elif b.def.quay:
+		var port := _world.towns.town_of(b)
+		lines[0] = "%s quay" % port.display_name if port else "Quay"
+		lines.append_array(_quay_lines(b))
 	elif b.def.train_station:
 		lines[0] = _world.trains.station_name(b)
 		if _world.trains.station_rail(b) == null:
@@ -271,6 +275,40 @@ func _yard_lines(yard: PlacedBuilding) -> PackedStringArray:
 		for a in c.requirements:
 			var left := _world.contracts.still_needed(a.item, c)
 			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
+	var sea := _world.shipping.contract_for(yard.setting)
+	if sea:
+		out.append("For the ship to %s (%s):" % [(sea.town as TownDef).display_name, sea.title])
+		for a in sea.requirements:
+			var want := _world.shipping.wanted(yard.setting, a.item)
+			if want > 0:
+				out.append("  %s: takes %d more" % [a.item.display_name, want])
 	out.append("Lay rail from your farm to the loop round the yard, then put")
 	out.append("this yard in a train's schedule: the buyer unloads what it wants")
+	return out
+
+
+## Lines for a harbour's quay: the ship, its cargo and the sea contract.
+func _quay_lines(quay: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sh := _world.shipping
+	var port := quay.setting
+	out.append(sh.status(port))
+	var s := sh.ship(port)
+	var c := sh.contract_for(port)
+	if c == null:
+		out.append("No open sea contract right now")
+	else:
+		out.append("Shipping for: %s, to %s" % [c.title, (c.town as TownDef).display_name])
+		for a in c.requirements:
+			var left := _world.contracts.still_needed(a.item, c)
+			var line := "  %s: %d / %d delivered" % [a.item.display_name, a.amount - left, a.amount]
+			if s and s.hold.get(a.item.id, 0) > 0:
+				line += ", %d aboard" % s.hold[a.item.id]
+			if s and s.waiting.get(a.item.id, 0) > 0:
+				line += ", %d on the quay" % s.waiting[a.item.id]
+			out.append(line)
+	if s:
+		out.append("Hold: %d / %d" % [s.aboard(), ShippingSystem.CAPACITY])
+	out.append("Trains stopping at the goods yard hand the ship what it")
+	out.append("needs. It sails when full or %d s after loading starts." % roundi(ShippingSystem.DOCK_SECONDS))
 	return out

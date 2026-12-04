@@ -289,6 +289,37 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			for k in 3:
 				ci.draw_circle(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, sack)
 				ci.draw_arc(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, 0, TAU, 12, dark, 1.0)
+		&"quay":
+			# A timber wharf along the top with a crane and crates, and a
+			# basin of harbour water below it, open to the south (ShipView
+			# draws the ship tied up in it).
+			var deck_h := body.size.y * 0.34
+			var basin := Rect2(body.position + Vector2(4, deck_h), Vector2(body.size.x - 8, body.size.y - deck_h - 2))
+			ci.draw_rect(basin, Color(0.24, 0.5, 0.72) * tint)
+			for k in 3:
+				var y := basin.position.y + basin.size.y * (0.3 + 0.25 * k)
+				ci.draw_line(Vector2(basin.position.x + 8 + k * 14, y), Vector2(basin.position.x + 30 + k * 14, y), Color(0.6, 0.8, 0.95, 0.6 * tint.a), 1.5)
+			var deck := Rect2(body.position + Vector2(2, 2), Vector2(body.size.x - 4, deck_h))
+			ci.draw_rect(deck, light)
+			var plank := deck.size.x / 12.0
+			for k in range(1, 12):
+				ci.draw_line(deck.position + Vector2(plank * k, 0), deck.position + Vector2(plank * k, deck.size.y), dark * Color(1, 1, 1, 0.45), 1.0)
+			# Breakwater arms down each side of the basin.
+			ci.draw_rect(Rect2(body.position + Vector2(2, deck_h), Vector2(6, basin.size.y)), dark)
+			ci.draw_rect(Rect2(body.end + Vector2(-8, -basin.size.y - 2), Vector2(6, basin.size.y)), dark)
+			# Bollards along the wharf edge.
+			for k in 4:
+				ci.draw_circle(Vector2(deck.position.x + deck.size.x * (0.14 + 0.24 * k), deck.end.y - 3), 2.5, dark)
+			# Crates and a crane.
+			var crate_s := deck_h * 0.42
+			for k in 2:
+				var at := deck.position + Vector2(deck.size.x * 0.08 + k * (crate_s + 3), deck_h * 0.18)
+				ci.draw_rect(Rect2(at, Vector2(crate_s, crate_s)), Color(0.78, 0.6, 0.36) * tint)
+				ci.draw_rect(Rect2(at, Vector2(crate_s, crate_s)), dark, false, 1.5)
+			var mast := Vector2(deck.end.x - deck.size.x * 0.18, deck.end.y - 4)
+			ci.draw_line(mast, mast - Vector2(0, deck_h * 1.1), Color(0.95, 0.75, 0.2) * tint, 3.0)
+			ci.draw_line(mast - Vector2(0, deck_h * 1.1), mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.9), Color(0.95, 0.75, 0.2) * tint, 2.5)
+			ci.draw_line(mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.9), mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.3), dark, 1.0)
 		&"gate":
 			# Two posts and a crossed swing gate between them.
 			var w := body.size.x * 0.5
