@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-04 (night: contract deliveries by sea)
+
+- Contracts can now ship by **sea** (`ContractDef.route = &"sea"`). A sea contract's town is across the
+  water (`TownDef.port`, `voyage_seconds`): it has nothing on your map; a ship carries the goods there
+  from its port.
+- **Quay** (`BuildingDef.quay`, `data/buildings/quay.tres`): a 4x3 wharf with a harbour basin, placed by
+  the game beside the port's goods yard once a sea contract from that port opens (`TownSystem.quay_of`,
+  `quay_opened` signal). You can't build or remove it.
+- **Harbour ship** (`ShippingSystem`): one per quay, run by the game. Trains standing at the port's goods
+  yard hand it what the open sea contract still needs (after the yard's own train buyer, if any). It
+  holds 250 items and sails when full, 30 s after loading starts, or at once when it carries all the
+  contract still needs. The buyer gets the cargo when it arrives; then it sails back. Cargo brought
+  while it's away waits on the quay and goes aboard when it's back. Toasts say when it sails and arrives.
+- `ShipView` draws the ship tied up in the basin (crates on deck for how full it is), slipping out as it
+  sails, and a label above the quay while it's away. The quay's hover card shows the ship, its cargo and
+  the contract; the goods yard's card lists what the ship still takes.
+- New overseas town **Saltmere** (45 s by sea from Kingsport) and its contract **Ship's biscuit for
+  Saltmere**: 300 flour + 150 starch, after Feed for the cattle boats. Pays $5,000, 200 RP, 120 corn
+  and Faster walking. Sea contracts have a ship icon on the contracts map. Pillar of the village now
+  needs all 12 contracts.
+- Save format 27 adds the ships (`"ships"`); older saves load with the ship tied up and empty.
+- 10 new tests (376 total).
+
 ## 2026-12-03 (night: contract deliveries by train)
 
 - Contracts can now ship by **train** (`ContractDef.route = &"train"`). A train contract takes only what
