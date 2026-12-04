@@ -43,6 +43,8 @@ var power: PowerSystem
 var ports: PortSystem
 ## Towns that buy by truck, and their freight depots.
 var towns: TownSystem
+## Harbour ships that carry sea contracts across the water.
+var shipping: ShippingSystem
 ## Irrigation trenches.
 var trenches: TrenchSystem
 ## The new-player tutorial.
@@ -126,6 +128,9 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	trains.contracts = contracts
 	trains.towns = towns
 	add_system(towns)
+	shipping = ShippingSystem.new(data, towns, contracts)
+	trains.shipping = shipping
+	add_system(shipping)
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)

@@ -143,6 +143,9 @@ func is_fluid() -> bool:
 ## stopping here hand the buyer whatever that town's open train contract
 ## still needs. Placed by TownSystem, with a loop of track around it.
 @export var goods_yard: bool = false
+## A quay: a harbour town's wharf where a ship ties up and takes cargo across
+## the sea (see ShippingSystem). Placed by TownSystem next to the goods yard.
+@export var quay: bool = false
 
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).

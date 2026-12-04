@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/flour.tres" id="2_fl"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="3_st"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="4_corn"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/towns/saltmere.tres" id="6_town"]
+[ext_resource type="Resource" path="res://data/contracts/kingsport_feed.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req_fl"]
+script = ExtResource("1_ia")
+item = ExtResource("2_fl")
+amount = 300
+
+[sub_resource type="Resource" id="req_st"]
+script = ExtResource("1_ia")
+item = ExtResource("3_st")
+amount = 150
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("4_corn")
+amount = 120
+
+[resource]
+script = ExtResource("5_cd")
+id = &"saltmere_biscuits"
+title = "Ship's biscuit for Saltmere"
+description = "Saltmere's bakeries bake hard biscuit for the fishing fleet. Bring flour and starch to Kingsport's goods yard by train; the harbour ship takes it across the bay."
+requirements = Array[ExtResource("1_ia")]([SubResource("req_fl"), SubResource("req_st")])
+reward_money = 5000
+reward_points = 200
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])
+upgrade = &"speed"
+route = &"sea"
+town = ExtResource("6_town")

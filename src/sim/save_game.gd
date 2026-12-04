@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 26
+const FORMAT_VERSION := 27
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -76,6 +76,7 @@ static func to_dict(world: World) -> Dictionary:
 		"player": _player_to_data(world.player),
 		"trucks": _trucks_to_data(world.trucks),
 		"trains": _trains_to_data(world.trains),
+		"ships": world.shipping.to_data(),
 		"research": _research_to_data(world.research),
 		"threats": _threats_to_data(world),
 		"contracts": _contracts_to_data(world.contracts),
@@ -234,6 +235,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	_load_economy(world, d.get("economy"))
 	world.towns.remove_orphans()
 	world.towns.ensure()
+	world.shipping.load_data(d.get("ships"))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
@@ -324,6 +326,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		26:
+			# Format 27 added harbour ships ("ships"). Older worlds had none.
+			d["ships"] = []
 		25:
 			# Format 26 put freight depots in towns (placed by the game). Drop the
 			# depots players built themselves and refund what they cost.

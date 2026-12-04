@@ -6,7 +6,8 @@ extends SimSystem
 ## straight from the farmer's pockets (contracts map, C) or through a contract
 ## board (belts and chutes feed it like a chest). Truck contracts take only
 ## what trucks unload at a freight depot, and train contracts only what trains
-## unload at a goods yard, so one can fill in the background
+## unload at a goods yard. Sea contracts take what the harbour ship carries
+## across to their town (ShippingSystem). Any of these can fill in the background
 ## while you work on a local one (see `target_for`). Finishing a contract gives
 ## its rewards, its farmer upgrade, and opens what it unlocks.
 
@@ -124,7 +125,8 @@ func _ships(c: ContractDef, route: StringName, town: StringName) -> bool:
 
 
 ## Delivers up to `n` of `item` arriving by `route` (&"local": pockets or a
-## board; &"truck": a town's freight depot; &"train": a town's goods yard; the
+## board; &"truck": a town's freight depot; &"train": a town's goods yard;
+## &"sea": a ship arriving at a town across the water; the
 ## town named by `town`) to the contract
 ## taking it (see `target_for`). Returns how many it took.
 func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringName = &"") -> int:

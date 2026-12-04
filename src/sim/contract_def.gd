@@ -23,11 +23,12 @@ extends Resource
 @export var upgrade: StringName = &""
 ## How the goods must arrive: &"local" (from your pockets or a contract board),
 ## &"truck" (unloaded by a truck at a town's freight depot) or &"train"
-## (unloaded from a train standing at a town's goods yard). Ships and planes
-## come later.
+## (unloaded from a train standing at a town's goods yard) or &"sea" (carried
+## by the harbour ship from the town's port quay; trains bring the cargo to
+## that port's goods yard). Planes come later.
 @export var route: StringName = &"local"
-## Where a truck or train contract's buyer is (TownDef): its freight depot or
-## goods yard stands there.
+## Where a truck, train or sea contract's buyer is (TownDef): its freight
+## depot or goods yard stands there, or for sea, the town across the water.
 @export var town: Resource
 
 
@@ -54,4 +55,9 @@ func route_text() -> String:
 			return "By truck to %s's freight depot" % (town as TownDef).display_name if town else "By truck"
 		&"train":
 			return "By train to %s's goods yard" % (town as TownDef).display_name if town else "By train"
+		&"sea":
+			var t := town as TownDef
+			if t and t.port:
+				return "By ship from %s's quay to %s" % [(t.port as TownDef).display_name, t.display_name]
+			return "By ship"
 	return "By hand or a contract board"

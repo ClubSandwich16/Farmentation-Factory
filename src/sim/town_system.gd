@@ -8,10 +8,15 @@ extends SimSystem
 ## same place); a second stands near the first. A goods yard comes with a loop
 ## of track around it, so trains can come in, stop and turn back. A terminal
 ## belongs to its town through its setting (the town id); the player can't
-## build or remove terminals.
+## build or remove terminals. A town across the sea has no terminal of its
+## own: once it is revealed, its port gets a quay beside the goods yard, where
+## the harbour ship ties up (ShippingSystem).
 
 ## Emitted when a town's depot is placed, with that town.
 signal town_appeared(town: TownDef)
+## Emitted when a harbour town gets its quay, with the town across the sea
+## that ships from it will sail to.
+signal quay_opened(port: TownDef, overseas: TownDef)
 
 ## How far (in tiles) the site search may stray from the ideal spot.
 const SEARCH := 24
@@ -43,12 +48,12 @@ func town(id: StringName) -> TownDef:
 	return null
 
 
-## True if `b` is a town terminal (a freight depot or a goods yard).
+## True if `b` is a town terminal (a freight depot, goods yard or quay).
 static func is_terminal(b: PlacedBuilding) -> bool:
-	return b != null and (b.def.freight_depot or b.def.goods_yard)
+	return b != null and (b.def.freight_depot or b.def.goods_yard or b.def.quay)
 
 
-## The town a freight depot or goods yard belongs to, or null.
+## The town a freight depot, goods yard or quay belongs to, or null.
 func town_of(terminal: PlacedBuilding) -> TownDef:
 	return town(terminal.setting) if is_terminal(terminal) else null
 
@@ -61,6 +66,20 @@ func depot_of(t: TownDef) -> PlacedBuilding:
 ## The goods yard standing in `t`, or null if it has none (yet).
 func yard_of(t: TownDef) -> PlacedBuilding:
 	return _terminal(t, &"goods_yard")
+
+
+## The quay standing in harbour town `t`, or null if it has none (yet).
+func quay_of(t: TownDef) -> PlacedBuilding:
+	return _terminal(t, &"quay")
+
+
+## The towns across the sea that ships from `port`'s quay sail to.
+func overseas_from(port: TownDef) -> Array[TownDef]:
+	var out: Array[TownDef] = []
+	for t in _data.towns:
+		if t.port == port:
+			out.append(t)
+	return out
 
 
 ## Where `t` is on the map: its depot, else its goods yard; null if it hasn't
@@ -154,6 +173,27 @@ func ensure() -> void:
 				_lay_loop(b)
 		if not was_there and anchor_of(t) != null:
 			town_appeared.emit(t)
+		if t.is_overseas():
+			_ensure_quay(t)
+
+
+## Places the quay of overseas town `t`'s port beside the port's goods yard
+## (or depot), once the port has appeared.
+func _ensure_quay(t: TownDef) -> void:
+	var port := t.port as TownDef
+	var anchor := anchor_of(port)
+	if anchor == null or quay_of(port) != null:
+		return
+	var def := _data.building(&"quay")
+	# East of the loop of track round the yard, clear of its way in.
+	var site: Variant = find_site(port, def, anchor.origin + Vector2i(5, -1))
+	if site == null:
+		return
+	var b := _grid.place(def, site, Facing.NORTH)
+	if b == null:
+		return
+	_grid.set_setting(b, port.id)
+	quay_opened.emit(port, t)
 
 
 ## The rail tiles of the loop around a goods yard: a ring one tile out from
