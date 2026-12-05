@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="CropDef" format=3]
+
+[ext_resource type="Resource" path="res://data/items/soybean.tres" id="1_item"]
+[ext_resource type="Script" path="res://src/sim/crop_def.gd" id="2_crop"]
+
+[resource]
+script = ExtResource("2_crop")
+id = &"soybean"
+display_name = "Soybeans"
+item = ExtResource("1_item")
+growth_time = 75.0
+base_yield = 3
+fertility_use = 0.03
+ideal_moisture = Vector2(0.35, 0.65)
+season_growth = PackedFloat32Array(0.9, 1.2, 0.8, 0)
+stage_colors = Array[Color]([Color(0.5, 0.8, 0.38, 1), Color(0.36, 0.66, 0.28, 1), Color(0.48, 0.62, 0.26, 1), Color(0.72, 0.64, 0.3, 1)])
+ripe_height = 0.45

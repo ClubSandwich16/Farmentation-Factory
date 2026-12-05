@@ -5,7 +5,7 @@ extends RefCounted
 ## rendered once into an atlas for the batched belt items (see atlas()).
 
 ## Every icon shape ItemIcons can draw.
-const SHAPES: Array[StringName] = [&"cob", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
+const SHAPES: Array[StringName] = [&"cob", &"pod", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
@@ -107,6 +107,14 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				at + Vector2(r * 0.45, -r * 0.2), at + Vector2(r * 0.95, r * 0.7)], color, line)
 			ci.draw_circle(at + Vector2(-r * 0.15, -r * 0.25), r * 0.13, Color(1, 1, 1, 0.9))
 			ci.draw_line(at + Vector2(-r * 0.6, r * 0.45), at + Vector2(r * 0.55, r * 0.45), dark.lerp(color, 0.5), line)
+		&"pod":
+			# A soybean pod: a curved green pod with three beans showing.
+			_ellipse_rot(ci, at, Vector2(r * 0.95, r * 0.45), -0.5, color)
+			for k in 3:
+				var o := Vector2(-r * 0.5 + k * r * 0.5, r * 0.27 - k * r * 0.27)
+				ci.draw_circle(at + o, r * 0.24, light)
+				ci.draw_arc(at + o, r * 0.24, 0, TAU, 10, dark, line * 0.6)
+			ci.draw_line(at + Vector2(r * 0.8, -r * 0.45), at + Vector2(r * 1.0, -r * 0.8), dark, line)
 		&"kernel":
 			# A kernel: a rounded wedge with a germ spot.
 			_poly_outlined(ci, [at + Vector2(0, r * 0.9), at + Vector2(-r * 0.6, r * 0.1), at + Vector2(-r * 0.55, -r * 0.55),

@@ -30,7 +30,13 @@
   big map (M); a rising engine note on take-off and a falling one on landing. Three new achievements:
   **First flight** (build a plane), **Airline** (have six planes), **Shipwright** (launch a ship) —
   new `planes` and `ships` goals.
-- 18 new tests (424 total).
+- **Soybeans**, a third crop (design doc: crops widen the tree beside corn). Low bushes, green while
+  growing, tan with pods when ripe; easy on the soil (fertility use 0.03 against corn's 0.08). The oil
+  press has a second recipe, **Crush soybeans** (4 → 3 soy meal + 8 soy oil, piped out the front like
+  corn oil; unlocked with Co-products). The first 20 seeds come from *Nothing goes to waste*, and a new
+  local order **Soy meal for the piggeries** (90 soy meal, after it) pays $2,000, 90 RP and 40 more
+  soybeans. *Pillar of the village* now needs all 15 contracts.
+- 22 new tests (428 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

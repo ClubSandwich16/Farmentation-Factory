@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/soy_meal.tres" id="2_meal"]
+[ext_resource type="Resource" path="res://data/items/soybean.tres" id="3_soy"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/contracts/feed_and_oil.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req"]
+script = ExtResource("1_ia")
+item = ExtResource("2_meal")
+amount = 90
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("3_soy")
+amount = 40
+
+[resource]
+script = ExtResource("5_cd")
+id = &"soy_meal"
+title = "Soy meal for the piggeries"
+description = "The pig farms want protein: plant the soybeans you were given, crush them in an oil press, and bring the meal. The soy oil pipes out of the press like corn oil."
+requirements = Array[ExtResource("1_ia")]([SubResource("req")])
+reward_money = 2000
+reward_points = 90
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])

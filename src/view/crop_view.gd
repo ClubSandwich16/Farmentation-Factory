@@ -41,7 +41,16 @@ func _draw_plant(crop: CropDef, stage: int, base: Vector2, height: float, color:
 	var mid := base.lerp(top, 0.5)
 	draw_line(mid, mid + Vector2(-3.5, -2.5), color, 1.5)
 	draw_line(mid, mid + Vector2(3.5, -2.5), color, 1.5)
-	if crop.id == &"corn":
+	if crop.id == &"soybean":
+		# A low bush: round leaf clusters, and pods once ripe.
+		for k in 3:
+			var leaf := base.lerp(top, 0.35 + 0.3 * k) + Vector2((k - 1) * 3.0, 0)
+			draw_circle(leaf, 2.2 + stage * 0.4, color)
+		if stage == CropSystem.STAGES - 1:
+			for k in 3:
+				var pod := base.lerp(top, 0.3 + 0.25 * k) + Vector2(3.0 - k * 2.5, 1.0)
+				draw_rect(Rect2(pod - Vector2(0.8, 2.0), Vector2(1.6, 4.0)), Color(0.55, 0.45, 0.22))
+	elif crop.id == &"corn":
 		if stage >= 2:
 			draw_line(top, top + Vector2(-2.5, 3), color, 1.5)
 			draw_line(top, top + Vector2(2.5, 3), color, 1.5)
