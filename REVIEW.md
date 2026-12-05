@@ -92,6 +92,10 @@ starch fetch at a market stall, and it skips the dryer — so it's starch for co
 syrup, fermenting to ethanol, CO2, yeast) could be its own milestone — want me to add M9 Refinery to
 the roadmap?
 
+Spare **steepwater** also sells at the buyer ($0.10 a unit): the steep tank makes more than the feed
+mixer uses, and a full steepwater tank used to stop the whole wet mill. Pipe the steep tank's side
+outlet to the feed mixer and let the rest overflow to a buyer.
+
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
 that roadmap line in the doc (and three for *Transport tiers*) (off-spec when fluid runs short, mash from wrong items, wear from
 running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.

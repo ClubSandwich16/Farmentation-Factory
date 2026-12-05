@@ -39,3 +39,9 @@ func test_starch_slurry_becomes_glucose_syrup_and_sells():
 	assert_gt(w.economy.money, money)
 	assert_gt(w.stats.per_minute(&"glucose_syrup", 60), 0.0, "shows in the production panel")
 	assert_eq(data.problems(), PackedStringArray())
+
+
+func test_spare_steepwater_sells_cheaply_so_steeping_never_stalls():
+	var sw := data.fluid(&"steepwater")
+	assert_gt(sw.value, 0.0, "the buyer takes it")
+	assert_lt(sw.value, data.fluid(&"corn_oil").value, "but it's worth less than oil")

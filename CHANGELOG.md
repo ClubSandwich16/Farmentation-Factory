@@ -45,7 +45,9 @@
   15 glucose syrup, 5 s), piped in at the back and out at the front. Glucose syrup sells at the buyer
   (renamed **Oil and syrup buyer**) for $1.30 a unit: 20 slurry as syrup fetches about $19.50,
   a little more than the $18 its 3 dried starch fetch at a market stall. *Know-how* now needs all 12 technologies.
-- 27 new tests (433 total).
+- Surplus **steepwater** sells at the buyer for $0.10 a unit (as corn steep liquor), so a full
+  steepwater tank no longer has to stop the steep tank and the wet mill behind it.
+- 28 new tests (434 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

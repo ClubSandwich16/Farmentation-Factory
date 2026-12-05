@@ -7,3 +7,4 @@ script = ExtResource("1_fluid")
 id = &"steepwater"
 display_name = "Steepwater"
 color = Color(0.72, 0.60, 0.30, 1)
+value = 0.1
