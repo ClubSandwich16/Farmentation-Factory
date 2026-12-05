@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-05 (night: contract deliveries by air)
+
+- Contracts can now ship by **air** (`ContractDef.route = &"air"`). An air contract takes only what your
+  planes land at its town's **airfield**.
+- New research **Flight** (after Shipbuilding, once *Ship's biscuit for Saltmere* is done; 80 planks,
+  40 fiber, 20 bricks, 80 RP) unlocks the **Airstrip** (Logistics tab, $1,200, 6x2). Build it anywhere
+  on open land. It takes only what it asks for, like a contract board: first **40 planks and 20 fiber**
+  (frame and canvas), which it builds into a plane (15 s); then the goods the open air contract still
+  needs. Feed it with belts and chutes, inserters or by hand.
+- **Planes** (`AirSystem`): one per airstrip. A plane carries up to **60 items** (a ship takes 250) but
+  flies at **20 tiles/s** (a ship sails at 6) in a **straight line** over land, water and hills, no route
+  needed. It takes off when full, 20 s after loading starts, or at once if it carries all the contract
+  still needs; the buyer takes the cargo on landing and the plane flies home. Several airstrips share
+  the work and never carry more than the contract needs between them.
+- New far town **Highmoor**, about 420 tiles out and inland (turned away from the sea; any way on land
+  without one), with an **airfield** placed by the game when its contract opens (`TownSystem.find_inland_site`,
+  `airfield_of`). Its contract **Fresh bread for Highmoor** (120 bread + 60 gluten, after Saltmere's)
+  pays $8,000, 300 RP, 150 wheat and faster hand crafting. Air contracts have a plane icon on the
+  contracts map.
+- `PlaneView` draws a plane taking shape on its airstrip, parked on the runway, and flying its route:
+  it grows a little and its shadow drops away as it climbs, then comes back down to land. New looks
+  for the airstrip (runway, hangar, windsock) and the airfield (runway, terminal hut); hover cards for
+  both; toasts for roll-out, take-off and landing.
+- Save format 29: planes (`"planes"`). Older saves load with none.
+- *Pillar of the village* now needs all 13 contracts; *Know-how* all 10 technologies.
+- 16 new tests (398 total).
+
 ## 2026-12-04 (Blake: shipyards, and a sea, streams, bigger lakes and rivers)
 
 - Blake: ships should be filled through a shipyard, and the world needs seas, lakes, rivers and streams,
