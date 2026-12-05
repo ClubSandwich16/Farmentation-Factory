@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 27
+const FORMAT_VERSION := 28
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -65,6 +65,7 @@ static func to_dict(world: World) -> Dictionary:
 		"game": GAME_ID,
 		"format": FORMAT_VERSION,
 		"seed": world.terrain.world_seed,
+		"land": world.terrain.land_version,
 		"mined": _mined_to_data(world.terrain),
 		"tick": world.tick,
 		"next_uid": world.buildings.next_uid(),
@@ -154,8 +155,9 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 		report.error = "The save's gathered-resources list is damaged."
 		return report
 	var land_seed := _as_int(d.get("seed"), 0)
-	if land_seed != world.terrain.world_seed:
-		world.terrain.reseed(land_seed)
+	var land_version := clampi(_as_int(d.get("land"), Terrain.LAND_VERSION), 1, Terrain.LAND_VERSION)
+	if land_seed != world.terrain.world_seed or land_version != world.terrain.land_version:
+		world.terrain.reseed(land_seed, land_version)
 	var mined: Dictionary[Vector2i, int] = {}
 	for raw: Variant in raw_mined:
 		if raw is Array and (raw as Array).size() == 3 and _as_int(raw[2], 0) > 0:
@@ -326,6 +328,13 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		27:
+			# Format 28 made new land (land version 2: a sea, streams, bigger lakes)
+			# and replaced the harbour ship with ships built at shipyards. Older
+			# worlds keep the land they were made with, and lose the old harbour
+			# ship's state (its quay at Kingsport is removed on load).
+			d["land"] = 1
+			d["ships"] = []
 		26:
 			# Format 27 added harbour ships ("ships"). Older worlds had none.
 			d["ships"] = []
