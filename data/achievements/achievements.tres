@@ -113,6 +113,30 @@ goal = &"building"
 target = &"sprayer"
 amount = 1
 
+[sub_resource type="Resource" id="Ach_13"]
+script = ExtResource("1_ach")
+id = &"first_flight"
+title = "First flight"
+description = "Build a plane at an airstrip."
+goal = &"planes"
+amount = 1
+
+[sub_resource type="Resource" id="Ach_14"]
+script = ExtResource("1_ach")
+id = &"airline"
+title = "Airline"
+description = "Have six planes."
+goal = &"planes"
+amount = 6
+
+[sub_resource type="Resource" id="Ach_15"]
+script = ExtResource("1_ach")
+id = &"shipwright"
+title = "Shipwright"
+description = "Launch a ship from a shipyard."
+goal = &"ships"
+amount = 1
+
 [resource]
 script = ExtResource("2_list")
-achievements = Array[ExtResource("1_ach")]([SubResource("Ach_0"), SubResource("Ach_1"), SubResource("Ach_2"), SubResource("Ach_3"), SubResource("Ach_4"), SubResource("Ach_5"), SubResource("Ach_6"), SubResource("Ach_7"), SubResource("Ach_8"), SubResource("Ach_9"), SubResource("Ach_10"), SubResource("Ach_11"), SubResource("Ach_12")])
+achievements = Array[ExtResource("1_ach")]([SubResource("Ach_0"), SubResource("Ach_1"), SubResource("Ach_2"), SubResource("Ach_3"), SubResource("Ach_4"), SubResource("Ach_5"), SubResource("Ach_6"), SubResource("Ach_7"), SubResource("Ach_8"), SubResource("Ach_9"), SubResource("Ach_10"), SubResource("Ach_11"), SubResource("Ach_12"), SubResource("Ach_13"), SubResource("Ach_14"), SubResource("Ach_15")])

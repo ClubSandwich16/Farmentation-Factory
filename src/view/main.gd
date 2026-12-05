@@ -102,6 +102,8 @@ func _ready() -> void:
 	world.player.crafted.connect(func(_r: RecipeDef) -> void: _sound.play(&"craft"))
 	world.research.researched.connect(func(_r: ResearchDef) -> void: _sound.play(&"research"))
 	world.contracts.completed.connect(func(_c: ContractDef) -> void: _sound.play(&"contract"))
+	world.air.took_off.connect(func(_b: PlacedBuilding, _t: TownDef) -> void: _sound.play(&"takeoff"))
+	world.air.landed.connect(func(_t: TownDef, _n: int) -> void: _sound.play(&"landing"))
 	# A ⚙ button under the minimap opens the settings.
 	var gear := Button.new()
 	gear.text = "⚙ Settings (F1)"

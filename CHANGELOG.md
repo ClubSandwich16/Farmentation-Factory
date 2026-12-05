@@ -26,7 +26,11 @@
   Stored in the base's setting (no save format change). *Airlift to Stonecross* now opens after
   Saltmere's order, alongside Highmoor's, so two air orders can run at once (Airports still needs
   Highmoor done).
-- 17 new tests (423 total).
+- **Airline polish:** ships and planes out on their routes show as small arrows on the minimap and the
+  big map (M); a rising engine note on take-off and a falling one on landing. Three new achievements:
+  **First flight** (build a plane), **Airline** (have six planes), **Shipwright** (launch a ship) —
+  new `planes` and `ships` goals.
+- 18 new tests (424 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

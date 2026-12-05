@@ -71,8 +71,13 @@ Highmoor or Stonecross. Stonecross's airlift now **opens together with Highmoor'
 so you can run both at once: e.g. biplanes on bread for Highmoor, and later the airport on Stonecross.
 That's a change to the order of contracts — say if you'd rather Stonecross stays after Highmoor.
 
+**Airline polish.** Planes and ships in transit show as little arrows on the map (M), with a take-off
+and landing engine sound. Three new achievements: *First flight*, *Airline* (six planes) and
+*Shipwright* — their Steam API names are `first_flight`, `airline`, `shipwright` for when you set up
+Steamworks (16 achievements in all).
+
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
-that roadmap line in the doc (off-spec when fluid runs short, mash from wrong items, wear from
+that roadmap line in the doc (and three for *Transport tiers*) (off-spec when fluid runs short, mash from wrong items, wear from
 running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.
 
 ## Your calls

@@ -28,6 +28,14 @@ static func measure(world: World, goal: StringName, target: StringName = &"") ->
 			return world.contracts.done
 		&"research":
 			return world.research.done.size()
+		&"planes":
+			return world.air.built_count()
+		&"ships":
+			var n := 0
+			for pair: Array in world.shipping.fleet():
+				if (pair[1] as ShippingSystem.Ship).state != ShippingSystem.State.BUILDING:
+					n += 1
+			return n
 	return 0
 
 

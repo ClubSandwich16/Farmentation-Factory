@@ -25,7 +25,7 @@ func _on_earned(a: AchievementDef) -> void:
 
 func test_data_is_sound():
 	var ids := {}
-	var goals := [&"fields", &"crops", &"item", &"harvested", &"building", &"contracts", &"research"]
+	var goals := [&"fields", &"crops", &"item", &"harvested", &"building", &"contracts", &"research", &"planes", &"ships"]
 	assert_gt(w.achievements.all.size(), 8)
 	for a in w.achievements.all:
 		assert_false(ids.has(a.id), "unique id %s" % a.id)
@@ -86,3 +86,22 @@ func test_steam_bridge_is_quiet_without_steam():
 	assert_false(s.available)
 	assert_false(s.is_unlocked(&"green_thumb"))
 	s.unlock(&"green_thumb")  # no error, no effect
+
+
+func test_planes_and_ships_count_once_built():
+	var wd := World.new(GameData.load_default(), 42)
+	wd.research.unlock_everything()
+	wd.economy.money = 1_000_000
+	assert_eq(WorldStats.measure(wd, &"planes"), 0)
+	var def := wd.data.building(&"airstrip")
+	var strip: PlacedBuilding = null
+	for r in range(8, 60):
+		if wd.can_place(def, Vector2i(r, 4), Facing.NORTH):
+			strip = wd.place(def, Vector2i(r, 4), Facing.NORTH)
+			break
+	wd.step()
+	assert_eq(WorldStats.measure(wd, &"planes"), 0, "still being built")
+	var p := wd.air.building_at(strip)
+	p.state = AirSystem.State.PARKED
+	assert_eq(WorldStats.measure(wd, &"planes"), 1)
+	assert_eq(WorldStats.measure(wd, &"ships"), 0)

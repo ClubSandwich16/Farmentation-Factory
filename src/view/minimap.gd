@@ -145,6 +145,17 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([m - Vector2(0, 12), m - Vector2(-8, 9), m - Vector2(0, 6)]), TOWN)
 		if big:
 			draw_string(font, m + Vector2(4, 12), t.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+	# Ships and planes out on their routes: little white arrows.
+	for pair: Array in _world.shipping.fleet():
+		var s: ShippingSystem.Ship = pair[1]
+		var sp: Variant = s.position()
+		if sp != null:
+			_vehicle(world_to_map(((sp as Vector2) + Vector2(0.5, 0.5)) * ts), s.heading(), Color(0.85, 0.92, 1.0))
+	for pair: Array in _world.air.fleet():
+		var p: AirSystem.Aircraft = pair[1]
+		var pp: Variant = p.position()
+		if pp != null:
+			_vehicle(world_to_map(((pp as Vector2) + Vector2(0.5, 0.5)) * ts), p.heading(), Color.WHITE)
 	# What's on screen, then the farmer.
 	var cam := get_viewport().get_camera_2d()
 	if cam:
@@ -159,3 +170,14 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), EDGE, false, 1.0)
 	if big:
 		draw_string(get_theme_default_font(), Vector2(8, 18), "Map  ·  click to look  ·  M to close", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(1, 1, 1, 0.8))
+
+
+## A ship or plane on the map at `at`, pointing along `dir`.
+func _vehicle(at: Vector2, dir: Vector2, col: Color) -> void:
+	if not Rect2(Vector2.ZERO, size).has_point(at):
+		return
+	var side := Vector2(-dir.y, dir.x)
+	var tri := PackedVector2Array([at + dir * 5.0, at - dir * 3.0 + side * 3.5, at - dir * 3.0 - side * 3.5])
+	draw_colored_polygon(tri, col)
+	tri.append(tri[0])
+	draw_polyline(tri, Color(0, 0, 0, 0.7), 1.0)

@@ -6,7 +6,7 @@ extends Node
 ##
 ## Volumes are a per-computer setting (user://settings.cfg), not part of a
 ## save. play(&"name") plays an effect: place, remove, chop, dig, pick,
-## craft, research, contract, warn.
+## craft, research, contract, warn, takeoff, landing.
 
 const RATE := 22050
 const SETTINGS_PATH := "user://settings.cfg"
@@ -39,6 +39,8 @@ func _ready() -> void:
 	_sounds[&"research"] = _wav(_notes([523.3, 659.3, 784.0, 1046.5], 0.13, 0.24))
 	_sounds[&"contract"] = _wav(_notes([392.0, 523.3, 659.3, 784.0, 659.3, 784.0], 0.11, 0.24))
 	_sounds[&"warn"] = _wav(_sweep(200.0, 150.0, 0.16, 0.22))
+	_sounds[&"takeoff"] = _wav(_sweep(110.0, 260.0, 0.7, 0.16))
+	_sounds[&"landing"] = _wav(_sweep(240.0, 120.0, 0.6, 0.14))
 	for i in 6:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
