@@ -14,7 +14,11 @@
   ($26 as syrup) you get about $37 as ethanol plus distillers grains.
 - New local order **Distillers grains for the dairies** (60 DDGS, after the soy meal order): $3,500,
   160 RP, 100 corn. *Pillar of the village* now needs 16 contracts, *Know-how* 13 technologies.
-- 5 new tests (440 total).
+- **Drum filler** (Fluids tab, $200, with Fermentation): fills 20 ethanol into an **Ethanol drum** (an
+  item worth $110), so ethanol can travel by belt, truck or train. New train order **Fuel ethanol for
+  Kingsport** (40 drums to Kingsport's goods yard, after the dairy order): $9,000, 300 RP, 150 corn.
+  *Pillar of the village* now needs 17 contracts.
+- 6 new tests (441 total).
 
 ## 2026-12-05 (late: slurries in pipes, production stats, machine status)
 

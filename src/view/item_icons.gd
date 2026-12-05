@@ -5,7 +5,7 @@ extends RefCounted
 ## rendered once into an atlas for the batched belt items (see atlas()).
 
 ## Every icon shape ItemIcons can draw.
-const SHAPES: Array[StringName] = [&"cob", &"pod", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
+const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
@@ -107,6 +107,15 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				at + Vector2(r * 0.45, -r * 0.2), at + Vector2(r * 0.95, r * 0.7)], color, line)
 			ci.draw_circle(at + Vector2(-r * 0.15, -r * 0.25), r * 0.13, Color(1, 1, 1, 0.9))
 			ci.draw_line(at + Vector2(-r * 0.6, r * 0.45), at + Vector2(r * 0.55, r * 0.45), dark.lerp(color, 0.5), line)
+		&"drum":
+			# A steel drum seen from the side: body, two rolling hoops, lid.
+			var body := Rect2(at - Vector2(r * 0.62, r * 0.85), Vector2(r * 1.24, r * 1.7))
+			ci.draw_rect(body, color)
+			ci.draw_rect(body, dark, false, line)
+			for k in 2:
+				var y := body.position.y + body.size.y * (0.33 + 0.34 * k)
+				ci.draw_line(Vector2(body.position.x, y), Vector2(body.end.x, y), dark, line)
+			ci.draw_rect(Rect2(body.position.x, body.position.y, body.size.x, r * 0.22), light)
 		&"pod":
 			# A soybean pod: a curved green pod with three beans showing.
 			_ellipse_rot(ci, at, Vector2(r * 0.95, r * 0.45), -0.5, color)

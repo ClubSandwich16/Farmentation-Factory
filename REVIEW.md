@@ -118,7 +118,10 @@ roadmap (9 lines); tonight's first pieces:
 To try it: starch slurry → enzyme reactor → fermenter → column → buyer, all pipes, all machines facing
 the same way; a pipe off the column's left side into a dryer (set its recipe by clicking it).
 
-Next on M9: an ethanol order by tanker, the germ line (germ dryer, expeller, oil refining), high-
+Ethanol also goes by rail now: a **Drum filler** (Fluids tab) fills ethanol into drums, and the new
+order *Fuel ethanol for Kingsport* wants 40 drums at its goods yard by train.
+
+Next on M9: the germ line (germ dryer, expeller, oil refining), high-
 fructose syrup, CO2 capture, and a refinery town.
 
 ## Your calls

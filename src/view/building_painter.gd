@@ -192,6 +192,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_line(c, cond, dark, 3.0)
 			ci.draw_circle(cond, short * 0.1, Color(0.82, 0.92, 0.98) * tint)
 			ci.draw_arc(cond, short * 0.1, 0, TAU, 16, dark, 1.5)
+		&"drum_filler":
+			# A filling head over a row of drums on a roller table.
+			ci.draw_rect(body.grow(-short * 0.1), Color(0.55, 0.57, 0.6) * tint)
+			for k in 3:
+				var d := c + Vector2(-short * 0.24 + k * short * 0.24, short * 0.12)
+				ci.draw_circle(d, short * 0.1, Color(0.3, 0.5, 0.75) * tint)
+				ci.draw_arc(d, short * 0.1, 0, TAU, 14, dark, 1.5)
+			ci.draw_rect(Rect2(c + Vector2(-short * 0.06, -short * 0.32), Vector2(short * 0.12, short * 0.3)), dark)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

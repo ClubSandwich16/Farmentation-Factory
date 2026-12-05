@@ -104,3 +104,17 @@ func test_the_dairy_order_wants_distillers_grains():
 	var c := w.contracts.contract(&"dairy_ddgs")
 	assert_eq(c.requirements[0].item.id, &"ddgs")
 	assert_eq(data.problems(), PackedStringArray())
+
+
+func test_ethanol_fills_into_drums_for_kingsport_by_train():
+	_filled_tank(Vector2i(-2, 0), &"ethanol", 100.0)
+	var filler := w.buildings.place(data.building(&"drum_filler"), Vector2i(0, 0), Facing.EAST)
+	for i in roundi((data.recipe(&"fill_ethanol_drum").time * 3 + 0.5) * SimClock.TICK_RATE):
+		w.step()
+	assert_eq(filler.machine.output.count(data.item(&"ethanol_drum")), 3)
+	var c := w.contracts.contract(&"kingsport_ethanol")
+	assert_eq(c.route, &"train")
+	assert_eq((c.town as TownDef).id, &"kingsport")
+	assert_eq(c.requirements[0].item.id, &"ethanol_drum")
+	assert_true(data.research_def(&"fermentation").unlocks_buildings.has(data.building(&"drum_filler")))
+	assert_gt(data.item(&"ethanol_drum").value, roundi(20.0 * data.fluid(&"ethanol").value), "a drum is worth a bit more than its ethanol loose")

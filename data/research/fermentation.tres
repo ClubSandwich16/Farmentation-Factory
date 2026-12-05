@@ -13,6 +13,8 @@
 [ext_resource type="Resource" path="res://data/recipes/ferment_glucose.tres" id="9_r"]
 [ext_resource type="Resource" path="res://data/recipes/distill_beer.tres" id="10_r"]
 [ext_resource type="Resource" path="res://data/recipes/dry_stillage.tres" id="11_r"]
+[ext_resource type="Resource" path="res://data/buildings/drum_filler.tres" id="12_r"]
+[ext_resource type="Resource" path="res://data/recipes/fill_ethanol_drum.tres" id="13_r"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
@@ -38,5 +40,5 @@ prerequisites = Array[Resource]([ExtResource("6_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 points = 140
 time = 120.0
-unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r")])
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r"), ExtResource("12_r")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("9_r"), ExtResource("10_r"), ExtResource("11_r"), ExtResource("13_r")])

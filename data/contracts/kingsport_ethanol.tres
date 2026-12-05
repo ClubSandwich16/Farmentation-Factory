@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/ethanol_drum.tres" id="2_dr"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="3_co"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/towns/kingsport.tres" id="6_town"]
+[ext_resource type="Resource" path="res://data/contracts/dairy_ddgs.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req"]
+script = ExtResource("1_ia")
+item = ExtResource("2_dr")
+amount = 40
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("3_co")
+amount = 150
+
+[resource]
+script = ExtResource("5_cd")
+id = &"kingsport_ethanol"
+title = "Fuel ethanol for Kingsport"
+description = "Kingsport's fishing boats and lorries burn ethanol. Fill it into drums with a drum filler, load them onto a train, and send it to Kingsport's goods yard."
+requirements = Array[ExtResource("1_ia")]([SubResource("req")])
+reward_money = 9000
+reward_points = 300
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])
+route = &"train"
+town = ExtResource("6_town")
