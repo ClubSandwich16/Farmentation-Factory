@@ -15,6 +15,8 @@ extends SimSystem
 signal completed(contract: ContractDef)
 ## Emitted when the active contract changes.
 signal active_changed
+## Emitted when goods are delivered to a contract, with what and how many.
+signal delivered(item: ItemDef, n: int)
 
 const REACH_PER := 3.0
 const SPEED_PER := 0.2
@@ -140,6 +142,7 @@ func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringNa
 	if not progress.has(c.id):
 		progress[c.id] = {}
 	progress[c.id][item.id] = progress[c.id].get(item.id, 0) + take
+	delivered.emit(item, take)
 	_check_done(c)
 	return take
 

@@ -47,6 +47,8 @@ var towns: TownSystem
 var shipping: ShippingSystem
 ## Airstrips and the planes that fly air contracts to far towns.
 var air: AirSystem
+## What the farm makes and uses per minute.
+var stats: ProductionStats
 ## Irrigation trenches.
 var trenches: TrenchSystem
 ## The new-player tutorial.
@@ -142,6 +144,13 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(tutorial)
 	achievements = AchievementSystem.new(data.achievements)
 	add_system(achievements)
+	stats = ProductionStats.new()
+	add_system(stats)
+	# Plain method connections: a lambda here would hold the world and leak it.
+	machines.crafted.connect(stats.on_crafted)
+	crops.harvested_crop.connect(stats.on_made)
+	gathering.gathered.connect(stats.on_gathered)
+	contracts.delivered.connect(stats.on_used)
 
 
 ## Removes the building on `tile` (not town depots), putting what it held (items on its belt,

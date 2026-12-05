@@ -37,6 +37,7 @@ Controls so far:
 | Research | T: buy a technology with research points, or pick one and feed Labs (Production) the items it needs |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
+| Production stats (made / used per minute, last minute or 10 minutes) | L |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
 | Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: build a Shipyard (Logistics tab, after Shipbuilding research) on a shore facing water that reaches the sea, R to turn it toward the water; feed it planks to build its ship, then the goods; the ship sails them to the town's quay. Air contracts: build an Airstrip (Logistics tab, after Flight research) anywhere on open land; feed it planks and fiber to build its biplane, then the goods; planes fly them straight to the town's airfield. Later an Airport (after Airports research) keeps three big cargo planes, built one at a time from planks, fiber and bricks |

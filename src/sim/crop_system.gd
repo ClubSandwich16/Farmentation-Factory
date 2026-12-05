@@ -12,6 +12,8 @@ extends SimSystem
 
 ## Emitted when a crop is planted, changes growth stage, or is harvested.
 signal changed
+## Emitted when a crop is harvested, with what and how many.
+signal harvested_crop(item: ItemDef, n: int)
 
 const STAGES := 4
 ## Growth is updated this often, in ticks.
@@ -96,6 +98,7 @@ func harvest(tile: Vector2i, into: Inventory) -> int:
 		return 0
 	into.insert(crop.item, n)
 	harvested += n
+	harvested_crop.emit(crop.item, n)
 	crops.erase(tile)
 	pests.erase(tile)
 	_fields.set_soil(tile, _fields.fertility(tile) - crop.fertility_use, _fields.moisture(tile))
