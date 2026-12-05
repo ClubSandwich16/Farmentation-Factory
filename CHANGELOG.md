@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-05 (night, continued: recipe planner and animals)
+
+- **Recipe browser and planner (B):** search any item or fluid; see every recipe that makes or uses it
+  and on which machine; plan a rate a minute and get every step back to raw inputs: machines per step
+  (and how many are really needed), field tiles for crops, total buildings, what comes in from outside
+  and what comes out on the side. Switch the recipe for anything with alternatives
+  (`ProductionPlanner`, tested).
+- **Animals** (research **Livestock**, after Co-products, Farming tab): **Cattle barn** (water in the
+  back; corn gluten feed, distillers grains or premium feed → **milk** piped out the front, plus
+  manure), **Pig barn** (corn + soy meal or germ meal → **pork** + manure), **Chicken coop** (corn →
+  **eggs** + manure), and the **Manure spreader**, which spreads manure on the least fertile field tile
+  within 6 tiles (+10% fertility each). Milk sells at the Liquids buyer. New local order **Farm shop**
+  (30 pork + 80 eggs).
+- 477 tests.
+
 ## 2026-12-05 (night, continued: the wet mill and refinery as real unit operations)
 
 - Blake: missing hydrocyclones, starch cyclonettes, jets in the refinery, holding tanks, and the rest of

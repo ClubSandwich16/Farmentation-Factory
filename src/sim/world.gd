@@ -47,6 +47,8 @@ var towns: TownSystem
 var shipping: ShippingSystem
 ## Airstrips and the planes that fly air contracts to far towns.
 var air: AirSystem
+## Manure spreaders putting the animals' manure back on the fields.
+var livestock: LivestockSystem
 ## What the farm makes and uses per minute.
 var stats: ProductionStats
 ## Irrigation trenches.
@@ -145,6 +147,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(tutorial)
 	achievements = AchievementSystem.new(data.achievements)
 	add_system(achievements)
+	livestock = LivestockSystem.new(data, buildings, fields)
+	add_system(livestock)
 	stats = ProductionStats.new()
 	add_system(stats)
 	# Plain method connections: a lambda here would hold the world and leak it.

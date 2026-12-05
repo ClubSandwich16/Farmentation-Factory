@@ -185,10 +185,15 @@ func is_fluid() -> bool:
 @export var stand_heading: Vector2 = Vector2.RIGHT
 
 
+## A manure spreader: spreads the manure it's given on field tiles within this
+## many tiles, raising their fertility (see LivestockSystem).
+@export var fertilize_radius: int = 0
+
+
 ## True for buildings that only take what they ask for (`PlacedBuilding.wanted`):
-## contract boards, labs, shipyards and airstrips.
+## contract boards, labs, shipyards, airstrips and manure spreaders.
 func takes_wanted_only() -> bool:
-	return contract_board or lab or shipyard or airstrip
+	return contract_board or lab or shipyard or airstrip or fertilize_radius > 0
 
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).

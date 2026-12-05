@@ -318,6 +318,35 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(at, short * 0.16, light)
 				ci.draw_arc(at, short * 0.16, 0, TAU, 20, dark, 1.5)
 			ci.draw_line(c + Vector2(short * 0.22, -short * 0.4), c + Vector2(short * 0.22, short * 0.4), Color(0.92, 0.93, 0.96) * tint, 3.0)
+		&"cattle_barn", &"pig_barn", &"chicken_coop":
+			# A pen of straw with animals in it, and a red barn roof along the back.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.76, 0.46) * tint)
+			var roof := Rect2(body.position + Vector2(3, 3), Vector2(body.size.x - 6, body.size.y * 0.28))
+			ci.draw_rect(roof, Color(0.68, 0.24, 0.2) * tint)
+			ci.draw_line(Vector2(roof.position.x, roof.get_center().y), Vector2(roof.end.x, roof.get_center().y), Color(0.5, 0.16, 0.14) * tint, 2.0)
+			var n := 4 if def.look == &"cattle_barn" else (3 if def.look == &"pig_barn" else 5)
+			for k in n:
+				var at := body.position + Vector2(body.size.x * (k + 0.5) / n, body.size.y * (0.55 + 0.18 * (k % 2)))
+				match def.look:
+					&"cattle_barn":
+						# A black-and-white cow from above: body, head, a patch.
+						ci.draw_rect(Rect2(at - Vector2(short * 0.08, short * 0.12), Vector2(short * 0.16, short * 0.24)), Color.WHITE * tint)
+						ci.draw_circle(at + Vector2(short * 0.03, -short * 0.04), short * 0.05, Color(0.1, 0.1, 0.1) * tint)
+						ci.draw_circle(at + Vector2(0, -short * 0.15), short * 0.05, Color(0.2, 0.2, 0.2) * tint)
+					&"pig_barn":
+						ci.draw_circle(at, short * 0.09, Color(0.96, 0.7, 0.68) * tint)
+						ci.draw_circle(at + Vector2(0, -short * 0.1), short * 0.05, Color(0.92, 0.6, 0.6) * tint)
+					_:
+						ci.draw_circle(at, short * 0.07, Color(0.98, 0.96, 0.9) * tint)
+						ci.draw_circle(at + Vector2(0, -short * 0.07), short * 0.025, Color(0.9, 0.2, 0.15) * tint)
+		&"spreader":
+			# A cart with a heap of manure and spinning discs at the back.
+			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
+			ci.draw_circle(c, short * 0.22, Color(0.4, 0.28, 0.16) * tint)
+			for k in 2:
+				var d := c + Vector2(-short * 0.18 + k * short * 0.36, short * 0.34)
+				ci.draw_circle(d, short * 0.08, dark)
+				ci.draw_line(d - Vector2(short * 0.08, 0), d + Vector2(short * 0.08, 0), light, 1.5)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

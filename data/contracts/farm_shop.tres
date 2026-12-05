@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/pork.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/egg.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/contracts/soy_meal.tres" id="x4"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 30
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 80
+
+[sub_resource type="Resource" id="w0"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 80
+
+[resource]
+script = ExtResource("5_cd")
+id = &"farm_shop"
+title = "Farm shop"
+description = "The farm shop in the village sells your own pork and eggs. Research Livestock, build a pig barn and a chicken coop, and bring them in."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1")])
+reward_money = 2500
+reward_points = 120
+rewards = Array[ExtResource("1_ia")]([SubResource("w0")])
+prerequisites = Array[Resource]([ExtResource("x4")])
+route = &"local"
