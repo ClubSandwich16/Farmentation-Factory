@@ -347,6 +347,64 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := c + Vector2(-short * 0.18 + k * short * 0.36, short * 0.34)
 				ci.draw_circle(d, short * 0.08, dark)
 				ci.draw_line(d - Vector2(short * 0.08, 0), d + Vector2(short * 0.08, 0), light, 1.5)
+		&"cracker", &"flaker":
+			# Two roll pairs seen from above, corrugated for the cracker, smooth for the flaker.
+			for k in 2:
+				var roll := Rect2(c + Vector2(-short * 0.34, -short * 0.26 + k * short * 0.3), Vector2(short * 0.68, short * 0.2))
+				ci.draw_rect(roll, light)
+				ci.draw_rect(roll, dark, false, 1.5)
+				if def.look == &"cracker":
+					for j in 8:
+						var x := roll.position.x + (j + 0.5) * roll.size.x / 8.0
+						ci.draw_line(Vector2(x, roll.position.y), Vector2(x, roll.end.y), dark, 1.0)
+			if def.look == &"flaker":
+				ci.draw_circle(c + Vector2(short * 0.3, short * 0.3), short * 0.08, Color(0.95, 0.95, 0.97) * tint)
+		&"extractor":
+			# A loop extractor: a long belt of baskets in a casing, with spray bars.
+			ci.draw_rect(body.grow(-short * 0.1), Color(0.46, 0.5, 0.54) * tint)
+			ci.draw_rect(Rect2(c - Vector2(short * 0.36, short * 0.18), Vector2(short * 0.72, short * 0.36)), light)
+			for k in 6:
+				var x := c.x - short * 0.32 + k * short * 0.128
+				ci.draw_line(Vector2(x, c.y - short * 0.18), Vector2(x, c.y + short * 0.18), dark, 1.0)
+				ci.draw_circle(Vector2(x + short * 0.06, c.y - short * 0.26), 2.0, Color(0.86, 0.9, 0.95) * tint)
+		&"dt":
+			# A stack of round trays: the desolventizer-toaster from above.
+			for k in 3:
+				ci.draw_arc(c, short * (0.36 - 0.1 * k), 0, TAU, 28, dark if k % 2 == 0 else light, 3.0)
+			ci.draw_circle(c, short * 0.08, Color(0.75, 0.6, 0.35) * tint)
+		&"stripper", &"deodorizer":
+			# A tall column with trays and a vacuum line.
+			ci.draw_circle(c, short * 0.3, light)
+			for k in 3:
+				ci.draw_arc(c, short * (0.3 - 0.08 * k), 0, TAU, 24, dark, 1.2)
+			ci.draw_line(c, c + Vector2(short * 0.36, -short * 0.36), Color(0.9, 0.92, 0.96) * tint, 3.0)
+			if def.look == &"deodorizer":
+				ci.draw_circle(c + Vector2(short * 0.36, -short * 0.36), short * 0.08, Color(0.85, 0.3, 0.25) * tint)
+		&"screw_press":
+			# A horizontal barrel with a worm inside and a cake chute.
+			var barrel := Rect2(c - Vector2(short * 0.38, short * 0.14), Vector2(short * 0.76, short * 0.28))
+			ci.draw_rect(barrel, light)
+			for k in 7:
+				var x := barrel.position.x + (k + 0.5) * barrel.size.x / 7.0
+				ci.draw_line(Vector2(x - 4, barrel.position.y), Vector2(x + 4, barrel.end.y), dark, 1.5)
+			ci.draw_rect(Rect2(barrel.end - Vector2(short * 0.08, 0), Vector2(short * 0.12, short * 0.16)), Color(0.7, 0.55, 0.3) * tint)
+		&"degummer", &"neutralizer", &"bleacher":
+			# A mixing tank beside a disc-stack centrifuge (or filter for the bleacher).
+			ci.draw_circle(c - Vector2(short * 0.18, 0), short * 0.2, light)
+			ci.draw_arc(c - Vector2(short * 0.18, 0), short * 0.2, 0, TAU, 20, dark, 1.5)
+			var col := Color(0.94, 0.78, 0.3) if def.look == &"degummer" else (Color(0.96, 0.82, 0.34) if def.look == &"neutralizer" else Color(0.55, 0.48, 0.38))
+			ci.draw_circle(c - Vector2(short * 0.18, 0), short * 0.12, col * tint)
+			if def.look == &"bleacher":
+				for k in 4:
+					ci.draw_line(Vector2(c.x + short * (0.12 + 0.07 * k), c.y - short * 0.22), Vector2(c.x + short * (0.12 + 0.07 * k), c.y + short * 0.22), dark, 2.5)
+			else:
+				ci.draw_circle(c + Vector2(short * 0.22, 0), short * 0.14, light)
+				ci.draw_arc(c + Vector2(short * 0.22, 0), short * 0.09, 0, TAU, 14, dark, 1.5)
+		&"solvent_tank":
+			# A white solvent tank with a red hazard band.
+			ci.draw_circle(c, short * 0.4, Color(0.95, 0.95, 0.96) * tint)
+			ci.draw_arc(c, short * 0.32, 0, TAU, 32, Color(0.85, 0.25, 0.2) * tint, 3.0)
+			ci.draw_arc(c, short * 0.4, 0, TAU, 32, dark, 2.0)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

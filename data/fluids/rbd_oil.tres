@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FluidDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/fluid_def.gd" id="1_fluid"]
+
+[resource]
+script = ExtResource("1_fluid")
+id = &"rbd_oil"
+display_name = "Refined vegetable oil (RBD)"
+color = Color(1.0, 0.92, 0.45, 1)
+value = 0.9

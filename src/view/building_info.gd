@@ -92,6 +92,10 @@ func _process(_delta: float) -> void:
 		lines.append_array(_quay_lines(b))
 	elif b.def.shipyard:
 		lines.append_array(_shipyard_lines(b))
+	elif b.def.fluid_supply:
+		var f := b.def.fluid_supply as FluidDef
+		lines.append("Buys in %s at $%s a unit while the pipes have room" % [f.display_name, str(b.def.supply_price)])
+		lines.append("Spent: $%d" % -_world.markets.paid.get(b.uid, 0))
 	elif b.def.fluid_market:
 		var net := _world.fluids.network_of(b)
 		if net and net.fluid and net.fluid.value > 0.0:

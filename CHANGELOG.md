@@ -13,7 +13,28 @@
   **eggs** + manure), and the **Manure spreader**, which spreads manure on the least fertile field tile
   within 6 tiles (+10% fertility each). Milk sells at the Liquids buyer. New local order **Farm shop**
   (30 pork + 80 eggs).
-- 477 tests.
+- **Real process flows:** researched US food plants (oilseed crushing, meat and rendering, dairy, eggs,
+  dry milling and ethanol, flour, beet sugar, potatoes, feed milling) from EPA AP-42, USDA, extension
+  and handbook sources; summarised with yields and sources in a new **Process flows** tab in the
+  design doc, and turned into roadmap milestones **M11 Crush plant**, **M12 Animal processing** and
+  **M13 Feed mill and other food plants**.
+- **M11 Crush plant** (new **Crush** tab; research **Oilseed crushing** after Refining and Oil refining,
+  then **Edible oil refining**):
+  - Prep: **Cracker-dehuller** (soybeans → cracked soybeans + hulls), **Conditioner-flaker** (steam;
+    soybeans or dried corn germ → flakes).
+  - Soybean extraction with a real **hexane loop**: **Solvent extractor** (flakes + hexane → miscella +
+    wet marc), **Desolventizer-toaster** (marc + steam → soybean meal, hexane back), **Miscella
+    stripper** (miscella + steam on the right → crude soybean oil out the front, hexane out the left).
+    About 5% of the hexane is lost each round; a **Solvent tank** (Fluids tab) buys makeup hexane at
+    $0.50 a unit while the pipes have room (`BuildingDef.fluid_supply`).
+  - **Screw press**: germ flakes → crude corn oil (16, the most of any germ route) + germ meal.
+  - **Edible oil refinery**, shared by soybean and corn oil: **Degummer** (water on the right; wet gums
+    off the left → dryer → **lecithin**), **Neutralizer** (soapstock off), **Bleacher** (clay in, spent
+    clay out), **Deodorizer** (steam on the right; deodorizer distillate off) → **Refined vegetable oil
+    (RBD)**, $0.90 a unit against $0.25 crude.
+  - Feed mixer recipe *Blend hulls back into 44% meal*. Soy meal is now called Soybean meal.
+- 477 tests. The belt stress test (10,000 items under 4 ms a tick) tripped once at 4.1 ms on this
+  machine and passed on rerun.
 
 ## 2026-12-05 (night, continued: the wet mill and refinery as real unit operations)
 

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/fluid_amount.gd" id="2_fa"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="3_rd"]
+[ext_resource type="Resource" path="res://data/items/cracked_soybeans.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/items/soy_flakes.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/fluids/steam.tres" id="r3"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("1_ia")
+item = ExtResource("r1")
+amount = 9
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("1_ia")
+item = ExtResource("r2")
+amount = 9
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2_fa")
+fluid = ExtResource("r3")
+amount = 4.0
+
+[resource]
+script = ExtResource("3_rd")
+id = &"flake_soybeans"
+display_name = "Condition and flake soybeans"
+category = &"flaking"
+time = 2.0
+inputs = Array[ExtResource("1_ia")]([SubResource("s0")])
+outputs = Array[ExtResource("1_ia")]([SubResource("s1")])
+fluid_inputs = Array[ExtResource("2_fa")]([SubResource("s2")])
+fluid_outputs = Array[ExtResource("2_fa")]([])

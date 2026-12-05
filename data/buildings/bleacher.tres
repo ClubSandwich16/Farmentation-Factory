@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"bleacher"
+display_name = "Bleacher"
+price = 450
+size = Vector2i(2, 2)
+color = Color(0.58, 0.56, 0.5, 1)
+category = &"crush"
+look = &"bleacher"
+crafting_categories = Array[StringName]([&"bleaching"])
+crafting_speed = 1.0
+fluid_ports = true

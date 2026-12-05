@@ -43,6 +43,30 @@ func tick(world: World) -> void:
 		for b: PlacedBuilding in _grid.buildings.values():
 			if b.def.fluid_market:
 				_sell_fluid(b)
+			elif b.def.fluid_supply:
+				_buy_fluid(b)
+
+
+## Tops supply tank `b`'s pipes up with its fluid, paying for it.
+func _buy_fluid(b: PlacedBuilding) -> void:
+	var net := fluids.network_of(b)
+	var f := b.def.fluid_supply as FluidDef
+	if net == null or not net.accepts(f):
+		return
+	var want := minf(b.def.fluid_rate * SELL_EVERY * SimClock.TICK_SECONDS, net.free_space())
+	var owed: float = _owed.get(b.uid, 0.0)
+	# Only buy what the money covers.
+	if b.def.supply_price > 0.0:
+		want = minf(want, (float(_economy.money) - owed) / b.def.supply_price)
+	if want <= 0.0:
+		return
+	var got := net.add(f, want)
+	owed += got * b.def.supply_price
+	var whole := floori(owed)
+	_owed[b.uid] = owed - whole
+	if whole > 0:
+		_economy.spend(whole)
+		paid[b.uid] = paid.get(b.uid, 0) - whole
 
 
 ## Sells what oil buyer `b`'s pipe network holds, if anyone buys it.

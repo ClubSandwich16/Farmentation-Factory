@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"miscella_stripper"
+display_name = "Miscella stripper"
+price = 600
+size = Vector2i(2, 2)
+color = Color(0.6, 0.62, 0.66, 1)
+category = &"crush"
+look = &"stripper"
+crafting_categories = Array[StringName]([&"stripping"])
+crafting_speed = 1.0
+fluid_ports = true
+side_fluid_port = true
+side_fluid_in = true

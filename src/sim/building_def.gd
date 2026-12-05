@@ -215,6 +215,11 @@ func takes_wanted_only() -> bool:
 ## Pumps: above 0, an overflow valve that passes fluid on only while the pipe
 ## behind it is fuller than this share (0..1), and never drains it below.
 @export var overflow_level: float = 0.0
+## A supply tank: a small tank on the pipes that buys this fluid in (a
+## FluidDef, e.g. hexane for the solvent loop) at `supply_price` a unit, up to
+## `fluid_rate` units a second, whenever the pipes have room (MarketSystem).
+@export var fluid_supply: Resource
+@export var supply_price: float = 0.0
 ## A fluid buyer: a small tank on the pipes that sells any fluid with a value
 ## (`FluidDef.value`) at up to `fluid_rate` units a second (see MarketSystem).
 @export var fluid_market: bool = false

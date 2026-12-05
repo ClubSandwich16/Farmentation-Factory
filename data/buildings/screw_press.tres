@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"screw_press"
+display_name = "Screw press (expeller)"
+price = 500
+size = Vector2i(2, 2)
+color = Color(0.52, 0.5, 0.48, 1)
+category = &"crush"
+look = &"screw_press"
+crafting_categories = Array[StringName]([&"expelling"])
+crafting_speed = 1.0
+fluid_ports = true

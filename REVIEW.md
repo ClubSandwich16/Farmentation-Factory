@@ -160,6 +160,25 @@ show where it's backing up.
 Your call: the numbers (residence times, steam use, yields) are game-sized guesses. If you give me
 your plant's rough ratios (steam per ton of starch, DE, hold times, cyclonette stages) I'll scale them.
 
+## Planner, animals, the research, and the crush plant
+
+- **B: recipe browser and planner.** Type "ethanol", plan 60 a minute: every step back to corn, with
+  machines per step, field tiles, outside inputs and byproducts.
+- **Animals** (Livestock research): cattle barn (milk + manure), pig barn (pork), chicken coop (eggs),
+  manure spreader (fertility back to the fields). These are the first step of M12; the processing
+  lines per animal come next.
+- **The deep dive** is in the design doc's new **Process flows** tab: real flows, yields and sources for
+  oilseeds, meat and rendering, dairy, eggs, dry milling and ethanol, flour, beet sugar, potatoes and
+  the feed mill. New milestones M11–M13 follow it.
+- **M11 crush plant, first build** (Crush tab): cracker-dehuller → conditioner-flaker → solvent
+  extractor → desolventizer-toaster, with miscella stripper and a hexane loop topped up from a
+  solvent tank; screw press for corn germ; and the edible oil refinery (degum → neutralize → bleach →
+  deodorize) shared by soybean and corn oil, with lecithin, soapstock, spent clay and deodorizer
+  distillate coming off.
+
+Your calls here: sunflower and canola as crops next (prepress then extraction)? And how far to take
+the animal lines (beef, pork, poultry, rendering, dairy, eggs are all in M12).
+
 ## Your calls
 
 - Later, as you said: plane costs, speeds, loads and the orders.
