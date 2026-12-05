@@ -43,6 +43,33 @@ You need a save that has finished *Ship's biscuit for Saltmere* (any land: plane
    stands. Hover the airport to see all three stands' planes at once.
 5. Feed starch and corn gluten feed for *Airlift to Stonecross* and watch the planes take turns.
 
+## Later tonight: slurries, production stats, machine status
+
+You said keep going, so after the air work I carried on down the roadmap and into tools for balancing.
+
+**Wet mill in pipes** (roadmap line ticked). The steep tank now sends **steeped corn slurry** straight
+into the wet grinder by pipe, and **steepwater out of its left side** (the new amber pipe stub). The
+centrifuge sends starch slurry out the front and **gluten slurry out its left side**; a dryer set to
+*Dry gluten slurry* turns that into gluten. Same yields as before, no more belts of steeped corn.
+Old saves: steeped corn items turn back into corn.
+
+To try it: lay water → steep tank → pipe → wet grinder → pipe → centrifuge → pipe → dryer, all facing
+the same way (machines take fluid in at the back and send it out the front). Put a tank or pipe on
+the **left side** of the steep tank (steepwater, for the feed mixer) and of the centrifuge (gluten
+slurry, into a second dryer set to *Dry gluten slurry*).
+
+**Production panel: press L.** Made, used and net per minute for every item and fluid, over the last
+minute or ten minutes. Green net = piling up somewhere, red = a stock running down. It's a mass
+balance for the whole farm.
+
+**Machines explain themselves.** Hover any machine: "Stopped: Waiting for Corn, Water", or
+"Stopped: Gluten slurry can't get out: pipe it away from the left side", plus "Busy 73% lately · at
+full speed: 5 Steeped corn slurry …". A yellow badge marks a machine stalled for power.
+
+**Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
+that roadmap line in the doc (off-spec when fluid runs short, mash from wrong items, wear from
+running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.
+
 ## Your calls
 
 - Later, as you said: plane costs, speeds, loads and the orders.

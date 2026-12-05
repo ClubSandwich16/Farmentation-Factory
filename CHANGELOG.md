@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-05 (late: slurries in pipes, production stats, machine status)
+
+- **Wet mill in pipes** (roadmap: *move more intermediates as slurry in pipes*). Machines can have a
+  second fluid outlet on their **left side** for a liquid co-product (`BuildingDef.side_fluid_port`,
+  `RecipeDef.fluid_side_out`, drawn as an amber pipe stub). The **steep tank** pipes **steeped corn
+  slurry** out the front and steepwater out the side; the **wet grinder** takes the slurry by pipe (no
+  more steeped corn items or extra water); the **centrifuge** pipes starch slurry out the front and
+  **gluten slurry** out the side; the **dryer** has a new recipe, *Dry gluten slurry* (20 → 2 gluten).
+  Same yields as before. Save format 31: steeped corn items become corn; wet-mill machines restart
+  their current craft.
+- **Production panel (L):** every item and fluid made or used lately, with made, used and net per
+  minute over the last minute or ten minutes (green piles up, red runs down). Counts machine products
+  and ingredients (fluids too), harvests, gathering and contract deliveries (`ProductionStats`; not
+  saved).
+- **Machines explain themselves:** the hover card says exactly why a machine is stopped (which
+  ingredient or fluid it waits for, what is backing up and from which outlet, power, contamination),
+  how busy it has been lately, and what it makes a minute at full speed. A yellow badge marks
+  machines stopped for want of turning power; machines that make only a fluid show a drop of its
+  colour.
+- Fixed: hovering or clicking a steep tank or centrifuge would have crashed after the slurry change.
+- The build hint reads "1–9, 0" when a tab has ten buildings.
+- 12 new tests (418 total).
+
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 
 - Blake: there will be more than one plane, much bigger planes and airports. Tuning of cost, speed,
