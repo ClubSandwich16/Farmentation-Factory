@@ -6,7 +6,7 @@ extends Control
 
 @export var controller: BuildController
 
-const HINT_IDLE := "WASD  walk   ·   1–%s  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   E  craft   ·   Click a building  details   ·   Hold on trees/stone  gather"
+const HINT_IDLE := "WASD  walk   ·   %s  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   E  craft   ·   Click a building  details   ·   Hold on trees/stone  gather"
 const HINT_PLANT := "Planting %s   ·   Click/drag on fields  plant   ·   P / R  switch crop   ·   Q / Esc  done"
 const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill   ·   O  soil overlay   ·   Q / Esc  done"
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
@@ -143,7 +143,7 @@ func _on_selection_changed(def: BuildingDef) -> void:
 	elif def:
 		_hint.text = HINT_BUILDING % def.display_name
 	else:
-		_hint.text = HINT_IDLE % _key_name(_buttons.size() - 1)
+		_hint.text = HINT_IDLE % ("1–%d" % _buttons.size() if _buttons.size() <= 9 else "1–9, 0")
 
 
 static func _make_button(text: String, min_size: Vector2) -> Button:

@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/recipes/separate_starch.tres" id="13_r"]
 [ext_resource type="Resource" path="res://data/recipes/dry_starch.tres" id="14_r"]
 [ext_resource type="Resource" path="res://data/recipes/dry_gluten.tres" id="15_r"]
+[ext_resource type="Resource" path="res://data/recipes/dry_gluten_slurry.tres" id="16_r"]
 [ext_resource type="Resource" path="res://data/contracts/corn_meal.tres" id="95_gate"]
 
 [sub_resource type="Resource" id="c0"]
@@ -38,11 +39,11 @@ amount = 10
 script = ExtResource("1_rd")
 id = &"wet_milling"
 display_name = "Wet milling"
-description = "Steep corn and split it into starch, gluten, germ and fiber: steep tanks, wet grinders, centrifuges and dryers."
+description = "Steep corn and split it into starch, gluten, germ and fiber: steep tanks, wet grinders, centrifuges and dryers. Steeped corn, starch and gluten move between them as slurries in pipes."
 prerequisites = Array[Resource]([ExtResource("6_r")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 points = 30
 time = 60.0
 needs_contract = ExtResource("95_gate")
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r"), ExtResource("8_r"), ExtResource("9_r"), ExtResource("10_r")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r"), ExtResource("15_r")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("11_r"), ExtResource("12_r"), ExtResource("13_r"), ExtResource("14_r"), ExtResource("15_r"), ExtResource("16_r")])

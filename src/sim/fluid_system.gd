@@ -146,9 +146,11 @@ func share_of(b: PlacedBuilding) -> Array:
 ## only at its front; a pump at its front and back.
 static func has_connection(b: PlacedBuilding, tile: Vector2i, dir: Vector2i) -> bool:
 	if b.def.fluid_ports:
-		# Machines: in along the back edge, out along the front edge.
+		# Machines: in along the back edge, out along the front edge, and a
+		# co-product out along the left edge if it has a side port.
 		var fwd := Facing.to_vector(b.facing)
-		return (dir == fwd or dir == -fwd) and not b.tiles().has(tile + dir)
+		var ok := dir == fwd or dir == -fwd or (b.def.side_fluid_port and dir == BuildingDef.left_of(b.facing))
+		return ok and not b.tiles().has(tile + dir)
 	if not b.def.is_fluid():
 		return false
 	match b.def.fluid_role:
@@ -179,6 +181,14 @@ func input_network(b: PlacedBuilding) -> Network:
 ## The network piped to a machine's front edge (its fluid output), or null.
 func output_network(b: PlacedBuilding) -> Network:
 	return _port_network(b, Facing.to_vector(b.facing))
+
+
+## The network piped to a machine's left edge (its liquid co-product), or
+## null (also when it has no side port).
+func side_network(b: PlacedBuilding) -> Network:
+	if not b.def.side_fluid_port:
+		return null
+	return _port_network(b, BuildingDef.left_of(b.facing))
 
 
 func _port_network(b: PlacedBuilding, dir: Vector2i) -> Network:

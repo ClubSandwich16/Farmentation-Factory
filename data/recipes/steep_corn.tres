@@ -4,18 +4,13 @@
 [ext_resource type="Script" path="res://src/sim/fluid_amount.gd" id="2_fa"]
 [ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="3_rd"]
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="4_corn"]
-[ext_resource type="Resource" path="res://data/items/steeped_corn.tres" id="5_steeped_corn"]
 [ext_resource type="Resource" path="res://data/fluids/water.tres" id="6_water"]
 [ext_resource type="Resource" path="res://data/fluids/steepwater.tres" id="7_steepwater"]
+[ext_resource type="Resource" path="res://data/fluids/steeped_corn_slurry.tres" id="8_slurry"]
 
 [sub_resource type="Resource" id="in_0"]
 script = ExtResource("1_ia")
 item = ExtResource("4_corn")
-amount = 10
-
-[sub_resource type="Resource" id="out_0"]
-script = ExtResource("1_ia")
-item = ExtResource("5_steeped_corn")
 amount = 10
 
 [sub_resource type="Resource" id="fin"]
@@ -24,6 +19,11 @@ fluid = ExtResource("6_water")
 amount = 40.0
 
 [sub_resource type="Resource" id="fout"]
+script = ExtResource("2_fa")
+fluid = ExtResource("8_slurry")
+amount = 40.0
+
+[sub_resource type="Resource" id="fside"]
 script = ExtResource("2_fa")
 fluid = ExtResource("7_steepwater")
 amount = 20.0
@@ -35,6 +35,6 @@ display_name = "Steep corn"
 category = &"steeping"
 time = 12.0
 inputs = Array[ExtResource("1_ia")]([SubResource("in_0")])
-outputs = Array[ExtResource("1_ia")]([SubResource("out_0")])
+outputs = Array[ExtResource("1_ia")]([])
 fluid_inputs = Array[ExtResource("2_fa")]([SubResource("fin")])
-fluid_outputs = Array[ExtResource("2_fa")]([SubResource("fout")])
+fluid_outputs = Array[ExtResource("2_fa")]([SubResource("fout"), SubResource("fside")])

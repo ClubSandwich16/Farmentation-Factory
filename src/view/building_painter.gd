@@ -461,6 +461,12 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		ci.draw_line(c - fwd * (reach - 4.0), c - fwd * (reach + 2.0), stub, 6.0)
 		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), stub.darkened(0.3), 9.0)
 		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), Color(0.45, 0.7, 0.95) * tint, 6.0)
+		if def.side_fluid_port:
+			# The co-product outlet on the left side, in amber.
+			var left := Vector2(BuildingDef.left_of(facing))
+			var side_reach := absf(left.x) * half.x + absf(left.y) * half.y
+			ci.draw_line(c + left * (side_reach - 4.0), c + left * (side_reach + 2.0), stub.darkened(0.3), 9.0)
+			ci.draw_line(c + left * (side_reach - 4.0), c + left * (side_reach + 2.0), Color(0.95, 0.72, 0.3) * tint, 6.0)
 	if def.rotatable:
 		_draw_facing_arrow(ci, body, facing, dark)
 

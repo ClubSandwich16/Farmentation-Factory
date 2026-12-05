@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 30
+const FORMAT_VERSION := 31
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -39,7 +39,7 @@ static func to_dict(world: World) -> Dictionary:
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
 		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0 \
-				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.contaminated or b.machine.crafts_since_clean > 0):
+				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0 or b.machine.contaminated or b.machine.crafts_since_clean > 0):
 			entry["machine"] = {
 				"in": b.machine.input.to_data(),
 				"out": b.machine.output.to_data(),
@@ -48,8 +48,8 @@ static func to_dict(world: World) -> Dictionary:
 			}
 			if b.machine.contaminated or b.machine.crafts_since_clean > 0:
 				entry["machine"]["dirty"] = [b.machine.contaminated, b.machine.crafts_since_clean]
-			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0:
-				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001)]
+			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0:
+				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001), snappedf(b.machine.fluid_side, 0.001)]
 		if b.def.fluid_capacity > 0.0:
 			var share := world.fluids.share_of(b)
 			if share[0] != null and share[1] > 0.0:
@@ -211,13 +211,16 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				b.machine.contaminated = dirty[0] == true
 				b.machine.crafts_since_clean = maxi(0, _as_int(dirty[1], 0))
 			var mf: Variant = md.get("fluid")
-			if mf is Array and (mf as Array).size() == 2 and b.machine.recipe:
+			if mf is Array and (mf as Array).size() in [2, 3] and b.machine.recipe:
 				var fin := b.machine.recipe.fluid_in()
 				var fout := b.machine.recipe.fluid_out()
 				if fin and (mf[0] is float or mf[0] is int):
 					b.machine.fluid_in = clampf(float(mf[0]), 0.0, fin.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
 				if fout and (mf[1] is float or mf[1] is int):
 					b.machine.fluid_out = clampf(float(mf[1]), 0.0, fout.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
+				var side := b.machine.recipe.fluid_side_out()
+				if side and (mf as Array).size() == 3 and (mf[2] is float or mf[2] is int):
+					b.machine.fluid_side = clampf(float(mf[2]), 0.0, side.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
 		var fl: Variant = raw_e.get("fluid")
 		if b.def.fluid_capacity > 0.0 and fl is Array and (fl as Array).size() == 2:
 			var fdef := world.data.fluid(StringName(str(fl[0])))
@@ -301,6 +304,36 @@ static func load_file(world: World, path: String = QUICKSAVE_PATH) -> LoadReport
 
 
 ## Upgrades a save dictionary from `from_version` to `from_version + 1`.
+## Format 30 -> 31: steeped corn items become corn; wet-mill machines whose
+## recipes changed drop their half-done craft and fluid buffers.
+static func _steeped_to_corn(d: Dictionary) -> void:
+	var swap := func(inv: Variant) -> void:
+		if inv is Array:
+			for slot: Variant in inv:
+				if slot is Array and (slot as Array).size() == 2 and str(slot[0]) == "steeped_corn":
+					slot[0] = "corn"
+	var buildings: Variant = d.get("buildings")
+	if buildings is Array:
+		for e: Variant in buildings:
+			if not e is Dictionary:
+				continue
+			swap.call((e as Dictionary).get("inventory"))
+			var m: Variant = (e as Dictionary).get("machine")
+			if m is Dictionary:
+				swap.call((m as Dictionary).get("in"))
+				swap.call((m as Dictionary).get("out"))
+				if str((e as Dictionary).get("setting", "")) in ["steep_corn", "wet_grind", "separate_starch"]:
+					(m as Dictionary).erase("fluid")
+					(m as Dictionary)["crafting"] = false
+					(m as Dictionary)["progress"] = 0
+	swap.call(d.get("pockets"))
+	var belt: Variant = d.get("belt_items")
+	if belt is Array:
+		for e: Variant in belt:
+			if e is Dictionary and str((e as Dictionary).get("item", "")) == "steeped_corn":
+				(e as Dictionary)["item"] = "corn"
+
+
 static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 	match from_version:
 		1:
@@ -330,6 +363,12 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		30:
+			# Format 31 moved the wet mill's steeped corn and gluten into pipes as
+			# slurries. Steeped corn items (in machines, chests, on belts, in
+			# pockets) become corn again, and the steep tanks, wet grinders and
+			# centrifuges start their current craft over.
+			_steeped_to_corn(d)
 		29:
 			# Format 30 let an air base keep several planes, of a kind named in
 			# each entry ("craft", "stand"). Format 29 bases were all airstrips

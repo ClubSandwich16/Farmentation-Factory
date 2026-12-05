@@ -16,6 +16,8 @@ var crafting := false
 var fluid_in := 0.0
 ## Fluid product waiting to be piped out (of the recipe's fluid output).
 var fluid_out := 0.0
+## Liquid co-product waiting to be piped out of the left side.
+var fluid_side := 0.0
 ## True when bacteria have got in: the machine stops until it's cleaned.
 var contaminated := false
 ## Crafts finished since it was last cleaned (contamination gets likelier).

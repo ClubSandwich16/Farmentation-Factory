@@ -3,16 +3,10 @@
 [ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
 [ext_resource type="Script" path="res://src/sim/fluid_amount.gd" id="2_fa"]
 [ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="3_rd"]
-[ext_resource type="Resource" path="res://data/items/steeped_corn.tres" id="4_steeped_corn"]
 [ext_resource type="Resource" path="res://data/items/germ.tres" id="5_germ"]
 [ext_resource type="Resource" path="res://data/items/fiber.tres" id="6_fiber"]
-[ext_resource type="Resource" path="res://data/fluids/water.tres" id="7_water"]
+[ext_resource type="Resource" path="res://data/fluids/steeped_corn_slurry.tres" id="7_slurry"]
 [ext_resource type="Resource" path="res://data/fluids/mill_starch.tres" id="8_mill_starch"]
-
-[sub_resource type="Resource" id="in_0"]
-script = ExtResource("1_ia")
-item = ExtResource("4_steeped_corn")
-amount = 5
 
 [sub_resource type="Resource" id="out_0"]
 script = ExtResource("1_ia")
@@ -26,8 +20,8 @@ amount = 1
 
 [sub_resource type="Resource" id="fin"]
 script = ExtResource("2_fa")
-fluid = ExtResource("7_water")
-amount = 10.0
+fluid = ExtResource("7_slurry")
+amount = 20.0
 
 [sub_resource type="Resource" id="fout"]
 script = ExtResource("2_fa")
@@ -37,10 +31,10 @@ amount = 30.0
 [resource]
 script = ExtResource("3_rd")
 id = &"wet_grind"
-display_name = "Wet grind"
+display_name = "Wet grind steeped corn"
 category = &"wet_milling"
 time = 4.0
-inputs = Array[ExtResource("1_ia")]([SubResource("in_0")])
+inputs = Array[ExtResource("1_ia")]([])
 outputs = Array[ExtResource("1_ia")]([SubResource("out_0"), SubResource("out_1")])
 fluid_inputs = Array[ExtResource("2_fa")]([SubResource("fin")])
 fluid_outputs = Array[ExtResource("2_fa")]([SubResource("fout")])

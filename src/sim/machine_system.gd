@@ -6,8 +6,10 @@ extends SimSystem
 ##
 ## Recipes with fluids: the machine draws its fluid ingredient from the pipe
 ## network at its back into a small buffer (two crafts' worth), and pushes
-## its fluid product into the network at its front. If the product can't
-## get out, the buffer fills and the machine stops, like a full output.
+## its fluid product into the network at its front. A second fluid product
+## (a liquid co-product) leaves by the left side, on machines with a side
+## port. If a product can't get out, its buffer fills and the machine stops,
+## like a full output.
 
 ## Emitted when a machine finishes a craft.
 signal crafted(b: PlacedBuilding)
@@ -57,6 +59,7 @@ func set_recipe(b: PlacedBuilding, recipe: RecipeDef) -> void:
 	m.progress = 0
 	m.fluid_in = 0.0
 	m.fluid_out = 0.0
+	m.fluid_side = 0.0
 	for pair: Array in m.input.summary():
 		var item: ItemDef = pair[0]
 		var needed := false
@@ -100,8 +103,7 @@ func _step(b: PlacedBuilding) -> void:
 		var fin := r.fluid_in()
 		if fin and m.fluid_in < fin.amount - 0.0001:
 			return
-		var fout := r.fluid_out()
-		if fout and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001:
+		if _fluid_full(m, r):
 			return
 		for a in r.inputs:
 			m.input.remove(a.item, a.amount)
@@ -118,6 +120,8 @@ func _step(b: PlacedBuilding) -> void:
 			m.output.insert(a.item, a.amount)
 		if r.fluid_out():
 			m.fluid_out += r.fluid_out().amount
+		if r.fluid_side_out():
+			m.fluid_side += r.fluid_side_out().amount
 		m.crafting = false
 		m.progress = 0
 		m.crafts_since_clean += 1
@@ -135,8 +139,16 @@ func is_output_blocked(b: PlacedBuilding) -> bool:
 	for a in r.outputs:
 		if m.output.space_for(a.item) < a.amount:
 			return true
+	return _fluid_full(m, r)
+
+
+## True if a fluid product's buffer has no room for another craft.
+static func _fluid_full(m: MachineState, r: RecipeDef) -> bool:
 	var fout := r.fluid_out()
-	return fout != null and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001
+	if fout and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001:
+		return true
+	var side := r.fluid_side_out()
+	return side != null and m.fluid_side + side.amount > side.amount * FLUID_BUFFER_CRAFTS + 0.0001
 
 
 ## Tops up the fluid ingredient from the back pipe and pushes the fluid
@@ -157,3 +169,8 @@ func _move_fluids(b: PlacedBuilding, r: RecipeDef) -> void:
 		var net := _fluids.output_network(b)
 		if net:
 			m.fluid_out -= net.add(fout.fluid, m.fluid_out)
+	var side := r.fluid_side_out()
+	if side and m.fluid_side > 0.0:
+		var net := _fluids.side_network(b)
+		if net:
+			m.fluid_side -= net.add(side.fluid, m.fluid_side)

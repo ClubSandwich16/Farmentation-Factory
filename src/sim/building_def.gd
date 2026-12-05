@@ -108,6 +108,15 @@ func footprint(rotation: int) -> Vector2i:
 ## Machines: true if pipes connect to it, fluid in at the back edge and
 ## fluid out at the front edge (for recipes with fluids).
 @export var fluid_ports: bool = false
+## Machines with fluid ports: a second fluid outlet on the left side (seen
+## facing the way it faces), for a recipe's liquid co-product.
+@export var side_fluid_port: bool = false
+
+
+## Which way a machine's left side faces, as a tile step.
+static func left_of(facing: int) -> Vector2i:
+	var f := Facing.to_vector(facing)
+	return Vector2i(f.y, -f.x)
 
 
 ## True if this building is part of fluid handling at all.

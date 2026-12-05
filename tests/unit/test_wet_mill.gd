@@ -37,9 +37,11 @@ func _run(seconds: float) -> void:
 func test_recipes_with_fluids_describe_them():
 	var r := data.recipe(&"steep_corn")
 	assert_eq(r.fluid_in().fluid, data.fluid(&"water"))
-	assert_eq(r.fluid_out().fluid, data.fluid(&"steepwater"))
+	assert_eq(r.fluid_out().fluid, data.fluid(&"steeped_corn_slurry"))
+	assert_eq(r.fluid_side_out().fluid, data.fluid(&"steepwater"))
 	assert_string_contains(r.describe(), "Water")
 	assert_string_contains(r.describe(), "Steepwater")
+	assert_string_contains(r.describe(), "Steeped corn slurry")
 
 
 func test_pipes_meet_machines_only_at_back_and_front():
@@ -50,18 +52,38 @@ func test_pipes_meet_machines_only_at_back_and_front():
 	assert_not_null(w.fluids.input_network(m))
 	assert_not_null(w.fluids.output_network(m))
 	assert_ne(w.fluids.input_network(m), w.fluids.output_network(m))
+	assert_null(w.fluids.side_network(m), "a wet grinder has no side port")
 	assert_eq(w.fluids.connection_mask(w.buildings.building_at(Vector2i(0, -1))), 0)
 
 
-func test_steep_tank_soaks_corn_in_water_and_pipes_out_steepwater():
+func test_a_side_port_is_on_the_left_only():
+	# A centrifuge facing east: its left side is north (y = -1).
+	var c := _place(&"centrifuge", Vector2i(0, 0))
+	_place(&"pipe", Vector2i(0, -1), Facing.NORTH)  # Left: the side port.
+	_place(&"pipe", Vector2i(1, 2), Facing.NORTH)  # Right: nothing.
+	assert_not_null(w.fluids.side_network(c))
+	assert_ne(w.fluids.connection_mask(w.buildings.building_at(Vector2i(0, -1))), 0)
+	assert_eq(w.fluids.connection_mask(w.buildings.building_at(Vector2i(1, 2))), 0)
+	assert_eq(BuildingDef.left_of(Facing.NORTH), Vector2i(-1, 0))
+	assert_eq(BuildingDef.left_of(Facing.EAST), Vector2i(0, -1))
+	assert_eq(BuildingDef.left_of(Facing.SOUTH), Vector2i(1, 0))
+	assert_eq(BuildingDef.left_of(Facing.WEST), Vector2i(0, 1))
+
+
+func test_steep_tank_pipes_slurry_out_the_front_and_steepwater_out_the_side():
 	var water := _tank(Vector2i(-2, 0), &"water", 1000.0)
 	var tank := _place(&"steep_tank", Vector2i(0, 0))
 	var out := _tank(Vector2i(3, 0))
+	var side := _tank(Vector2i(0, -2))
 	tank.machine.input.insert(data.item(&"corn"), 20)
 	_run(data.recipe(&"steep_corn").time * 2 + 1.0)
-	assert_eq(tank.machine.output.count(data.item(&"steeped_corn")), 20)
-	assert_eq(out.fluid, data.fluid(&"steepwater"))
-	assert_almost_eq(out.amount, 40.0, 0.01)
+	assert_eq(tank.machine.output.total(), 0, "no steeped corn items any more")
+	out = w.fluids.network_at(Vector2i(3, 0))
+	side = w.fluids.network_at(Vector2i(0, -2))
+	assert_eq(out.fluid, data.fluid(&"steeped_corn_slurry"))
+	assert_almost_eq(out.amount, 80.0, 0.01)
+	assert_eq(side.fluid, data.fluid(&"steepwater"))
+	assert_almost_eq(side.amount, 40.0, 0.01)
 	water = w.fluids.network_at(Vector2i(-2, 0))  # Rebuilt since: ask again.
 	assert_almost_eq(water.amount, 1000.0 - 80.0 - tank.machine.fluid_in, 0.01)
 
@@ -86,41 +108,76 @@ func test_wrong_fluid_is_not_drawn_in():
 func test_unpiped_fluid_product_stalls_the_machine():
 	_tank(Vector2i(-2, 0), &"water", 1000.0)
 	var tank := _place(&"steep_tank", Vector2i(0, 0))
+	_tank(Vector2i(3, 0))  # The slurry has somewhere to go; the steepwater hasn't.
 	tank.machine.input.insert(data.item(&"corn"), 50)
 	_run(data.recipe(&"steep_corn").time * 5)
-	# Two crafts' worth of steepwater fills the buffer, then it stops.
-	assert_almost_eq(tank.machine.fluid_out, 40.0, 0.01)
-	assert_eq(tank.machine.output.count(data.item(&"steeped_corn")), 20)
+	# Two crafts' worth of steepwater fills the side buffer, then it stops.
+	assert_almost_eq(tank.machine.fluid_side, 40.0, 0.01)
+	assert_eq(tank.machine.input.count(data.item(&"corn")), 30, "two crafts done")
 	assert_false(tank.machine.crafting)
+	assert_true(w.machines.is_output_blocked(tank))
 
 
 func test_the_whole_wet_mill():
-	# Water -> steep tank -> wet grinder -> centrifuge -> dryer, each machine
-	# piped straight into the next.
+	# Water -> steep tank -> wet grinder -> centrifuge -> dryer, all in pipes;
+	# steepwater and gluten slurry leave by the side ports into tanks.
 	_tank(Vector2i(-2, 0), &"water", 2500.0)
 	var steep := _place(&"steep_tank", Vector2i(0, 0))
-	_tank(Vector2i(3, 0))
+	_tank(Vector2i(0, -2))
+	_place(&"pipe", Vector2i(3, 0), Facing.NORTH)
+	var grinder := _place(&"wet_grinder", Vector2i(4, 0))
+	_place(&"pipe", Vector2i(6, 0), Facing.NORTH)
+	var centrifuge := _place(&"centrifuge", Vector2i(7, 0))
+	_tank(Vector2i(7, -2))
+	_place(&"pipe", Vector2i(9, 0), Facing.NORTH)
+	var dryer := _place(&"dryer", Vector2i(10, 0))  # 2x3 facing east: 3 wide, 2 tall.
 	steep.machine.input.insert(data.item(&"corn"), 10)
-	_run(14.0)
-	var steeped := steep.machine.output.count(data.item(&"steeped_corn"))
-	assert_eq(steeped, 10)
-	assert_gt(w.fluids.network_at(Vector2i(3, 0)).amount, 0.0)
-
-	# Wet grinder at y=10: water tank behind, mill starch pipe in front into the centrifuge.
-	_tank(Vector2i(-2, 10), &"water", 500.0)
-	var grinder := _place(&"wet_grinder", Vector2i(0, 10))
-	_place(&"pipe", Vector2i(2, 10), Facing.NORTH)
-	var centrifuge := _place(&"centrifuge", Vector2i(3, 10))
-	_place(&"pipe", Vector2i(5, 10), Facing.NORTH)
-	var dryer := _place(&"dryer", Vector2i(6, 10))  # 2x3 facing east: 3 wide, 2 tall.
-	grinder.machine.input.insert(data.item(&"steeped_corn"), steeped)
-	_run(30.0)
+	_run(60.0)
+	assert_eq(steep.machine.input.count(data.item(&"corn")), 0, "steeped")
 	assert_eq(grinder.machine.output.count(data.item(&"germ")), 2)
 	assert_eq(grinder.machine.output.count(data.item(&"fiber")), 2)
-	assert_gt(centrifuge.machine.output.count(data.item(&"gluten")), 0, "gluten separated")
+	assert_eq(centrifuge.machine.output.total(), 0, "gluten leaves as slurry now")
+	var gluten := w.fluids.network_at(Vector2i(7, -2))
+	assert_eq(gluten.fluid, data.fluid(&"gluten_slurry"))
+	assert_almost_eq(gluten.amount, 20.0, 0.01, "gluten separated")
 	assert_gt(dryer.machine.output.count(data.item(&"starch")), 0, "starch dried")
-	assert_lt(w.fluids.network_at(Vector2i(-2, 10)).amount, 500.0)
-	assert_gt(w.fluids.network_at(Vector2i(-2, 0)).amount, 0.0)
+	assert_eq(w.fluids.network_at(Vector2i(0, -2)).fluid, data.fluid(&"steepwater"))
+
+
+func test_a_dryer_dries_gluten_slurry_into_gluten():
+	_tank(Vector2i(-2, 0), &"gluten_slurry", 100.0)
+	var dryer := _place(&"dryer", Vector2i(0, 0))
+	w.machines.set_recipe(dryer, data.recipe(&"dry_gluten_slurry"))
+	_run(data.recipe(&"dry_gluten_slurry").time * 2 + 0.5)
+	assert_eq(dryer.machine.output.count(data.item(&"gluten")), 4)
+
+
+func test_side_buffers_survive_save_and_load():
+	_tank(Vector2i(-2, 0), &"water", 1000.0)
+	var tank := _place(&"steep_tank", Vector2i(0, 0))
+	tank.machine.input.insert(data.item(&"corn"), 50)
+	_run(data.recipe(&"steep_corn").time * 3)
+	assert_gt(tank.machine.fluid_side, 0.0)
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w))))
+	assert_true(report.ok, report.error)
+	var t2 := w2.buildings.building_at(Vector2i(1, 1))
+	assert_almost_eq(t2.machine.fluid_side, tank.machine.fluid_side, 0.01)
+
+
+func test_format_30_steeped_corn_becomes_corn():
+	var chest := _place(&"chest", Vector2i(-6, -6))
+	var d := SaveGame.to_dict(w)
+	d["format"] = 30
+	for e: Dictionary in d["buildings"]:
+		if e["id"] == "chest":
+			e["inventory"] = [["steeped_corn", 7], null]
+	d["pockets"] = [["steeped_corn", 3], null]
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(d)))
+	assert_true(report.ok, report.error)
+	assert_eq(w2.buildings.building_at(chest.origin).inventory.count(data.item(&"corn")), 7)
+	assert_eq(w2.pockets.count(data.item(&"steeped_corn")), 0)
 
 
 func test_machine_fluid_buffers_survive_save_and_load():
@@ -179,7 +236,7 @@ func test_every_wet_mill_co_product_has_a_use():
 	for c in data.contracts:
 		for a in c.requirements:
 			used[a.item.id] = true
-	for id in [&"germ", &"fiber", &"gluten", &"steepwater", &"mill_starch", &"starch_slurry", &"germ_meal", &"gluten_meal", &"gluten_feed", &"starch"]:
+	for id in [&"germ", &"fiber", &"gluten", &"steepwater", &"steeped_corn_slurry", &"mill_starch", &"starch_slurry", &"gluten_slurry", &"germ_meal", &"gluten_meal", &"gluten_feed", &"starch"]:
 		assert_true(used.has(id), "%s has a use" % id)
 
 
@@ -189,7 +246,8 @@ func test_a_jammed_co_product_is_reported():
 	tank.machine.input.insert(data.item(&"corn"), 50)
 	assert_false(w.machines.is_output_blocked(tank))
 	_run(data.recipe(&"steep_corn").time * 5)
-	assert_true(w.machines.is_output_blocked(tank), "steepwater has nowhere to go")
+	assert_true(w.machines.is_output_blocked(tank), "nothing is piped away")
 	_tank(Vector2i(3, 0))
+	_tank(Vector2i(0, -2))
 	_run(1.0)
 	assert_false(w.machines.is_output_blocked(tank), "piped away: running again")

@@ -159,12 +159,18 @@ func problems() -> PackedStringArray:
 	for r in recipes:
 		if r.time <= 0.0:
 			out.append("Recipe %s has no craft time." % r.id)
-		if r.outputs.is_empty():
+		if r.outputs.is_empty() and r.fluid_outputs.is_empty():
 			out.append("Recipe %s makes nothing." % r.id)
 		if not categories.has(r.category):
 			out.append("Recipe %s needs a '%s' building, but none has that category." % [r.id, r.category])
-		if r.fluid_inputs.size() > 1 or r.fluid_outputs.size() > 1:
-			out.append("Recipe %s has more than one fluid in or out (machines have one port each)." % r.id)
+		if r.fluid_inputs.size() > 1 or r.fluid_outputs.size() > 2:
+			out.append("Recipe %s has more than one fluid in, or more than two out." % r.id)
+		if r.fluid_outputs.size() == 2:
+			var side := false
+			for b in buildings:
+				side = side or (b.side_fluid_port and b.crafting_categories.has(r.category))
+			if not side:
+				out.append("Recipe %s makes two fluids, but no '%s' building has a side port." % [r.id, r.category])
 		for f in r.fluid_inputs + r.fluid_outputs:
 			if f == null or f.fluid == null or fluid(f.fluid.id) != f.fluid or f.amount <= 0.0:
 				out.append("Recipe %s has a fluid that isn't in the fluids list, or no amount." % r.id)

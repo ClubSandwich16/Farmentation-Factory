@@ -57,4 +57,10 @@ static func machine_lines(world: World, b: PlacedBuilding) -> PackedStringArray:
 		var full := b.machine.fluid_out + fout.amount > fout.amount * MachineSystem.FLUID_BUFFER_CRAFTS
 		var note := "  (pipe it away from the front)" if net == null else ("  (stuck: the front pipe is full)" if full else "")
 		out.append("%s out: %d%s" % [fout.fluid.display_name, roundi(b.machine.fluid_out), note])
+	var side := r.fluid_side_out()
+	if side:
+		var net := world.fluids.side_network(b)
+		var full := b.machine.fluid_side + side.amount > side.amount * MachineSystem.FLUID_BUFFER_CRAFTS
+		var note := "  (pipe it away from the left side)" if net == null else ("  (stuck: the side pipe is full)" if full else "")
+		out.append("%s out (side): %d%s" % [side.fluid.display_name, roundi(b.machine.fluid_side), note])
 	return out

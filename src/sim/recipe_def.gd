@@ -33,6 +33,12 @@ func fluid_out() -> FluidAmount:
 	return fluid_outputs[0] if not fluid_outputs.is_empty() else null
 
 
+## The second fluid product (a liquid co-product), or null. It leaves by the
+## machine's left side (see BuildingDef.side_fluid_port).
+func fluid_side_out() -> FluidAmount:
+	return fluid_outputs[1] if fluid_outputs.size() > 1 else null
+
+
 ## Craft time in simulation ticks (rounded up, at least 1).
 func ticks() -> int:
 	return maxi(1, ceili(time * SimClock.TICK_RATE - 0.0001))
