@@ -92,6 +92,12 @@ func _process(_delta: float) -> void:
 		lines.append_array(_quay_lines(b))
 	elif b.def.shipyard:
 		lines.append_array(_shipyard_lines(b))
+	elif b.def.airfield:
+		var town := _world.towns.town_of(b)
+		lines[0] = "%s airfield" % town.display_name if town else "Airfield"
+		lines.append_array(_airfield_lines(b))
+	elif b.def.airstrip:
+		lines.append_array(_airstrip_lines(b))
 	elif b.def.train_station:
 		lines[0] = _world.trains.station_name(b)
 		if _world.trains.station_rail(b) == null:
@@ -298,6 +304,48 @@ func _quay_lines(quay: PlacedBuilding) -> PackedStringArray:
 			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
 	out.append("Ships from your shipyards tie up here and the buyer")
 	out.append("takes their cargo. Build a shipyard on water that reaches the sea.")
+	return out
+
+
+## Lines for a town's airfield: who buys there and how far along they are.
+func _airfield_lines(field: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var town := _world.towns.town_of(field)
+	if town:
+		out.append(town.description)
+	var c := _world.contracts.target_for(&"air", field.setting)
+	if c == null:
+		out.append("No open air contract here right now")
+	else:
+		out.append("Buyer waiting for planes: %s" % c.title)
+		for a in c.requirements:
+			var left := _world.contracts.still_needed(a.item, c)
+			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
+	out.append("Planes from your airstrips land here and the buyer")
+	out.append("takes their cargo. Build an airstrip anywhere (research Flight).")
+	return out
+
+
+## Lines for an airstrip: its plane, what it holds and what it asks for.
+func _airstrip_lines(strip: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var air := _world.air
+	out.append(air.status(strip))
+	var p := air.plane_of(strip)
+	var flying := p != null and p.state != AirSystem.State.BUILDING
+	if flying:
+		out.append("Cargo: %d / %d" % [p.aboard(), AirSystem.CAPACITY])
+	var c := air.contract()
+	if c and flying:
+		out.append("Flying for: %s (to %s)" % [c.title, (c.town as TownDef).display_name])
+	var asks := PackedStringArray()
+	for id in strip.wanted:
+		var item := _world.data.item(id)
+		if item and strip.wanted[id] > strip.inventory.count(item):
+			asks.append("%s %d" % [item.display_name, strip.wanted[id] - strip.inventory.count(item)])
+	if not asks.is_empty():
+		out.append("Takes: " + ", ".join(asks))
+	out.append("Feed it with belts and chutes, inserters, or by hand")
 	return out
 
 

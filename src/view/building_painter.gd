@@ -339,6 +339,34 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var gold := Color(0.95, 0.75, 0.2) * tint
 			ci.draw_circle(mast, 5.0, gold)
 			ci.draw_line(mast, mast - side * width * 0.85, gold, 3.0)
+		&"airstrip", &"airfield":
+			# A grass field with a packed runway down its length, dashed
+			# centre marks, a windsock at one end and (on your airstrip) a
+			# timber hangar at the other; a town's airfield has a little
+			# white terminal hut instead.
+			var strip := Rect2(body.position + Vector2(short * 0.12, body.size.y * 0.3), Vector2(body.size.x - short * 0.24, body.size.y * 0.4))
+			if def.look == &"airstrip":
+				strip.size.x -= short * 0.9
+				strip.position.x += short * 0.9
+			ci.draw_rect(strip, Color(0.72, 0.66, 0.5) * tint)
+			var dashes := int(strip.size.x / 18.0)
+			for k in dashes:
+				var x := strip.position.x + (k + 0.25) * strip.size.x / dashes
+				ci.draw_line(Vector2(x, strip.get_center().y), Vector2(x + 7.0, strip.get_center().y), Color(1, 1, 1, 0.85 * tint.a), 2.0)
+			var pole := Vector2(strip.end.x - 4, body.position.y + short * 0.16)
+			ci.draw_line(pole, pole + Vector2(0, short * 0.12), dark, 2.0)
+			ci.draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(-short * 0.22, short * 0.03), pole + Vector2(-short * 0.22, short * 0.07), pole + Vector2(0, short * 0.1)]), Color(0.95, 0.5, 0.2) * tint)
+			if def.look == &"airstrip":
+				var hangar := Rect2(body.position + Vector2(4, 5), Vector2(short * 0.85, body.size.y - 10))
+				ci.draw_rect(hangar, Color(0.6, 0.3, 0.24) * tint)
+				for k in 4:
+					var y := hangar.position.y + (k + 1) * hangar.size.y / 5.0
+					ci.draw_line(Vector2(hangar.position.x + 2, y), Vector2(hangar.end.x - 2, y), Color(0.45, 0.22, 0.18) * tint, 1.5)
+				ci.draw_rect(Rect2(Vector2(hangar.end.x - 4, hangar.position.y + hangar.size.y * 0.2), Vector2(4, hangar.size.y * 0.6)), Color(0.2, 0.16, 0.14) * tint)
+			else:
+				var hut := Rect2(body.position + Vector2(6, 6), Vector2(short * 0.5, short * 0.34))
+				ci.draw_rect(hut, Color(0.95, 0.94, 0.9) * tint)
+				ci.draw_rect(Rect2(hut.position + Vector2(hut.size.x * 0.35, hut.size.y * 0.4), Vector2(hut.size.x * 0.3, hut.size.y * 0.6)), dark)
 		&"gate":
 			# Two posts and a crossed swing gate between them.
 			var w := body.size.x * 0.5

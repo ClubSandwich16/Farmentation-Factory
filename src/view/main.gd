@@ -71,6 +71,15 @@ func _ready() -> void:
 		_toast.say("A ship has sailed for %s" % to.display_name))
 	world.shipping.arrived.connect(func(to: TownDef, n: int) -> void:
 		_toast.say("A ship reached %s: the buyer took %d item(s)" % [to.display_name, n]))
+	var plane_view := PlaneView.new()
+	add_child(plane_view)
+	plane_view.setup(world)
+	world.air.rolled_out.connect(func(_strip: PlacedBuilding) -> void:
+		_toast.say("A plane rolls out of your airstrip's hangar"))
+	world.air.took_off.connect(func(_strip: PlacedBuilding, to: TownDef) -> void:
+		_toast.say("A plane has taken off for %s" % to.display_name))
+	world.air.landed.connect(func(to: TownDef, n: int) -> void:
+		_toast.say("A plane landed at %s: the buyer took %d item(s)" % [to.display_name, n]))
 	world.towns.town_appeared.connect(func(t: TownDef) -> void:
 		var d := world.towns.anchor_of(t).origin
 		_toast.say("%s wants to buy: its %s is %d tiles %s (M for the map)" % [t.display_name, world.towns.terminal_word(t), roundi(Vector2(d).length()), TownSystem.direction_word(d)]))

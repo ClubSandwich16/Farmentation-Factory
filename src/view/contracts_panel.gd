@@ -6,7 +6,8 @@ extends PanelContainer
 ## or to hand items over from your pockets (no building needed). Truck
 ## contracts (a truck icon on the box) only take what trucks unload at a
 ## freight depot; train contracts (a wagon icon) only what trains bring to a
-## goods yard; sea contracts (a ship icon) only what your ships bring to a quay.
+## goods yard; sea contracts (a ship icon) only what your ships bring to a quay;
+## air contracts (a plane icon) only what your planes fly to an airfield.
 
 var _world: World
 var _map: _Map
@@ -21,6 +22,7 @@ var _hint: Label
 const HINT_LOCAL := "Or feed a Contract board (Storage tab) with a belt and a chute."
 const HINT_TRUCK := "Build a road out to the town's depot (research Roads and trucks), then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
 const HINT_SEA := "Research Shipbuilding, then build a shipyard on a shore whose water reaches the sea. Feed it planks to build a ship, then the goods (belts, chutes, inserters or by hand). The ship sails them to the town's quay: when full, or 30 s after loading starts."
+const HINT_AIR := "Research Flight, then build an airstrip anywhere on open land (Logistics tab). Feed it planks and fiber to build a plane, then the goods (belts, chutes, inserters or by hand). The plane flies them straight to the town's airfield: when full, or 20 s after loading starts. Build more airstrips for more planes."
 const HINT_TRAIN := "Lay rail out to the loop round the town's goods yard (research Railways), load a train with inserters and put the yard in its schedule. The buyer unloads what it needs, and the train heads on."
 
 
@@ -186,6 +188,8 @@ func _process(_delta: float) -> void:
 			_hint.text = HINT_TRAIN
 		&"sea":
 			_hint.text = HINT_SEA
+		&"air":
+			_hint.text = HINT_AIR
 		_:
 			_hint.text = HINT_LOCAL
 	_give.disabled = not c.requirements.any(func(a: ItemAmount) -> bool: return _world.pockets.count(a.item) > 0 and cs.still_needed(a.item, c) > 0)
@@ -261,6 +265,8 @@ class _Map:
 				_wagon_icon(r.position + Vector2(r.size.x - 22, 8))
 			elif c.route == &"sea":
 				_ship_icon(r.position + Vector2(r.size.x - 22, 8))
+			elif c.route == &"air":
+				_plane_icon(r.position + Vector2(r.size.x - 22, 8))
 			draw_string(font, r.position + Vector2(8, 20), mark + c.title, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - (12 if c.route == &"local" else 32), 14, Color.WHITE)
 			var sub := "$%d · %d RP" % [c.reward_money, c.reward_points] + ("  · " + c.upgrade_text() if c.upgrade != &"" else "")
 			draw_string(font, r.position + Vector2(8, 40), sub, HORIZONTAL_ALIGNMENT_LEFT, r.size.x - 12, 12, Color(1, 1, 1, 0.75))
@@ -288,6 +294,13 @@ class _Map:
 		draw_rect(Rect2(at + Vector2(3, 0), Vector2(5, 4)), ink)
 		draw_rect(Rect2(at + Vector2(9, 1), Vector2(4, 3)), ink)
 		draw_line(at + Vector2(-1, 11), at + Vector2(17, 11), ink, 1.0)
+
+	## A tiny plane seen from above marking an air contract.
+	func _plane_icon(at: Vector2) -> void:
+		var ink := Color(1, 1, 1, 0.85)
+		draw_rect(Rect2(at + Vector2(1, 4), Vector2(15, 3)), ink)
+		draw_rect(Rect2(at + Vector2(8, -1), Vector2(4, 13)), ink)
+		draw_rect(Rect2(at + Vector2(1, 2), Vector2(2, 7)), ink)
 
 	func _gui_input(event: InputEvent) -> void:
 		var mb := event as InputEventMouseButton
