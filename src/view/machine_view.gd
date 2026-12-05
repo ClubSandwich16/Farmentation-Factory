@@ -2,7 +2,8 @@ class_name MachineView
 extends Node2D
 ## Draws what changes on crafting machines every frame: a progress bar while
 ## crafting, a swatch of the product it's set to make, and a blinking red
-## "full" sign when a product can't get out (a co-product jam).
+## "full" sign when a product can't get out (a co-product jam), and a yellow
+## sign when it is stopped mid-craft for want of turning power.
 
 const BAR_BG := Color(0, 0, 0, 0.45)
 const BAR_FG := Color(0.45, 0.9, 0.45)
@@ -36,6 +37,18 @@ func _draw() -> void:
 		var r := b.machine.recipe if b.machine.recipe else _world.machines.recipe_for(b)
 		if r and not r.outputs.is_empty():
 			ItemIcons.draw_item(self, r.outputs[0].item, rect.position + Vector2(9, 9), 6.0)
+		elif r and r.fluid_out():
+			# A fluid product: a drop of its colour.
+			var at := rect.position + Vector2(9, 10)
+			draw_colored_polygon(PackedVector2Array([at + Vector2(0, -7), at + Vector2(4.5, 1), at + Vector2(-4.5, 1)]), r.fluid_out().fluid.color)
+			draw_circle(at + Vector2(0, 1.5), 4.5, r.fluid_out().fluid.color)
+		if b.machine.crafting and _world.power.factor(b) <= 0.0:
+			# Stopped mid-craft for want of turning: a yellow badge with a
+			# little crank, top right.
+			var at := Vector2(rect.end.x - 9, rect.position.y + 9)
+			draw_circle(at, 6.5, Color(0, 0, 0, 0.5))
+			draw_circle(at, 5.5, Color(0.95, 0.78, 0.2))
+			draw_arc(at, 3.0, 0.0, TAU * 0.75, 10, Color(0.2, 0.18, 0.12), 1.5)
 		if b.machine.crafting:
 			var bar := Rect2(rect.position.x + 5, rect.end.y - 8, rect.size.x - 10, 4)
 			draw_rect(bar, BAR_BG)
