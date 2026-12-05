@@ -103,6 +103,24 @@ sells it all — pipes share, they don't overflow.)
 that roadmap line in the doc (and three for *Transport tiers*) (off-spec when fluid runs short, mash from wrong items, wear from
 running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.
 
+## M9 Refinery: ethanol and distillers grains
+
+You asked for the refinery and ethanol, with the germ and feed. M9 Refinery is now in the doc's
+roadmap (9 lines); tonight's first pieces:
+
+- Research **Fermentation** (after Refining). **Fermenter** (3x3): glucose syrup → beer, slowly, and
+  it's the machine most likely to get contaminated — keep an eye on it and Clean it.
+- **Distillation column** (2x2): beer in the back, **ethanol** out the front, **whole stillage** out the
+  left side. Set a dryer to *Dry stillage into distillers grains* on that side pipe.
+- Ethanol sells at the **Liquids buyer** for $5 a unit; distillers grains go to the new order
+  *Distillers grains for the dairies*.
+
+To try it: starch slurry → enzyme reactor → fermenter → column → buyer, all pipes, all machines facing
+the same way; a pipe off the column's left side into a dryer (set its recipe by clicking it).
+
+Next on M9: an ethanol order by tanker, the germ line (germ dryer, expeller, oil refining), high-
+fructose syrup, CO2 capture, and a refinery town.
+
 ## Your calls
 
 - Later, as you said: plane costs, speeds, loads and the orders.

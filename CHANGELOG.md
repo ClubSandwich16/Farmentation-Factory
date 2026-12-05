@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-05 (night, continued: M9 Refinery begins — ethanol and distillers grains)
+
+- Blake: refinery and ethanol too, along with the germ and feed. New milestone **M9 Refinery** in the
+  design doc's roadmap.
+- New research **Fermentation** (after Refining) unlocks:
+  - **Fermenter** (Wet mill tab, $500, 3x3): *Ferment glucose into beer* (20 glucose syrup → 20 beer,
+    15 s). The most contamination-prone machine in the game (risk 1.4), like a real fermenter.
+  - **Distillation column** ($600, 2x2, side outlet): *Distill beer into ethanol* (20 beer → 6
+    ethanol out the front, 14 whole stillage out the left side, 4 s).
+  - Dryer recipe *Dry stillage into distillers grains* (20 stillage → 2 DDGS).
+- **Ethanol** sells for $5 a unit at the buyer, now called the **Liquids buyer**. From 20 glucose syrup
+  ($26 as syrup) you get about $37 as ethanol plus distillers grains.
+- New local order **Distillers grains for the dairies** (60 DDGS, after the soy meal order): $3,500,
+  160 RP, 100 corn. *Pillar of the village* now needs 16 contracts, *Know-how* 13 technologies.
+- 5 new tests (440 total).
+
 ## 2026-12-05 (late: slurries in pipes, production stats, machine status)
 
 - **Wet mill in pipes** (roadmap: *move more intermediates as slurry in pipes*). Machines can have a
