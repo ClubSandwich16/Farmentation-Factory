@@ -200,6 +200,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(d, short * 0.1, Color(0.3, 0.5, 0.75) * tint)
 				ci.draw_arc(d, short * 0.1, 0, TAU, 14, dark, 1.5)
 			ci.draw_rect(Rect2(c + Vector2(-short * 0.06, -short * 0.32), Vector2(short * 0.12, short * 0.3)), dark)
+		&"purifier":
+			# Three ion-exchange columns of resin beads in a frame.
+			ci.draw_rect(body.grow(-short * 0.1), Color(0.5, 0.52, 0.55) * tint)
+			for k in 3:
+				var col := c + Vector2(-short * 0.25 + k * short * 0.25, 0)
+				ci.draw_circle(col, short * 0.11, light)
+				ci.draw_arc(col, short * 0.11, 0, TAU, 14, dark, 1.5)
+				ci.draw_circle(col, short * 0.04, Color(0.85, 0.7, 0.3) * tint)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

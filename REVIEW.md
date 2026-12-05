@@ -121,6 +121,11 @@ the same way; a pipe off the column's left side into a dryer (set its recipe by 
 Ethanol also goes by rail now: a **Drum filler** (Fluids tab) fills ethanol into drums, and the new
 order *Fuel ethanol for Kingsport* wants 40 drums at its goods yard by train.
 
+**M10 Bio-industry** is in the doc too, from your list (lactic acid, PLA plastic, citric acid, lysine,
+enzymes, sweeteners, yeast, a bio-industry town). First piece built: research **Lactic acid**, then
+click a fermenter and pick *Ferment lactic broth*, pipe it into a **Purifier**, and sell the lactic
+acid at the Liquids buyer ($6 a unit — the best use of glucose so far).
+
 Next on M9: the germ line (germ dryer, expeller, oil refining), high-
 fructose syrup, CO2 capture, and a refinery town.
 

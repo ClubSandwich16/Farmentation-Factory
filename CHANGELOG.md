@@ -18,7 +18,13 @@
   item worth $110), so ethanol can travel by belt, truck or train. New train order **Fuel ethanol for
   Kingsport** (40 drums to Kingsport's goods yard, after the dairy order): $9,000, 300 RP, 150 corn.
   *Pillar of the village* now needs 17 contracts.
-- 6 new tests (441 total).
+- **M10 Bio-industry** added to the roadmap (Blake: lactic acid, sweeteners, enzymes, more
+  fermentations). First piece, **lactic acid**: research **Lactic acid** (after Fermentation) adds a
+  fermenter recipe *Ferment lactic broth* (20 glucose syrup → 20 lactic broth, 18 s) and the
+  **Purifier** (Wet mill tab, $700, 2x2): *Purify lactic acid* (20 broth → 8 lactic acid). Lactic acid
+  sells at the Liquids buyer for $6 a unit ($48 from 20 syrup, against about $37 as ethanol and
+  distillers grains). *Know-how* now needs 14 technologies.
+- 8 new tests (443 total).
 
 ## 2026-12-05 (late: slurries in pipes, production stats, machine status)
 

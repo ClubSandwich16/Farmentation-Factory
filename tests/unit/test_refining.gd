@@ -118,3 +118,26 @@ func test_ethanol_fills_into_drums_for_kingsport_by_train():
 	assert_eq(c.requirements[0].item.id, &"ethanol_drum")
 	assert_true(data.research_def(&"fermentation").unlocks_buildings.has(data.building(&"drum_filler")))
 	assert_gt(data.item(&"ethanol_drum").value, roundi(20.0 * data.fluid(&"ethanol").value), "a drum is worth a bit more than its ethanol loose")
+
+
+# --- Lactic acid (M10) ---
+
+func test_lactic_acid_ferments_purifies_and_sells():
+	var r := data.research_def(&"lactic_acid")
+	assert_true(r.prerequisites.has(data.research_def(&"fermentation")))
+	_filled_tank(Vector2i(-2, 0), &"glucose_syrup", 400.0)
+	var ferm := w.buildings.place(data.building(&"fermenter"), Vector2i(0, 0), Facing.EAST)
+	w.machines.set_recipe(ferm, data.recipe(&"ferment_lactic"))
+	w.buildings.place(data.building(&"pipe"), Vector2i(3, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"purifier"), Vector2i(4, 0), Facing.EAST)
+	var buyer := w.buildings.place(data.building(&"oil_buyer"), Vector2i(6, 0), Facing.NORTH)
+	for i in 60 * SimClock.TICK_RATE:
+		w.step()
+	assert_gt(w.markets.paid.get(buyer.uid, 0), 0, "lactic acid sold")
+	assert_gt(w.stats.per_minute(&"lactic_acid", 60), 0.0)
+
+
+func test_lactic_acid_pays_more_than_ethanol_from_the_same_syrup():
+	var lactic := 8.0 * data.fluid(&"lactic_acid").value
+	var ethanol := 6.0 * data.fluid(&"ethanol").value + 1.4 * data.item(&"ddgs").value
+	assert_gt(lactic, ethanol, "the higher tier pays more")
