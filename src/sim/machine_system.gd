@@ -16,6 +16,9 @@ signal crafted(b: PlacedBuilding)
 
 ## Fluid buffers hold this many crafts' worth.
 const FLUID_BUFFER_CRAFTS := 2.0
+## How fast `MachineState.busy` follows the machine (per tick; about a
+## half-minute average).
+const BUSY_RATE := 1.0 / (30.0 * SimClock.TICK_RATE)
 
 var _grid: BuildingGrid
 var _data: GameData
@@ -84,7 +87,50 @@ func tick(_world: World) -> void:
 				if b.machine.recipe == null:
 					b.machine.recipe = recipe_for(b)
 	for b in _machines:
+		var m := b.machine
+		var was := m.progress
+		var was_crafting := m.crafting
 		_step(b)
+		var worked := m.progress != was or (was_crafting and not m.crafting)
+		m.busy += ((1.0 if worked else 0.0) - m.busy) * BUSY_RATE
+
+
+## Why machine `b` isn't working right now, in words, or "" if it is.
+func idle_reason(b: PlacedBuilding) -> String:
+	var m := b.machine
+	if m == null:
+		return ""
+	var r := m.recipe if m.recipe else recipe_for(b)
+	if r == null:
+		return "No recipe"
+	if m.contaminated:
+		return "Contaminated: click it and press Clean"
+	if m.crafting:
+		return "Needs turning (crank it or join it to a water wheel)" if power and power.factor(b) <= 0.0 else ""
+	for a in r.outputs:
+		if m.output.space_for(a.item) < a.amount:
+			return "Output full: %s is backing up" % a.item.display_name
+	var fout := r.fluid_out()
+	if fout and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001:
+		return "%s can't get out: pipe it away from the front" % fout.fluid.display_name
+	var side := r.fluid_side_out()
+	if side and m.fluid_side + side.amount > side.amount * FLUID_BUFFER_CRAFTS + 0.0001:
+		return "%s can't get out: pipe it away from the left side" % side.fluid.display_name
+	var lacking := PackedStringArray()
+	for a in r.inputs:
+		if m.input.count(a.item) < a.amount:
+			lacking.append(a.item.display_name)
+	var fin := r.fluid_in()
+	if fin and m.fluid_in < fin.amount - 0.0001:
+		lacking.append(fin.fluid.display_name)
+	if not lacking.is_empty():
+		return "Waiting for " + ", ".join(lacking)
+	return ""
+
+
+## How many crafts a minute machine `b` makes of recipe `r` when it never waits.
+static func crafts_per_minute(b: PlacedBuilding, r: RecipeDef) -> float:
+	return 60.0 / (r.ticks() * SimClock.TICK_SECONDS) * b.def.crafting_speed
 
 
 func _step(b: PlacedBuilding) -> void:

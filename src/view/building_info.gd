@@ -147,16 +147,13 @@ func _process(_delta: float) -> void:
 		var r := _world.machines.recipe_for(b)
 		lines.append("Making: " + (r.describe() if r else "nothing"))
 		lines.append("Speed %sx%s" % [str(b.def.crafting_speed), "   ·   Click for details" if recipes.size() > 1 else ""])
-		if b.machine.crafting and _world.power.factor(b) <= 0.0:
-			lines.append("Stopped: needs turning")
-		elif b.machine.crafting:
+		var why := _world.machines.idle_reason(b)
+		if why == "":
 			lines.append("Working: %d%%" % roundi(b.machine.fraction(b.def.crafting_speed) * 100))
-		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
-			lines.append("Stopped: output full (a co-product is backing up)")
 		else:
-			lines.append("Waiting for ingredients")
-		if b.machine.contaminated:
-			lines.append("Contaminated! Click it and press Clean")
+			lines.append("Stopped: " + why)
+		if r:
+			lines.append("Busy %d%% lately  ·  at full speed: %s a minute" % [roundi(b.machine.busy * 100), _rates(b, r)])
 		var pl := power_line(_world, b)
 		if pl != "":
 			lines.append(pl)
@@ -254,6 +251,21 @@ static func _contents(inv: Inventory) -> String:
 	for pair: Array in inv.summary():
 		parts.append("%s × %d" % [pair[0].display_name, pair[1]])
 	return "empty" if parts.is_empty() else ", ".join(parts)
+
+
+## What machine `b` makes a minute of recipe `r` at full speed ("15 Flour, 5 Bran").
+func _rates(b: PlacedBuilding, r: RecipeDef) -> String:
+	var per := MachineSystem.crafts_per_minute(b, r)
+	var parts := PackedStringArray()
+	for a in r.outputs:
+		parts.append("%s %s" % [_fmt(a.amount * per), a.item.display_name])
+	for f in r.fluid_outputs:
+		parts.append("%s %s" % [_fmt(f.amount * per), f.fluid.display_name])
+	return ", ".join(parts)
+
+
+static func _fmt(v: float) -> String:
+	return "%d" % roundi(v) if v >= 10.0 or is_equal_approx(v, roundf(v)) else "%.1f" % v
 
 
 ## A line on a machine's power, or "" for machines that need none.

@@ -18,6 +18,9 @@ var fluid_in := 0.0
 var fluid_out := 0.0
 ## Liquid co-product waiting to be piped out of the left side.
 var fluid_side := 0.0
+## How busy it has been lately: 0 (idle) to 1 (working every tick), a moving
+## average over roughly the last half minute. Not saved.
+var busy := 0.0
 ## True when bacteria have got in: the machine stops until it's cleaned.
 var contaminated := false
 ## Crafts finished since it was last cleaned (contamination gets likelier).

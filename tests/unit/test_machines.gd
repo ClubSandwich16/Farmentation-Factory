@@ -160,3 +160,44 @@ func test_inserter_between_machines_picks_what_the_next_one_needs():
 	_run(w, 400)
 	assert_eq(o.machine.output.count(data.item(&"bread")), 1)
 	assert_eq(g.machine.output.count(bran), 5, "bran stays behind")
+
+
+# --- Why a machine waits, and how busy it is ---
+
+func test_idle_reasons_say_what_a_machine_waits_for():
+	var wd := World.new(GameData.load_default(), 42)
+	wd.research.unlock_everything()
+	var d := wd.data
+	var steep := wd.buildings.place(d.building(&"steep_tank"), Vector2i(0, 0), Facing.EAST)
+	wd.step()
+	assert_string_contains(wd.machines.idle_reason(steep), "Corn")
+	assert_string_contains(wd.machines.idle_reason(steep), "Water")
+	var tank := wd.buildings.place(d.building(&"tank"), Vector2i(-2, 0), Facing.NORTH)
+	var net := wd.fluids.network_at(tank.origin)
+	net.budget = 1e9
+	net.add(d.fluid(&"water"), 1000.0)
+	steep.machine.input.insert(d.item(&"corn"), 50)
+	for i in 60 * 40:
+		wd.step()
+	# Nothing piped away from the front: the slurry backs up.
+	assert_string_contains(wd.machines.idle_reason(steep), "Steeped corn slurry can't get out")
+	assert_lt(steep.machine.busy, 0.9, "it stood still for a while")
+
+
+func test_a_busy_machine_reads_near_full():
+	var wd := World.new(GameData.load_default(), 42)
+	wd.research.unlock_everything()
+	var d := wd.data
+	var steep := wd.buildings.place(d.building(&"steep_tank"), Vector2i(0, 0), Facing.EAST)
+	var tank := wd.buildings.place(d.building(&"tank"), Vector2i(-2, 0), Facing.NORTH)
+	var net := wd.fluids.network_at(tank.origin)
+	net.budget = 1e9
+	net.add(d.fluid(&"water"), 5000.0)
+	wd.buildings.place(d.building(&"tank"), Vector2i(3, 0), Facing.NORTH)
+	wd.buildings.place(d.building(&"tank"), Vector2i(0, -2), Facing.NORTH)
+	steep.machine.input.insert(d.item(&"corn"), 100)
+	for i in 60 * 60:
+		wd.step()
+	assert_eq(wd.machines.idle_reason(steep), "")
+	assert_gt(steep.machine.busy, 0.8)
+	assert_almost_eq(MachineSystem.crafts_per_minute(steep, d.recipe(&"steep_corn")), 5.0, 0.01, "12 s a craft")

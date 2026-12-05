@@ -248,16 +248,16 @@ func _refresh() -> void:
 			lines.append(pl)
 		_bar.visible = true
 		_bar.value = b.machine.fraction(b.def.crafting_speed)
-		if b.machine.crafting and _world.power.factor(b) <= 0.0:
-			lines.append("Stopped: needs turning")
-		elif b.machine.crafting:
+		var why := _world.machines.idle_reason(b)
+		if why == "":
 			lines.append("Working")
-		elif r and b.machine.output.space_for(r.outputs[0].item) < r.outputs[0].amount:
-			lines.append("Stopped: output full. Run a belt from its output side (the notch) to carry every product away, co-products too.")
+		elif why.begins_with("Output full"):
+			lines.append("Stopped: %s. Run a belt from its output side (the notch) to carry every product away, co-products too." % why)
 		else:
-			lines.append("Waiting for ingredients")
+			lines.append("Stopped: " + why)
+		lines.append("Busy %d%% lately" % roundi(b.machine.busy * 100))
 		if b.machine.contaminated:
-			lines.append("CONTAMINATED: stopped until cleaned")
+			pass
 		elif b.def.contamination_risk > 0.0 and _world.threats.enabled():
 			lines.append("%d crafts since last cleaned" % b.machine.crafts_since_clean)
 		lines.append_array(FluidInfo.machine_lines(_world, b))
