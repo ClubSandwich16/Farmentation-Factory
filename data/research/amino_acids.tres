@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/ddgs.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/gluten_feed.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/research/fermentation.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/recipes/ferment_lysine.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/recipes/dry_lysine.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/recipes/mix_premium_feed.tres" id="x6"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("x1")
+amount = 60
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("x2")
+amount = 60
+
+[resource]
+script = ExtResource("1_rd")
+id = &"amino_acids"
+display_name = "Amino acids"
+description = "Bacteria in a fermenter make lysine, an amino acid; dry it and mix it into gluten feed for premium feed."
+prerequisites = Array[Resource]([ExtResource("x3")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 160
+time = 100.0
+unlocks_buildings = Array[ExtResource("90_bd")]([])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x4"), ExtResource("x5"), ExtResource("x6")])

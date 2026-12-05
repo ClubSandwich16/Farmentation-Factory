@@ -129,6 +129,18 @@ acid at the Liquids buyer ($6 a unit — the best use of glucose so far).
 Next on M9: the germ line (germ dryer, expeller, oil refining), high-
 fructose syrup, CO2 capture, and a refinery town.
 
+## M10 Bio-industry: done in a first version
+
+Everything on your list is in, each as its own research after Fermentation, on the **Refinery** tab:
+**PLA plastic** (polymerizer), **citric acid** (mould fermentation + crystallizer), **lysine** and
+**premium feed**, **sweeteners** (maltodextrin, sorbitol from a hydrogenator, and allulose — a rare
+low-calorie sugar made from fructose with enzymes), and **yeast** (also speeds up ethanol). A new city,
+**Ironbridge**, buys plastics, acids, sweeteners, enzymes, feed and yeast by train.
+
+The fermenter is now the heart of the refinery: click it to choose beer, lactic, citric, lysine,
+enzymes or yeast. Numbers are first guesses: each step is set to pay a bit more than the step before
+it, and the tests check that.
+
 ## Your calls
 
 - Later, as you said: plane costs, speeds, loads and the orders.

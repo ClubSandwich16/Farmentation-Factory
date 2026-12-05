@@ -126,3 +126,60 @@ func test_brightwater_buys_syrup_drums_and_ddgs_by_train():
 	var ids := c.requirements.map(func(a: ItemAmount) -> StringName: return a.item.id)
 	assert_eq(ids, [&"syrup_drum", &"ddgs"])
 	assert_true(c.prerequisites.has(w.contracts.contract(&"kingsport_ethanol")))
+
+
+# --- M10: plastics, acids, amino acids, sweeteners, yeast ---
+
+func test_lactic_acid_polymerizes_into_pla_worth_more():
+	var m := _machine(&"polymerizer", &"polymerize_pla", &"lactic_acid", 100.0)
+	_run(data.recipe(&"polymerize_pla").time * 2 + 0.5)
+	assert_eq(m.machine.output.count(data.item(&"pla")), 8)
+	assert_gt(4 * data.item(&"pla").value, 20.0 * data.fluid(&"lactic_acid").value)
+
+
+func test_citric_broth_crystallizes():
+	var m := _machine(&"crystallizer", &"crystallize_citric", &"citric_broth", 100.0)
+	_run(data.recipe(&"crystallize_citric").time * 2 + 0.5)
+	assert_eq(m.machine.output.count(data.item(&"citric_acid")), 6)
+
+
+func test_lysine_makes_premium_feed():
+	var mixer := w.buildings.place(data.building(&"feed_mixer"), Vector2i(0, 0), Facing.EAST)
+	w.machines.set_recipe(mixer, data.recipe(&"mix_premium_feed"))
+	mixer.machine.input.insert(data.item(&"gluten_feed"), 8)
+	mixer.machine.input.insert(data.item(&"lysine"), 2)
+	_run(data.recipe(&"mix_premium_feed").time * 2 + 0.5)
+	assert_eq(mixer.machine.output.count(data.item(&"premium_feed")), 10)
+	assert_gt(5 * data.item(&"premium_feed").value, 4 * data.item(&"gluten_feed").value + data.item(&"lysine").value)
+
+
+func test_sorbitol_and_allulose():
+	var h := _machine(&"hydrogenator", &"hydrogenate_glucose", &"glucose_syrup", 100.0)
+	_run(data.recipe(&"hydrogenate_glucose").time * 2 + 0.5)
+	assert_eq(_front(h).fluid, data.fluid(&"sorbitol"))
+	var w2 := World.new(data, 1)
+	w2.research.unlock_everything()
+	w = w2
+	var iso := _machine(&"isomerizer", &"make_allulose", &"hfcs", 200.0)
+	iso.machine.input.insert(data.item(&"enzyme"), 2)
+	_run(data.recipe(&"make_allulose").time + 0.5)
+	assert_eq(_front(iso).fluid, data.fluid(&"allulose_syrup"))
+
+
+func test_yeast_speeds_up_ethanol():
+	var plain := data.recipe(&"ferment_glucose")
+	var boosted := data.recipe(&"ferment_with_yeast")
+	assert_lt(boosted.time, plain.time)
+	assert_gt(boosted.fluid_out().amount, plain.fluid_out().amount)
+
+
+func test_ironbridge_wants_the_bio_industry_products_by_train():
+	var a := w.contracts.contract(&"ironbridge_plastics")
+	var b := w.contracts.contract(&"ironbridge_food")
+	assert_eq((a.town as TownDef).id, &"ironbridge")
+	assert_true(b.prerequisites.has(a))
+	for c in [a, b]:
+		assert_eq(c.route, &"train")
+		for r in c.requirements:
+			var made := data.recipes.any(func(x: RecipeDef) -> bool: return x.outputs.any(func(o: ItemAmount) -> bool: return o.item == r.item))
+			assert_true(made, "%s can be made" % r.item.id)

@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/pla.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/citric_acid.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/contracts/brightwater_refinery.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/towns/ironbridge.tres" id="x5"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 60
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 60
+
+[sub_resource type="Resource" id="w0"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 250
+
+[resource]
+script = ExtResource("5_cd")
+id = &"ironbridge_plastics"
+title = "Plastics and acids for Ironbridge"
+description = "Ironbridge's plastics works and drinks plants want PLA pellets and citric acid. Run a train to its goods yard."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1")])
+reward_money = 22000
+reward_points = 600
+rewards = Array[ExtResource("1_ia")]([SubResource("w0")])
+prerequisites = Array[Resource]([ExtResource("x4")])
+route = &"train"
+town = ExtResource("x5")

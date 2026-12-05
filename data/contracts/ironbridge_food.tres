@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/maltodextrin.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/allulose.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/enzyme.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/items/premium_feed.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/items/yeast.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="x6"]
+[ext_resource type="Resource" path="res://data/contracts/ironbridge_plastics.tres" id="x7"]
+[ext_resource type="Resource" path="res://data/towns/ironbridge.tres" id="x8"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 80
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 30
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 40
+
+[sub_resource type="Resource" id="q3"]
+script = ExtResource("1_ia")
+item = ExtResource("x4")
+amount = 100
+
+[sub_resource type="Resource" id="q4"]
+script = ExtResource("1_ia")
+item = ExtResource("x5")
+amount = 60
+
+[sub_resource type="Resource" id="w0"]
+script = ExtResource("1_ia")
+item = ExtResource("x6")
+amount = 300
+
+[resource]
+script = ExtResource("5_cd")
+id = &"ironbridge_food"
+title = "Sweeteners and enzymes for Ironbridge"
+description = "The food plants and labs want maltodextrin, allulose and enzymes, plus premium feed and yeast for the farms around the city."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1"), SubResource("q2"), SubResource("q3"), SubResource("q4")])
+reward_money = 30000
+reward_points = 800
+rewards = Array[ExtResource("1_ia")]([SubResource("w0")])
+prerequisites = Array[Resource]([ExtResource("x7")])
+route = &"train"
+town = ExtResource("x8")

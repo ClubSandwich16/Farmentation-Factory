@@ -40,7 +40,22 @@
   recipe *Recover enzymes* → **Enzymes** (an item).
 - New **Refinery** building tab: enzyme reactor, fermenter, distillation column, purifier, oil refiner,
   CO2 compressor, isomerizer (the Wet mill tab had grown to 13).
-- 16 new tests (451 total).
+- **M10 Bio-industry, the rest** (all research after Fermentation, on the Refinery tab):
+  - **Bioplastics:** **Polymerizer** turns 20 lactic acid into 4 **PLA pellets** ($35 each).
+  - **Citric acid:** fermenter recipe *Ferment citric broth (mould)*; **Crystallizer** makes **Citric
+    acid** crystals.
+  - **Amino acids:** fermenter recipe *Ferment lysine broth*, dryer *Dry lysine*; feed mixer *Mix
+    premium feed* (4 gluten feed + 1 lysine → 5 **Premium feed**).
+  - **Sweeteners:** enzyme reactor *Partly break down starch* → maltodextrin syrup, dryer → **Maltodextrin**;
+    **Hydrogenator** turns glucose into **Sorbitol** (sells as a liquid); isomerizer *Turn fructose
+    into allulose* (with enzymes) and crystallizer → **Allulose**, a rare low-calorie sugar ($40).
+  - **Yeast:** fermenter *Grow yeast*, dryer *Dry yeast* → **Baker's yeast**; fermenter *Ferment glucose
+    with added yeast*: faster, more beer and CO2.
+  - **Ironbridge**, an industrial city about 480 tiles out, with two train orders: *Plastics and acids*
+    (60 PLA + 60 citric acid) and *Sweeteners and enzymes* (maltodextrin, allulose, enzymes, premium
+    feed, yeast).
+- *Pillar of the village* now needs 20 contracts, *Know-how* 22 technologies.
+- 22 new tests (457 total).
 
 ## 2026-12-05 (late: slurries in pipes, production stats, machine status)
 

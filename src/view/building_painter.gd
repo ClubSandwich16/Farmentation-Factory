@@ -231,6 +231,27 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(col, short * 0.11, Color(0.96, 0.72, 0.2) * tint)
 				ci.draw_arc(col, short * 0.17, 0, TAU, 20, dark, 1.5)
 			ci.draw_line(c - Vector2(short * 0.02, 0), c + Vector2(short * 0.02, 0), dark, 3.0)
+		&"polymerizer":
+			# A stirred reactor feeding an extruder that cuts pellets.
+			ci.draw_circle(c - Vector2(short * 0.15, 0), short * 0.22, light)
+			ci.draw_arc(c - Vector2(short * 0.15, 0), short * 0.22, 0, TAU, 20, dark, 1.5)
+			ci.draw_rect(Rect2(c + Vector2(short * 0.05, -short * 0.06), Vector2(short * 0.3, short * 0.12)), dark)
+			for k in 3:
+				ci.draw_circle(c + Vector2(short * 0.38, -short * 0.16 + k * short * 0.16), short * 0.04, Color.WHITE * tint)
+		&"crystallizer":
+			# A conical vessel seen from above with crystals glinting inside.
+			ci.draw_circle(c, short * 0.34, light)
+			ci.draw_arc(c, short * 0.34, 0, TAU, 32, dark, 2.0)
+			for k in 5:
+				var d := Vector2.RIGHT.rotated(TAU * k / 5.0) * short * 0.16
+				ci.draw_colored_polygon(PackedVector2Array([c + d + Vector2(0, -4), c + d + Vector2(3, 0), c + d + Vector2(0, 4), c + d + Vector2(-3, 0)]), Color(0.9, 0.97, 1.0) * tint)
+		&"hydrogenator":
+			# A thick pressure vessel with bolted flanges and a hydrogen line.
+			ci.draw_circle(c, short * 0.3, light)
+			ci.draw_arc(c, short * 0.3, 0, TAU, 32, dark, 3.0)
+			for k in 8:
+				ci.draw_circle(c + Vector2.RIGHT.rotated(TAU * k / 8.0) * short * 0.3, 2.0, dark)
+			ci.draw_line(c, c + Vector2(short * 0.42, -short * 0.42), Color(0.85, 0.3, 0.3) * tint, 2.0)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

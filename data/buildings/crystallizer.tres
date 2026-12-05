@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"crystallizer"
+display_name = "Crystallizer"
+price = 750
+size = Vector2i(2, 2)
+color = Color(0.7, 0.74, 0.8, 1)
+category = &"refinery"
+look = &"crystallizer"
+crafting_categories = Array[StringName]([&"crystallizing"])
+crafting_speed = 1.0
+fluid_ports = true
