@@ -1,5 +1,32 @@
 # Changelog
 
+## 2026-12-05 (later: several planes, cargo planes and airports)
+
+- Blake: there will be more than one plane, much bigger planes and airports. Tuning of cost, speed,
+  load and orders is left for later.
+- **Planes are data** (`AircraftDef`, `data/aircraft/`): capacity, speed, build cost and time, wait
+  before take-off, and looks (size, colours, one or two engines). **Biplane**: 60 items, 20 tiles/s,
+  40 planks + 20 fiber. **Cargo plane**: 200 items, 16 tiles/s, 100 planks + 50 fiber + 40 bricks,
+  twin engines, 1.6x the size.
+- **Several planes per base:** an air base (`BuildingDef.airstrip`) names the kind of plane it builds
+  (`aircraft`) and has parking **stands** (`stands`, `stand_heading`), one plane each. It builds them
+  one at a time, asking for the next plane's parts and for cargo for the built ones together. Planes on
+  the ground load in turn (one fills, then the next) and fly on their own. `AirSystem.planes_of`,
+  `building_at`, `built_count`, `plane_status`, `stand_pos`.
+- Cargo the open air order no longer takes (it was finished another way, or the next order opened)
+  goes back into the base's store instead of being flown to the wrong town.
+- New research **Airports** (after Flight, once *Fresh bread for Highmoor* is done; 150 planks, 80 fiber,
+  100 bricks, 150 RP) unlocks the **Airport** (Logistics tab, $6,000, 12x5): a tarmac runway, an apron
+  with **three stands** for cargo planes, a terminal and a control tower.
+- New far town **Stonecross** (about 650 tiles inland) and its order **Airlift to Stonecross** (400
+  starch + 400 corn gluten feed) after Highmoor's: $15,000, 500 RP, 200 corn and bigger pockets.
+- The air base card lists every stand's plane and what it's doing. Logistics now has ten buildings:
+  **0** picks the tenth.
+- Save format 30: each plane records its kind and stand. Format 29 planes load as biplanes on their
+  airstrip's only stand.
+- *Pillar of the village* now needs all 14 contracts; *Know-how* all 11 technologies.
+- 8 new tests (406 total).
+
 ## 2026-12-05 (night: contract deliveries by air)
 
 - Contracts can now ship by **air** (`ContractDef.route = &"air"`). An air contract takes only what your

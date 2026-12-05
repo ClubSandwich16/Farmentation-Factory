@@ -15,7 +15,7 @@ Controls so far:
 | Walk (the camera follows) | W A S D or arrow keys |
 | Look around | Right/middle-mouse drag or two-finger trackpad scroll (walk again to snap back) |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Defense, Storage), then 1–9 or click |
+| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Defense, Storage), then 1–9 (0 for the tenth) or click |
 | Rotate | R (Shift+R turns the other way); with nothing in hand, R turns the building under the cursor |
 | Water fields early | Dig Trenches (Farming tab) from water to your fields; O shows the moisture rise |
 | Crank a hand mill | Hold G while hovering it, standing right next to it; or power it with a Water wheel + Drive shafts (Production tab) |
@@ -39,7 +39,7 @@ Controls so far:
 | Soil overlay (off / fertility / moisture) | O |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
-| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: build a Shipyard (Logistics tab, after Shipbuilding research) on a shore facing water that reaches the sea, R to turn it toward the water; feed it planks to build its ship, then the goods; the ship sails them to the town's quay. Air contracts: build an Airstrip (Logistics tab, after Flight research) anywhere on open land; feed it planks and fiber to build its plane, then the goods; the plane flies them straight to the town's airfield |
+| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: build a Shipyard (Logistics tab, after Shipbuilding research) on a shore facing water that reaches the sea, R to turn it toward the water; feed it planks to build its ship, then the goods; the ship sails them to the town's quay. Air contracts: build an Airstrip (Logistics tab, after Flight research) anywhere on open land; feed it planks and fiber to build its biplane, then the goods; planes fly them straight to the town's airfield. Later an Airport (after Airports research) keeps three big cargo planes, built one at a time from planks, fiber and bricks |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
