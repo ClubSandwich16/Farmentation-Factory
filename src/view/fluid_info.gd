@@ -21,8 +21,12 @@ static func lines_for(world: World, b: PlacedBuilding) -> PackedStringArray:
 			else:
 				out.append("Pumping")
 		&"pump":
-			out.append("Moves up to %d/s from behind to in front (one way)" % roundi(b.def.fluid_rate))
-			out.append("Pumping" if b.phase == 1 else "Idle: nothing behind, or no room in front")
+			if b.def.overflow_level > 0.0:
+				out.append("Passes fluid on only while the pipe behind is over %d%% full" % roundi(b.def.overflow_level * 100))
+				out.append("Overflowing" if b.phase == 1 else "Closed: the pipe behind isn't full enough")
+			else:
+				out.append("Moves up to %d/s from behind to in front (one way)" % roundi(b.def.fluid_rate))
+				out.append("Pumping" if b.phase == 1 else "Idle: nothing behind, or no room in front")
 		&"sprinkler":
 			out.append("Uses %s water/s to keep fields within %d tiles moist" % [str(b.def.fluid_rate), b.def.irrigation_radius])
 			out.append("Watering" if b.phase == 1 else "Dry: connect it to water")

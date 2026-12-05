@@ -258,7 +258,11 @@ func _run_pump(b: PlacedBuilding) -> void:
 	var dst: Network = _by_uid.get(front_b.uid)
 	if src == null or dst == null or src == dst or src.fluid == null or not dst.accepts(src.fluid):
 		return
-	var n := minf(b.def.fluid_rate * SimClock.TICK_SECONDS, minf(src.amount, minf(src.budget, minf(dst.free_space(), dst.budget))))
+	var spare := src.amount
+	if b.def.overflow_level > 0.0:
+		# An overflow valve: only what is above its level behind it.
+		spare = src.amount - b.def.overflow_level * src.capacity
+	var n := minf(b.def.fluid_rate * SimClock.TICK_SECONDS, minf(spare, minf(src.budget, minf(dst.free_space(), dst.budget))))
 	if n <= 0.0:
 		return
 	var f := src.fluid

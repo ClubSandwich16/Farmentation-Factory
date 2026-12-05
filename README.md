@@ -37,6 +37,7 @@ Controls so far:
 | Research | T: buy a technology with research points, or pick one and feed Labs (Production) the items it needs |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
+| Sell only surplus fluid | Put an Overflow valve (Fluids tab) between the pipe and a buyer: it opens above 80% full |
 | Production stats (made / used per minute, last minute or 10 minutes) | L |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |

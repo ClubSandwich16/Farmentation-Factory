@@ -189,6 +189,16 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 3.0)
 				ci.draw_line(c, c + d * short * 0.22, dark, 2.0)
 			draw_chevron(ci, c + fwd * short * 0.3, facing, dark, 4.0)
+		&"valve":
+			# A valve: two triangles point to point, a handwheel on top and a
+			# flow arrow ahead.
+			var side := Vector2(-fwd.y, fwd.x)
+			var w := short * 0.28
+			ci.draw_colored_polygon(PackedVector2Array([c - fwd * w + side * w, c - fwd * w - side * w, c]), light)
+			ci.draw_colored_polygon(PackedVector2Array([c + fwd * w + side * w, c + fwd * w - side * w, c]), light)
+			ci.draw_line(c, c + side * w * 1.2, dark, 2.0)
+			ci.draw_circle(c + side * w * 1.2, short * 0.09, Color(0.85, 0.3, 0.25) * tint)
+			draw_chevron(ci, c + fwd * short * 0.36, facing, dark, 3.5)
 		&"stall":
 			# A striped awning over a counter of goods.
 			var aw := Rect2(body.position + Vector2(3, 3), Vector2(body.size.x - 6, body.size.y * 0.4))

@@ -47,7 +47,10 @@
   a little more than the $18 its 3 dried starch fetch at a market stall. *Know-how* now needs all 12 technologies.
 - Surplus **steepwater** sells at the buyer for $0.10 a unit (as corn steep liquor), so a full
   steepwater tank no longer has to stop the steep tank and the wet mill behind it.
-- 28 new tests (434 total).
+- **Overflow valve** (Fluids tab, $25, unlocked with Pipes): a one-way valve that passes fluid on only
+  while the pipe behind it is over 80% full, and never drains it below that
+  (`BuildingDef.overflow_level` on a pump). Put one in front of a buyer to sell only the surplus.
+- 29 new tests (435 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

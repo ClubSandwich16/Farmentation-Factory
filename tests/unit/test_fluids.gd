@@ -195,3 +195,27 @@ func test_fluid_survives_save_and_load():
 	assert_almost_eq(net2.amount, 1000.0, 0.05)
 	assert_eq(net2.fluid, data.fluid(&"water"))
 	assert_eq(net2.members.size(), 4)
+
+
+# --- Overflow valve ---
+
+func test_an_overflow_valve_passes_only_the_surplus():
+	var wd := World.new(GameData.load_default(), 42)
+	wd.research.unlock_everything()
+	var d := wd.data
+	var tank := wd.buildings.place(d.building(&"tank"), Vector2i(0, 0), Facing.NORTH)
+	wd.buildings.place(d.building(&"overflow_valve"), Vector2i(2, 0), Facing.EAST)
+	var out := wd.buildings.place(d.building(&"tank"), Vector2i(3, 0), Facing.NORTH)
+	var src := wd.fluids.network_of(tank)
+	src.budget = 1e9
+	src.add(d.fluid(&"water"), 1500.0)  # 60% of 2500: below the valve's 80%
+	for i in 60:
+		wd.step()
+	assert_almost_eq(wd.fluids.network_of(out).amount, 0.0, 0.01, "closed below its level")
+	src = wd.fluids.network_of(tank)
+	src.budget = 1e9
+	src.add(d.fluid(&"water"), 900.0)  # now 96%
+	for i in 120:
+		wd.step()
+	assert_almost_eq(wd.fluids.network_of(tank).amount, 2000.0, 1.0, "drained down to 80% and no further")
+	assert_almost_eq(wd.fluids.network_of(out).amount, 400.0, 1.0, "the surplus passed on")
