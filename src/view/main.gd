@@ -38,6 +38,7 @@ var _sound: SoundBoard
 var _steam: SteamBridge
 var _contracts_panel: ContractsPanel
 var _stats_panel: StatsPanel
+var _recipes: RecipeBrowser
 
 ## The running game world (simulation state).
 var world: World
@@ -168,6 +169,9 @@ func _ready() -> void:
 	_stats_panel = StatsPanel.new()
 	$UI.add_child(_stats_panel)
 	_stats_panel.setup(world)
+	_recipes = RecipeBrowser.new()
+	$UI.add_child(_recipes)
+	_recipes.setup(world)
 	var ach_panel := AchievementsPanel.new()
 	$UI.add_child(ach_panel)
 	ach_panel.setup(world)
@@ -240,6 +244,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).physical_keycode == KEY_L and not (event as InputEventKey).is_command_or_control_pressed():
 		_stats_panel.toggle()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).physical_keycode == KEY_B and not (event as InputEventKey).is_command_or_control_pressed() \
+			and not (_recipes.visible and _recipes.get_viewport().gui_get_focus_owner() is LineEdit):
+		_recipes.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stress_test"):
 		stress_test()
