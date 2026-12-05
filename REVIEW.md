@@ -84,6 +84,14 @@ into it and it pays $0.25 a unit. Before, a full oil tank quietly stopped the pr
 line behind it. Next crops on the
 doc's list: sugar beets, potatoes, sunflowers, hemp.
 
+**Refining, step one.** The design doc's tier 4 starts with glucose syrup, so: research **Refining**
+(after Co-products), then an **Enzyme reactor** (Wet mill tab) turns starch slurry into glucose syrup.
+Pipe a centrifuge's front outlet into it instead of (or beside) a dryer, and its front into the Oil and
+syrup buyer. Syrup sells for more per unit than starch slurry would make as dried starch, so it's a
+choice between starch for contracts and syrup for cash. The rest of the refinery (high-fructose
+syrup, fermenting to ethanol, CO2, yeast) could be its own milestone — want me to add M9 Refinery to
+the roadmap?
+
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
 that roadmap line in the doc (and three for *Transport tiers*) (off-spec when fluid runs short, mash from wrong items, wear from
 running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.

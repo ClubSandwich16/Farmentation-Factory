@@ -40,7 +40,11 @@
   corn oil and soy oil at $0.25 a unit, up to 20 units a second (`FluidDef.value`,
   `BuildingDef.fluid_market`, `MarketSystem`). Before this, oil had nowhere to go: once a tank filled,
   the oil press stopped, and germ backed up into the wet grinder. Other fluids aren't bought.
-- 25 new tests (431 total).
+- **Refining, step one** (design doc tier 4): new research **Refining** (after Co-products) unlocks the
+  **Enzyme reactor** (Wet mill tab, $400, 2x2): *Turn starch into glucose syrup* (20 starch slurry →
+  15 glucose syrup, 5 s), piped in at the back and out at the front. Glucose syrup sells at the buyer
+  (renamed **Oil and syrup buyer**) for $0.40 a unit. *Know-how* now needs all 12 technologies.
+- 27 new tests (433 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

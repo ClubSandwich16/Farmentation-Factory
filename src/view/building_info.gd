@@ -99,7 +99,7 @@ func _process(_delta: float) -> void:
 		elif net and net.fluid:
 			lines.append("Nobody buys %s here: pipe in oil" % net.fluid.display_name)
 		else:
-			lines.append("Pipe corn oil or soy oil in: it sells for money")
+			lines.append("Pipe in corn oil, soy oil or glucose syrup: it sells for money")
 		lines.append("Paid out: $%d" % _world.markets.paid.get(b.uid, 0))
 	elif b.def.airfield:
 		var town := _world.towns.town_of(b)
