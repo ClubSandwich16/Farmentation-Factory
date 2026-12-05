@@ -93,8 +93,9 @@ syrup, fermenting to ethanol, CO2, yeast) could be its own milestone — want me
 the roadmap?
 
 Spare **steepwater** also sells at the buyer ($0.10 a unit): the steep tank makes more than the feed
-mixer uses, and a full steepwater tank used to stop the whole wet mill. Pipe the steep tank's side
-outlet to the feed mixer and let the rest overflow to a buyer.
+mixer uses, and a full steepwater tank used to stop the whole wet mill. Give each steep tank's side
+outlet its own pipe: some to feed mixers, any spare ones to a buyer. (A buyer on the same pipe as a
+mixer sells it all and starves the mixer — pipes don't overflow, they share.)
 
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
 that roadmap line in the doc (and three for *Transport tiers*) (off-spec when fluid runs short, mash from wrong items, wear from
