@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 29
+const FORMAT_VERSION := 30
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -330,6 +330,16 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		29:
+			# Format 30 let an air base keep several planes, of a kind named in
+			# each entry ("craft", "stand"). Format 29 bases were all airstrips
+			# with one biplane on their only stand.
+			var planes: Variant = d.get("planes")
+			if planes is Array:
+				for e: Variant in planes:
+					if e is Dictionary:
+						(e as Dictionary)["craft"] = "biplane"
+						(e as Dictionary)["stand"] = 0
 		28:
 			# Format 29 added airstrips' planes ("planes"). Older worlds had none.
 			d["planes"] = []

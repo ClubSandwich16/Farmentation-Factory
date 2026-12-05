@@ -141,6 +141,19 @@ func problems() -> PackedStringArray:
 			out.append("Building %s is in no building-menu tab (category '%s')." % [b.id, b.category])
 		if b.size.x < 1 or b.size.y < 1:
 			out.append("Building %s has a size below 1x1." % b.id)
+		if b.airstrip:
+			var craft := b.aircraft as AircraftDef
+			if craft == null or b.stands.is_empty():
+				out.append("Air base %s needs a kind of plane and at least one stand." % b.id)
+			elif craft.capacity < 1 or craft.speed <= 0.0 or craft.build_cost.is_empty():
+				out.append("Plane %s needs a capacity, a speed and a build cost." % craft.id)
+			else:
+				for a in craft.build_cost:
+					if a.item == null or item(a.item.id) != a.item:
+						out.append("Plane %s is built from an item that isn't in the items list." % craft.id)
+			for st in b.stands:
+				if st.x < 0.0 or st.y < 0.0 or st.x > b.size.x or st.y > b.size.y:
+					out.append("Air base %s has a stand outside its footprint." % b.id)
 		for c in b.crafting_categories:
 			categories[c] = true
 	for r in recipes:

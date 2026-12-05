@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+[ext_resource type="Resource" path="res://data/aircraft/cargo_plane.tres" id="2_ac"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"airport"
+display_name = "Airport"
+price = 6000
+size = Vector2i(12, 5)
+rotatable = false
+color = Color(0.5, 0.6, 0.42, 1)
+category = &"logistics"
+look = &"airport"
+inventory_slots = 30
+airstrip = true
+aircraft = ExtResource("2_ac")
+stands = Array[Vector2]([Vector2(2.2, 3.3), Vector2(5.8, 3.3), Vector2(9.4, 3.3)])
+stand_heading = Vector2(0, -1)

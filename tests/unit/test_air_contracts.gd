@@ -3,10 +3,13 @@ extends GutTest
 
 var data: GameData
 var w: World
+## The small plane airstrips build.
+var bi: AircraftDef
 
 
 func before_all() -> void:
 	data = GameData.load_default()
+	bi = data.building(&"airstrip").aircraft
 
 
 func before_each() -> void:
@@ -70,8 +73,8 @@ func _feed(strip: PlacedBuilding, id: StringName, n: int) -> int:
 ## A plane ready on its strip.
 func _rolled_out(strip: PlacedBuilding) -> AirSystem.Aircraft:
 	var p := w.air.plane_of(strip)
-	for id in AirSystem.BUILD_COST:
-		p.parts[id] = AirSystem.BUILD_COST[id]
+	for a in p.def.build_cost:
+		p.parts[a.item.id] = a.amount
 	p.state = AirSystem.State.PARKED
 	w.step()
 	return p
@@ -154,7 +157,7 @@ func test_an_airstrip_builds_its_plane_from_planks_and_fiber():
 	assert_eq(p.state, AirSystem.State.BUILDING)
 	assert_eq(_feed(strip, &"fiber", 30), 20)
 	watch_signals(w.air)
-	assert_true(_until(func() -> bool: return p.state == AirSystem.State.PARKED, AirSystem.BUILD_SECONDS + 1.0), "rolled out")
+	assert_true(_until(func() -> bool: return p.state == AirSystem.State.PARKED, bi.build_seconds + 1.0), "rolled out")
 	assert_signal_emit_count(w.air, "rolled_out", 1)
 	assert_eq(strip.inventory.total(), 0, "the parts went into the plane")
 	assert_true(Storage.accepts(strip, data.item(&"bread")), "now it takes the contract's goods")
@@ -170,13 +173,13 @@ func test_a_plane_loads_flies_straight_delivers_and_comes_home():
 	assert_eq(_feed(strip, &"bread", 30), 30)
 	w.step()
 	assert_eq(p.hold.get(&"bread", 0), 30, "loaded aboard")
-	assert_eq(strip.wanted.get(&"bread", 0), mini(120 - 30, AirSystem.CAPACITY), "asks only for what isn't aboard, a load at a time")
+	assert_eq(strip.wanted.get(&"bread", 0), mini(120 - 30, bi.capacity), "asks only for what isn't aboard, a load at a time")
 	watch_signals(w.air)
-	assert_true(_until(func() -> bool: return p.state == AirSystem.State.OUTBOUND, AirSystem.WAIT_SECONDS + 1.0), "took off after the wait")
+	assert_true(_until(func() -> bool: return p.state == AirSystem.State.OUTBOUND, bi.wait_seconds + 1.0), "took off after the wait")
 	assert_signal_emit_count(w.air, "took_off", 1)
 	assert_string_contains(w.air.status(strip), "Highmoor")
 	var field := w.air.airfield_for(c)
-	assert_eq(p.from, AirSystem.centre_of(strip))
+	assert_eq(p.from, AirSystem.stand_pos(strip, 0), "from its stand")
 	assert_eq(p.to, AirSystem.centre_of(field))
 	assert_eq(p.altitude(), 0.0, "still on the ground")
 	for i in 120:
@@ -186,7 +189,7 @@ func test_a_plane_loads_flies_straight_delivers_and_comes_home():
 	var line := (p.to - p.from).normalized()
 	assert_almost_eq((at - p.from).normalized().dot(line), 1.0, 0.001, "flies in a straight line")
 	assert_eq(w.contracts.delivered_to(c).get(&"bread", 0), 0, "nothing until it lands")
-	var trip := p.distance() / AirSystem.SPEED + 1.0
+	var trip := p.distance() / bi.speed + 1.0
 	assert_true(_until(func() -> bool: return p.state == AirSystem.State.RETURNING, trip), "landed")
 	assert_eq(w.contracts.delivered_to(c).get(&"bread", 0), 30)
 	assert_signal_emitted_with_parameters(w.air, "landed", [c.town, 30])
@@ -195,8 +198,11 @@ func test_a_plane_loads_flies_straight_delivers_and_comes_home():
 
 
 func test_planes_are_much_faster_than_ships():
-	assert_gt(AirSystem.SPEED, ShippingSystem.SPEED * 2.0)
-	assert_lt(AirSystem.CAPACITY, ShippingSystem.CAPACITY, "but carry less")
+	assert_gt(bi.speed, ShippingSystem.SPEED * 2.0)
+	assert_lt(bi.capacity, ShippingSystem.CAPACITY, "but carry less")
+	var cargo: AircraftDef = data.building(&"airport").aircraft
+	assert_gt(cargo.capacity, bi.capacity * 3, "cargo planes carry far more")
+	assert_gt(cargo.speed, ShippingSystem.SPEED * 2.0, "and still beat ships")
 
 
 func test_a_full_plane_or_the_last_load_takes_off_at_once_and_finishes_the_contract():
@@ -214,7 +220,7 @@ func test_a_full_plane_or_the_last_load_takes_off_at_once_and_finishes_the_contr
 	w.step()
 	assert_eq(p.state, AirSystem.State.OUTBOUND, "carries all that's left: takes off now")
 	var money := w.economy.money
-	assert_true(_until(func() -> bool: return w.contracts.finished.has(c.id), p.distance() / AirSystem.SPEED + 2.0), "finished by air")
+	assert_true(_until(func() -> bool: return w.contracts.finished.has(c.id), p.distance() / bi.speed + 2.0), "finished by air")
 	assert_eq(w.economy.money, money + c.reward_money)
 
 
@@ -222,10 +228,10 @@ func test_a_full_load_takes_off_without_waiting():
 	_open_highmoor()
 	var strip := _airstrip()
 	var p := _rolled_out(strip)
-	_feed(strip, &"bread", AirSystem.CAPACITY)
+	_feed(strip, &"bread", bi.capacity)
 	w.step()
 	w.step()
-	assert_eq(p.aboard(), AirSystem.CAPACITY)
+	assert_eq(p.aboard(), bi.capacity)
 	assert_eq(p.state, AirSystem.State.OUTBOUND, "full: off it goes")
 
 
@@ -237,10 +243,10 @@ func test_two_airstrips_share_the_work():
 	_rolled_out(b)
 	_feed(a, &"bread", 50)
 	w.step()
-	assert_eq(b.wanted.get(&"bread", 0), mini(120 - 50, AirSystem.CAPACITY), "the second asks only for what the first doesn't carry")
+	assert_eq(b.wanted.get(&"bread", 0), mini(120 - 50, bi.capacity), "the second asks only for what the first doesn't carry")
 	_feed(b, &"bread", 100)
 	w.step()
-	assert_eq(w.air.in_planes(data.item(&"bread")), 50 + AirSystem.CAPACITY, "a load each, never more than the contract needs")
+	assert_eq(w.air.in_planes(data.item(&"bread")), 50 + bi.capacity, "a load each, never more than the contract needs")
 	assert_eq(w.air.fleet().size(), 2)
 
 
@@ -251,10 +257,25 @@ func test_a_plane_with_nowhere_to_go_stays_home_and_says_why():
 	_feed(strip, &"bread", 20)
 	w.step()
 	_finish(&"highmoor_bread")
+	_finish(&"stonecross_airlift")
 	assert_null(w.air.contract())
-	assert_true(_until(func() -> bool: return w.air.status(strip).begins_with("Nowhere"), AirSystem.WAIT_SECONDS + 1.0))
+	assert_true(_until(func() -> bool: return w.air.status(strip).begins_with("Nowhere"), bi.wait_seconds + 1.0))
 	assert_eq(p.state, AirSystem.State.PARKED)
 	assert_eq(p.aboard(), 20, "keeps its cargo")
+
+
+func test_cargo_the_next_order_doesnt_want_goes_back_in_the_store():
+	_open_highmoor()
+	var strip := _airstrip()
+	var p := _rolled_out(strip)
+	_feed(strip, &"bread", 20)
+	w.step()
+	assert_eq(p.hold.get(&"bread", 0), 20)
+	_finish(&"highmoor_bread")  # Stonecross's airlift opens: it wants no bread.
+	w.step()
+	assert_eq(p.aboard(), 0, "the bread comes off")
+	assert_eq(strip.inventory.count(data.item(&"bread")), 20, "into the airstrip's store")
+	assert_eq(w.air.contract().id, &"stonecross_airlift")
 
 
 func test_removing_an_airstrip_takes_its_plane():
@@ -318,3 +339,167 @@ func test_format_28_saves_load_with_no_planes():
 	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(d)))
 	assert_true(report.ok, report.error)
 	assert_eq(w2.air.fleet().size(), 0)
+
+
+# --- Several planes, airports and cargo planes ---
+
+## Finishes Highmoor's order too and returns Stonecross's airlift.
+func _open_stonecross() -> ContractDef:
+	_open_highmoor()
+	_finish(&"highmoor_bread")
+	w.towns.ensure()
+	return w.contracts.contract(&"stonecross_airlift")
+
+
+## Builds an airport on free land near the farm.
+func _airport() -> PlacedBuilding:
+	var def := data.building(&"airport")
+	for r in range(8, 80, 2):
+		for at: Vector2i in [Vector2i(r, 6), Vector2i(-r - 12, -6), Vector2i(6, r), Vector2i(-6, -r - 5)]:
+			if w.can_place(def, at, Facing.NORTH):
+				return w.place(def, at, Facing.NORTH)
+	fail_test("no room for an airport")
+	return null
+
+
+## Rolls out every stand's plane at `base` at once.
+func _fill_stands(base: PlacedBuilding) -> Array[AirSystem.Aircraft]:
+	for i in base.def.stands.size():
+		var p := w.air.building_at(base)
+		for a in p.def.build_cost:
+			p.parts[a.item.id] = a.amount
+		p.state = AirSystem.State.PARKED
+	w.step()
+	return w.air.planes_of(base)
+
+
+func test_the_airport_comes_after_highmoor_and_builds_cargo_planes():
+	var r: ResearchDef = data.research_def(&"airports")
+	assert_not_null(r)
+	assert_true(r.unlocks_buildings.has(data.building(&"airport")))
+	assert_eq(r.needs_contract, w.contracts.contract(&"highmoor_bread"))
+	assert_true(r.prerequisites.has(data.research_def(&"flight")))
+	var def := data.building(&"airport")
+	assert_eq(def.stands.size(), 3, "three stands")
+	assert_eq((def.aircraft as AircraftDef).id, &"cargo_plane")
+	assert_eq(data.problems(), PackedStringArray())
+
+
+func test_an_airport_builds_a_plane_for_each_stand_one_at_a_time():
+	_open_stonecross()
+	var port := _airport()
+	var cargo: AircraftDef = port.def.aircraft
+	w.step()
+	assert_eq(w.air.planes_of(port).size(), 1, "one plane on the slipway at a time")
+	assert_eq(port.wanted, {&"plank": 100, &"fiber": 50, &"brick": 40} as Dictionary[StringName, int])
+	watch_signals(w.air)
+	for k in 3:
+		_feed(port, &"plank", cargo.parts_of(&"plank"))
+		_feed(port, &"fiber", cargo.parts_of(&"fiber"))
+		_feed(port, &"brick", cargo.parts_of(&"brick"))
+		assert_true(_until(func() -> bool: return w.air.built_count() == k + 1, cargo.build_seconds + 1.0), "plane %d rolled out" % (k + 1))
+	assert_signal_emit_count(w.air, "rolled_out", 3)
+	var planes := w.air.planes_of(port)
+	assert_eq(planes.size(), 3)
+	assert_null(w.air.building_at(port), "every stand taken: no more building")
+	var stands := {}
+	for p in planes:
+		stands[p.stand] = true
+		assert_eq(p.def, cargo)
+	assert_eq(stands.size(), 3, "one plane per stand")
+	assert_false(port.wanted.has(&"brick"), "no more parts wanted")
+	assert_eq(port.wanted.get(&"starch", 0), 400, "takes the order, up to what its planes hold")
+
+
+func test_a_base_asks_for_cargo_and_the_next_plane_together():
+	_open_stonecross()
+	var port := _airport()
+	var first := w.air.building_at(port)
+	for a in first.def.build_cost:
+		first.parts[a.item.id] = a.amount
+	first.state = AirSystem.State.PARKED
+	w.step()
+	assert_not_null(w.air.building_at(port), "starts the second plane")
+	assert_eq(port.wanted.get(&"brick", 0), 40, "parts for the next plane")
+	assert_eq(port.wanted.get(&"starch", 0), 200, "and a planeload for the first")
+
+
+func test_planes_at_one_base_load_in_turn_and_fly_on_their_own():
+	var c := _open_stonecross()
+	var port := _airport()
+	var planes := _fill_stands(port)
+	assert_eq(_feed(port, &"starch", 260), 260)
+	w.step()
+	w.step()
+	var a := planes[0]
+	var b := planes[1]
+	assert_eq(a.aboard(), 200, "the first fills up")
+	assert_eq(a.state, AirSystem.State.OUTBOUND, "full: takes off at once")
+	assert_eq(b.aboard(), 60, "the next takes the rest")
+	assert_eq(b.state, AirSystem.State.PARKED, "and waits for more")
+	assert_eq(planes[2].aboard(), 0)
+	assert_eq(a.from, AirSystem.stand_pos(port, a.stand), "flies from its own stand")
+	assert_true(_until(func() -> bool: return b.state == AirSystem.State.OUTBOUND, b.def.wait_seconds + 1.0), "the second goes when its wait is up")
+	var trip := a.distance() / a.def.speed + 2.0
+	assert_true(_until(func() -> bool: return w.contracts.delivered_to(c).get(&"starch", 0) == 260, trip), "both deliver")
+	assert_true(_until(func() -> bool: return a.state == AirSystem.State.PARKED and b.state == AirSystem.State.PARKED, trip), "both come home")
+	assert_eq(a.stand, 0)
+	assert_eq(b.stand, 1)
+
+
+func test_stonecross_is_far_inland_and_finishes_by_cargo_plane():
+	var c := _open_stonecross()
+	var town := w.towns.town(&"stonecross")
+	var field := w.towns.airfield_of(town)
+	assert_not_null(field)
+	assert_gt(Vector2(field.origin).length(), 600.0)
+	var port := _airport()
+	_fill_stands(port)
+	_feed(port, &"starch", 400)
+	_feed(port, &"gluten_feed", 400)
+	var money := w.economy.money
+	assert_true(_until(func() -> bool: return w.contracts.finished.has(c.id), 240.0), "flown in by the airport's planes")
+	assert_eq(w.economy.money, money + c.reward_money)
+
+
+func test_several_planes_survive_a_save():
+	_open_stonecross()
+	var port := _airport()
+	var planes := _fill_stands(port)
+	_feed(port, &"starch", 230)
+	w.step()
+	w.step()
+	planes[2].state = AirSystem.State.BUILDING  # pretend the last is half built
+	planes[2].parts = {&"plank": 30}
+	var d := SaveGame.to_dict(w)
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(d)))
+	assert_true(report.ok, report.error)
+	var again := w2.air.planes_of(w2.buildings.building_at(port.origin))
+	assert_eq(again.size(), 3)
+	for i in 3:
+		assert_eq(again[i].stand, planes[i].stand)
+		assert_eq(again[i].state, planes[i].state)
+		assert_eq(again[i].hold, planes[i].hold)
+		assert_eq(again[i].def.id, &"cargo_plane")
+	assert_eq(again[2].parts.get(&"plank", 0), 30)
+
+
+func test_format_29_planes_become_biplanes_on_their_only_stand():
+	_open_highmoor()
+	var strip := _airstrip()
+	var p := _rolled_out(strip)
+	_feed(strip, &"bread", 10)
+	w.step()
+	var d := SaveGame.to_dict(w)
+	d["format"] = 29
+	for e: Dictionary in d["planes"]:
+		e.erase("craft")
+		e.erase("stand")
+	var w2 := World.new(data, 1)
+	var report := SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(d)))
+	assert_true(report.ok, report.error)
+	var p2 := w2.air.plane_of(w2.buildings.building_at(strip.origin))
+	assert_eq(p2.def.id, &"biplane")
+	assert_eq(p2.stand, 0)
+	assert_eq(p2.hold, p.hold)

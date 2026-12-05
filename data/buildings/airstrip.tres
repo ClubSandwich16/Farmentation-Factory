@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BuildingDef" format=3]
 
 [ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+[ext_resource type="Resource" path="res://data/aircraft/biplane.tres" id="2_ac"]
 
 [resource]
 script = ExtResource("1_bdef")
@@ -14,3 +15,5 @@ category = &"logistics"
 look = &"airstrip"
 inventory_slots = 12
 airstrip = true
+aircraft = ExtResource("2_ac")
+stands = Array[Vector2]([Vector2(3.7, 1)])

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TownDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/town_def.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")
+id = &"stonecross"
+display_name = "Stonecross"
+description = "A market city far beyond the hills, with dairies and paper mills that buy by the planeload."
+distance = 650

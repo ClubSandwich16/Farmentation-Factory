@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AircraftDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/aircraft_def.gd" id="1_ac"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="3_pl"]
+[ext_resource type="Resource" path="res://data/items/fiber.tres" id="4_fi"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="5_br"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("3_pl")
+amount = 100
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("4_fi")
+amount = 50
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_ia")
+item = ExtResource("5_br")
+amount = 40
+
+[resource]
+script = ExtResource("1_ac")
+id = &"cargo_plane"
+display_name = "Cargo plane"
+capacity = 200
+speed = 16.0
+build_cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+build_seconds = 30.0
+wait_seconds = 30.0
+scale = 1.6
+engines = 2
+body_color = Color(0.88, 0.9, 0.92, 1)
+wing_color = Color(0.3, 0.45, 0.65, 1)

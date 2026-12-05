@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AircraftDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/aircraft_def.gd" id="1_ac"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="3_pl"]
+[ext_resource type="Resource" path="res://data/items/fiber.tres" id="4_fi"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("3_pl")
+amount = 40
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("4_fi")
+amount = 20
+
+[resource]
+script = ExtResource("1_ac")
+id = &"biplane"
+display_name = "Biplane"
+capacity = 60
+speed = 20.0
+build_cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+build_seconds = 15.0
+wait_seconds = 20.0
+scale = 1.0
+engines = 1
+body_color = Color(0.93, 0.9, 0.82, 1)
+wing_color = Color(0.82, 0.28, 0.24, 1)

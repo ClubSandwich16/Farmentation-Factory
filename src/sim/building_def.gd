@@ -153,9 +153,17 @@ func is_fluid() -> bool:
 ## An airfield: a far town's landing ground where your planes set down and the
 ## buyer takes their cargo (see AirSystem). Placed by TownSystem.
 @export var airfield: bool = false
-## An airstrip: builds a plane from planks and fiber, holds goods like a
-## contract board, and flies them to the open air contract's airfield.
+## An air base (airstrip or airport): builds planes of the kind `aircraft`
+## names, one per stand, holds goods like a contract board, and flies them to
+## the open air contract's airfield (see AirSystem).
 @export var airstrip: bool = false
+## The kind of plane an air base builds (AircraftDef).
+@export var aircraft: Resource
+## An air base's parking stands, in tiles from its top-left corner (a plane
+## stands with its middle there); one plane each.
+@export var stands: Array[Vector2] = []
+## Which way planes point while parked on an air base's stands.
+@export var stand_heading: Vector2 = Vector2.RIGHT
 
 
 ## True for buildings that only take what they ask for (`PlacedBuilding.wanted`):
