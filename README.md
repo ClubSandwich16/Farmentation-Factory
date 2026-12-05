@@ -15,7 +15,7 @@ Controls so far:
 | Walk (the camera follows) | W A S D or arrow keys |
 | Look around | Right/middle-mouse drag or two-finger trackpad scroll (walk again to snap back) |
 | Zoom | Mouse wheel or trackpad pinch (zooms toward the cursor) |
-| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Fluids, Rail, Defense, Storage), then 1–9 (0 for the tenth) or click |
+| Pick a building | Tab / Shift+Tab switches the menu tab (Logistics, Production, Farming, Wet mill, Refinery, Fluids, Rail, Defense, Storage), then 1–9 (0 for the tenth) or click |
 | Rotate | R (Shift+R turns the other way); with nothing in hand, R turns the building under the cursor |
 | Water fields early | Dig Trenches (Farming tab) from water to your fields; O shows the moisture rise |
 | Crank a hand mill | Hold G while hovering it, standing right next to it; or power it with a Water wheel + Drive shafts (Production tab) |

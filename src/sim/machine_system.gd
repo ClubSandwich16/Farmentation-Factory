@@ -215,8 +215,12 @@ func _move_fluids(b: PlacedBuilding, r: RecipeDef) -> void:
 		var net := _fluids.output_network(b)
 		if net:
 			m.fluid_out -= net.add(fout.fluid, m.fluid_out)
+		elif fout.fluid.vents:
+			m.fluid_out = 0.0  # A gas with no pipe goes up into the air.
 	var side := r.fluid_side_out()
 	if side and m.fluid_side > 0.0:
 		var net := _fluids.side_network(b)
 		if net:
 			m.fluid_side -= net.add(side.fluid, m.fluid_side)
+		elif side.fluid.vents:
+			m.fluid_side = 0.0

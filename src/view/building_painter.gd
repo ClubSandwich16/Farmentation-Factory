@@ -208,6 +208,29 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(col, short * 0.11, light)
 				ci.draw_arc(col, short * 0.11, 0, TAU, 14, dark, 1.5)
 				ci.draw_circle(col, short * 0.04, Color(0.85, 0.7, 0.3) * tint)
+		&"oil_refiner":
+			# A bleaching tank beside a filter press of upright plates.
+			ci.draw_circle(c - Vector2(short * 0.18, 0), short * 0.24, light)
+			ci.draw_arc(c - Vector2(short * 0.18, 0), short * 0.24, 0, TAU, 24, dark, 2.0)
+			for k in 4:
+				var x := c.x + short * (0.12 + 0.08 * k)
+				ci.draw_line(Vector2(x, c.y - short * 0.25), Vector2(x, c.y + short * 0.25), Color(0.95, 0.82, 0.3) * tint, 3.0)
+		&"compressor":
+			# A cylinder block with cooling fins and a pressure gauge.
+			ci.draw_rect(Rect2(c - Vector2(short * 0.3, short * 0.2), Vector2(short * 0.6, short * 0.4)), light)
+			for k in 5:
+				var x := c.x - short * 0.24 + k * short * 0.12
+				ci.draw_line(Vector2(x, c.y - short * 0.2), Vector2(x, c.y + short * 0.2), dark, 1.5)
+			ci.draw_circle(c + Vector2(short * 0.22, -short * 0.28), short * 0.09, Color.WHITE * tint)
+			ci.draw_line(c + Vector2(short * 0.22, -short * 0.28), c + Vector2(short * 0.27, -short * 0.33), Color(0.85, 0.2, 0.2) * tint, 1.5)
+		&"isomerizer":
+			# Two packed enzyme columns joined by a pipe, with an amber glow.
+			for k in 2:
+				var col := c + Vector2(-short * 0.18 + k * short * 0.36, 0)
+				ci.draw_circle(col, short * 0.17, light)
+				ci.draw_circle(col, short * 0.11, Color(0.96, 0.72, 0.2) * tint)
+				ci.draw_arc(col, short * 0.17, 0, TAU, 20, dark, 1.5)
+			ci.draw_line(c - Vector2(short * 0.02, 0), c + Vector2(short * 0.02, 0), dark, 3.0)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)

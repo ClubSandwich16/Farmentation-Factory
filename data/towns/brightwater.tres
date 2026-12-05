@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TownDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/town_def.gd" id="1_td"]
+
+[resource]
+script = ExtResource("1_td")
+id = &"brightwater"
+display_name = "Brightwater"
+description = "A river town of soft-drink bottlers and dairies, a long way down the line. Buys by the trainload."
+distance = 300

@@ -9,3 +9,6 @@ extends Resource
 @export var color: Color = Color(0.3, 0.55, 0.9)
 ## Money one unit fetches at an oil buyer (0: nobody buys it).
 @export var value: float = 0.0
+## A gas: a machine lets it off into the air when its outlet isn't piped,
+## instead of stopping (CO2 from fermenters).
+@export var vents: bool = false

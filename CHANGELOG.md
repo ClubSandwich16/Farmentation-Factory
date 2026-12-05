@@ -24,7 +24,23 @@
   **Purifier** (Wet mill tab, $700, 2x2): *Purify lactic acid* (20 broth → 8 lactic acid). Lactic acid
   sells at the Liquids buyer for $6 a unit ($48 from 20 syrup, against about $37 as ethanol and
   distillers grains). *Know-how* now needs 14 technologies.
-- 8 new tests (443 total).
+- **M9 Refinery, the rest:**
+  - **Germ line** (research **Oil refining**, after Co-products): dryer recipe *Dry germ*; oil press
+    recipe *Press dried germ* (14 oil instead of 10); **Oil refiner** turns crude corn oil (renamed
+    from Corn oil) into **Refined corn oil** ($0.70 a unit against $0.25).
+  - **CO2** (research **CO2 capture**, after Fermentation): fermenting glucose now also gives off CO2 from
+    the fermenter's new left-side outlet. CO2 is a gas (`FluidDef.vents`): unpiped, it's let off into
+    the air and the fermenter carries on. Piped into a **CO2 compressor** it becomes **Liquid CO2**
+    ($3 a unit).
+  - **Isomerization** (after Enzymes): the **Isomerizer** turns 40 glucose syrup and 1 enzyme into 40
+    **High-fructose syrup** ($2 a unit); the drum filler can fill **Syrup drums**.
+  - **Brightwater**, a new river town about 300 tiles out with a goods yard, and its train order
+    *Syrup and feed for Brightwater* (30 syrup drums + 80 distillers grains, after Kingsport's ethanol).
+- **M10 enzymes** (research **Enzymes**, after Lactic acid): fermenter recipe *Grow enzymes*, purifier
+  recipe *Recover enzymes* → **Enzymes** (an item).
+- New **Refinery** building tab: enzyme reactor, fermenter, distillation column, purifier, oil refiner,
+  CO2 compressor, isomerizer (the Wet mill tab had grown to 13).
+- 16 new tests (451 total).
 
 ## 2026-12-05 (late: slurries in pipes, production stats, machine status)
 

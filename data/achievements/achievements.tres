@@ -33,7 +33,7 @@ id = &"open_for_business"
 title = "Open for business"
 description = "Finish your first contract."
 goal = &"contracts"
-amount = 1
+amount = 18
 
 [sub_resource type="Resource" id="Ach_4"]
 script = ExtResource("1_ach")
@@ -41,7 +41,7 @@ id = &"pillar_of_the_village"
 title = "Pillar of the village"
 description = "Finish every contract."
 goal = &"contracts"
-amount = 17
+amount = 18
 
 [sub_resource type="Resource" id="Ach_5"]
 script = ExtResource("1_ach")
@@ -67,7 +67,7 @@ id = &"bright_ideas"
 title = "Bright ideas"
 description = "Research your first technology."
 goal = &"research"
-amount = 1
+amount = 18
 
 [sub_resource type="Resource" id="Ach_8"]
 script = ExtResource("1_ach")
@@ -75,7 +75,7 @@ id = &"know_how"
 title = "Know-how"
 description = "Research every technology."
 goal = &"research"
-amount = 14
+amount = 18
 
 [sub_resource type="Resource" id="Ach_9"]
 script = ExtResource("1_ach")

@@ -96,7 +96,7 @@ func crop(id: StringName) -> CropDef:
 
 
 ## Building menu tabs, in order: [category id, title].
-const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"defense", "Defense"], [&"storage", "Storage"]]
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"refinery", "Refinery"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"defense", "Defense"], [&"storage", "Storage"]]
 
 
 ## Buildings in one menu category, in data order.
