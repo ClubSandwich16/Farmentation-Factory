@@ -119,29 +119,46 @@ func test_unpiped_fluid_product_stalls_the_machine():
 
 
 func test_the_whole_wet_mill():
-	# Water -> steep tank -> wet grinder -> centrifuge -> dryer, all in pipes;
-	# steepwater and gluten slurry leave by the side ports into tanks.
+	# Steep tank -> first grind -> germ hydrocyclones -> fiber screens (+wash
+	# water) -> primary centrifuge -> starch washing cyclonettes (+wash water)
+	# -> dryer. Steepwater, gluten slurry and process water leave by left sides.
 	_tank(Vector2i(-2, 0), &"water", 2500.0)
 	var steep := _place(&"steep_tank", Vector2i(0, 0))
 	_tank(Vector2i(0, -2))
 	_place(&"pipe", Vector2i(3, 0), Facing.NORTH)
-	var grinder := _place(&"wet_grinder", Vector2i(4, 0))
+	_place(&"wet_grinder", Vector2i(4, 0))
 	_place(&"pipe", Vector2i(6, 0), Facing.NORTH)
-	var centrifuge := _place(&"centrifuge", Vector2i(7, 0))
-	_tank(Vector2i(7, -2))
+	var cyc := _place(&"germ_hydrocyclone", Vector2i(7, 0))
 	_place(&"pipe", Vector2i(9, 0), Facing.NORTH)
-	var dryer := _place(&"dryer", Vector2i(10, 0))  # 2x3 facing east: 3 wide, 2 tall.
+	var screen := _place(&"fiber_screen", Vector2i(10, 0))
+	_tank(Vector2i(10, 2), &"water", 1000.0)  # right side: wash water
+	_place(&"pipe", Vector2i(12, 0), Facing.NORTH)
+	var centrifuge := _place(&"centrifuge", Vector2i(13, 0))
+	_tank(Vector2i(13, -2))  # left side: gluten slurry
+	_place(&"pipe", Vector2i(15, 0), Facing.NORTH)
+	_place(&"cyclonettes", Vector2i(16, 0))
+	_tank(Vector2i(16, 2), &"water", 1000.0)  # right side: wash water
+	_tank(Vector2i(16, -2))  # left side: process water
+	_place(&"pipe", Vector2i(18, 0), Facing.NORTH)
+	var dryer := _place(&"dryer", Vector2i(19, 0))
 	steep.machine.input.insert(data.item(&"corn"), 10)
-	_run(60.0)
+	_run(90.0)
 	assert_eq(steep.machine.input.count(data.item(&"corn")), 0, "steeped")
-	assert_eq(grinder.machine.output.count(data.item(&"germ")), 2)
-	assert_eq(grinder.machine.output.count(data.item(&"fiber")), 2)
-	assert_eq(centrifuge.machine.output.total(), 0, "gluten leaves as slurry now")
-	var gluten := w.fluids.network_at(Vector2i(7, -2))
+	assert_eq(cyc.machine.output.count(data.item(&"germ")), 2, "germ off the hydrocyclones")
+	assert_eq(screen.machine.output.count(data.item(&"fiber")), 2, "fiber off the screens")
+	assert_eq(centrifuge.machine.output.total(), 0)
+	var gluten := w.fluids.network_at(Vector2i(13, -2))
 	assert_eq(gluten.fluid, data.fluid(&"gluten_slurry"))
 	assert_almost_eq(gluten.amount, 20.0, 0.01, "gluten separated")
-	assert_gt(dryer.machine.output.count(data.item(&"starch")), 0, "starch dried")
-	assert_eq(w.fluids.network_at(Vector2i(0, -2)).fluid, data.fluid(&"steepwater"))
+	assert_eq(w.fluids.network_at(Vector2i(16, -2)).fluid, data.fluid(&"process_water"))
+	assert_gt(dryer.machine.output.count(data.item(&"starch")), 0, "washed starch dried")
+
+
+func test_steeps_can_run_on_recycled_process_water():
+	var r := data.recipe(&"steep_corn_recycled")
+	assert_eq(r.fluid_in().fluid, data.fluid(&"process_water"))
+	assert_eq(r.fluid_out().fluid, data.fluid(&"steeped_corn_slurry"))
+	assert_true(data.research_def(&"wet_milling").unlocks_recipes.has(r))
 
 
 func test_a_dryer_dries_gluten_slurry_into_gluten():
@@ -236,7 +253,7 @@ func test_every_wet_mill_co_product_has_a_use():
 	for c in data.contracts:
 		for a in c.requirements:
 			used[a.item.id] = true
-	for id in [&"germ", &"fiber", &"gluten", &"steepwater", &"steeped_corn_slurry", &"mill_starch", &"starch_slurry", &"gluten_slurry", &"germ_meal", &"gluten_meal", &"gluten_feed", &"starch"]:
+	for id in [&"germ", &"fiber", &"gluten", &"steepwater", &"steeped_corn_slurry", &"cracked_slurry", &"degermed_slurry", &"mill_starch", &"crude_starch_slurry", &"starch_slurry", &"gluten_slurry", &"process_water", &"germ_meal", &"gluten_meal", &"gluten_feed", &"starch"]:
 		assert_true(used.has(id), "%s has a use" % id)
 
 

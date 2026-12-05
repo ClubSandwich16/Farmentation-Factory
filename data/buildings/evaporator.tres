@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"evaporator"
+display_name = "Evaporator"
+price = 700
+size = Vector2i(2, 3)
+color = Color(0.66, 0.66, 0.68, 1)
+category = &"refinery"
+look = &"evaporator"
+crafting_categories = Array[StringName]([&"evaporating"])
+crafting_speed = 1.0
+fluid_ports = true
+side_fluid_port = true
+side_fluid_in = true

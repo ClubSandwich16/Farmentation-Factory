@@ -9,11 +9,10 @@
 [ext_resource type="Resource" path="res://data/research/isomerization.tres" id="x3"]
 [ext_resource type="Resource" path="res://data/research/citric_acid.tres" id="x4"]
 [ext_resource type="Resource" path="res://data/buildings/hydrogenator.tres" id="x5"]
-[ext_resource type="Resource" path="res://data/recipes/partial_hydrolysis.tres" id="x6"]
-[ext_resource type="Resource" path="res://data/recipes/dry_maltodextrin.tres" id="x7"]
-[ext_resource type="Resource" path="res://data/recipes/hydrogenate_glucose.tres" id="x8"]
-[ext_resource type="Resource" path="res://data/recipes/make_allulose.tres" id="x9"]
-[ext_resource type="Resource" path="res://data/recipes/crystallize_allulose.tres" id="x10"]
+[ext_resource type="Resource" path="res://data/recipes/dry_maltodextrin.tres" id="x6"]
+[ext_resource type="Resource" path="res://data/recipes/hydrogenate_glucose.tres" id="x7"]
+[ext_resource type="Resource" path="res://data/recipes/make_allulose.tres" id="x8"]
+[ext_resource type="Resource" path="res://data/recipes/crystallize_allulose.tres" id="x9"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
@@ -29,10 +28,10 @@ amount = 20
 script = ExtResource("1_rd")
 id = &"sweeteners"
 display_name = "Sweeteners"
-description = "Maltodextrin from partly broken-down starch, sorbitol from hydrogenated glucose, and allulose, a rare low-calorie sugar made from fructose with enzymes."
+description = "Maltodextrin spray-dried from liquefied starch, sorbitol from hydrogenated glucose, and allulose, a rare low-calorie sugar made from fructose with enzymes."
 prerequisites = Array[Resource]([ExtResource("x3"), ExtResource("x4")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
 points = 260
 time = 140.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("x5")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x6"), ExtResource("x7"), ExtResource("x8"), ExtResource("x9"), ExtResource("x10")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x6"), ExtResource("x7"), ExtResource("x8"), ExtResource("x9")])

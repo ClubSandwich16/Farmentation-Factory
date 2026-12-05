@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/research/refining.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/buildings/precoat_filter.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/buildings/carbon_column.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/buildings/purifier.tres" id="x6"]
+[ext_resource type="Resource" path="res://data/buildings/evaporator.tres" id="x7"]
+[ext_resource type="Resource" path="res://data/recipes/filter_liquor.tres" id="x8"]
+[ext_resource type="Resource" path="res://data/recipes/decolorize.tres" id="x9"]
+[ext_resource type="Resource" path="res://data/recipes/refine_liquor.tres" id="x10"]
+[ext_resource type="Resource" path="res://data/recipes/evaporate.tres" id="x11"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("x1")
+amount = 80
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("x2")
+amount = 60
+
+[resource]
+script = ExtResource("1_rd")
+id = &"syrup_refining"
+display_name = "Syrup refining"
+description = "Filter, decolorize on carbon, ion-exchange and evaporate glucose liquor into clean glucose syrup. Filter cake goes to feed."
+prerequisites = Array[Resource]([ExtResource("x3")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1")])
+points = 120
+time = 100.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("x4"), ExtResource("x5"), ExtResource("x6"), ExtResource("x7")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x8"), ExtResource("x9"), ExtResource("x10"), ExtResource("x11")])

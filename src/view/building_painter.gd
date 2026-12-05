@@ -252,6 +252,72 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			for k in 8:
 				ci.draw_circle(c + Vector2.RIGHT.rotated(TAU * k / 8.0) * short * 0.3, 2.0, dark)
 			ci.draw_line(c, c + Vector2(short * 0.42, -short * 0.42), Color(0.85, 0.3, 0.3) * tint, 2.0)
+		&"hydrocyclone":
+			# A cluster of cones (seen from above as rings) on a manifold.
+			ci.draw_line(c - Vector2(short * 0.36, 0), c + Vector2(short * 0.36, 0), dark, 4.0)
+			for k in 4:
+				var at := c + Vector2(-short * 0.27 + k * short * 0.18, (-1.0 if k % 2 == 0 else 1.0) * short * 0.14)
+				ci.draw_circle(at, short * 0.09, light)
+				ci.draw_circle(at, short * 0.03, dark)
+		&"fiber_screen":
+			# A curved wedge-wire screen with fiber caught on it.
+			ci.draw_arc(c + Vector2(0, short * 0.3), short * 0.45, PI * 1.15, PI * 1.85, 16, light, short * 0.22)
+			for k in 7:
+				var a := PI * (1.18 + 0.1 * k)
+				var p := c + Vector2(0, short * 0.3) + Vector2.RIGHT.rotated(a) * short * 0.45
+				ci.draw_line(p, p + Vector2(0, short * 0.08), dark, 1.0)
+			ci.draw_circle(c + Vector2(short * 0.05, -short * 0.08), short * 0.06, Color(0.85, 0.75, 0.5) * tint)
+		&"cyclonettes":
+			# Banks of tiny cyclonettes: a grid of small rings in a housing.
+			ci.draw_rect(body.grow(-short * 0.12), Color(0.5, 0.55, 0.6) * tint)
+			for y in 4:
+				for x in 4:
+					ci.draw_circle(c + Vector2(-short * 0.24 + x * short * 0.16, -short * 0.24 + y * short * 0.16), short * 0.05, light)
+		&"boiler":
+			# A firebox glowing at the front and a chimney with a puff.
+			ci.draw_rect(body.grow(-short * 0.12), Color(0.42, 0.3, 0.26) * tint)
+			ci.draw_rect(Rect2(c + Vector2(-short * 0.16, short * 0.05), Vector2(short * 0.32, short * 0.18)), Color(0.98, 0.55, 0.2) * tint)
+			var chim := c + Vector2(short * 0.22, -short * 0.2)
+			ci.draw_circle(chim, short * 0.1, dark)
+			ci.draw_circle(chim + Vector2(short * 0.08, -short * 0.12), short * 0.08, Color(0.92, 0.93, 0.95, 0.7 * tint.a))
+		&"jet_cooker":
+			# A steam jet: a small body with a nozzle and a long hold tube.
+			ci.draw_circle(c - fwd * short * 0.2, short * 0.2, light)
+			ci.draw_arc(c - fwd * short * 0.2, short * 0.2, 0, TAU, 16, dark, 1.5)
+			ci.draw_line(c - fwd * short * 0.05, c + fwd * short * 0.45, dark, 5.0)
+			ci.draw_line(c - fwd * short * 0.05, c + fwd * short * 0.45, Color(0.96, 0.86, 0.62) * tint, 2.5)
+		&"holding_tank":
+			# A tall insulated tank with a slow stirrer.
+			ci.draw_circle(c, short * 0.38, light)
+			ci.draw_arc(c, short * 0.38, 0, TAU, 32, dark, 3.0)
+			ci.draw_arc(c, short * 0.3, 0, TAU, 32, Color(0.94, 0.82, 0.5) * tint, 2.0)
+			ci.draw_line(c - Vector2(short * 0.15, 0), c + Vector2(short * 0.15, 0), dark, 2.0)
+		&"sacch_tank":
+			# A big saccharification tank: a wide vessel with a top manway and level ring.
+			ci.draw_circle(c, short * 0.44, light)
+			ci.draw_arc(c, short * 0.44, 0, TAU, 48, dark, 3.0)
+			ci.draw_circle(c, short * 0.32, Color(0.9, 0.76, 0.42) * tint)
+			ci.draw_circle(c + Vector2(short * 0.2, -short * 0.2), short * 0.07, dark)
+		&"drum_filter":
+			# A rotary precoat drum filter in a trough, with its knife.
+			ci.draw_rect(body.grow(-short * 0.12), Color(0.45, 0.47, 0.5) * tint)
+			ci.draw_rect(Rect2(c - Vector2(short * 0.3, short * 0.2), Vector2(short * 0.6, short * 0.4)), light)
+			for k in 6:
+				var x := c.x - short * 0.25 + k * short * 0.1
+				ci.draw_line(Vector2(x, c.y - short * 0.2), Vector2(x, c.y + short * 0.2), dark, 1.0)
+			ci.draw_line(c + Vector2(-short * 0.3, short * 0.22), c + Vector2(short * 0.3, short * 0.22), Color(0.5, 0.4, 0.28) * tint, 3.0)
+		&"carbon_column":
+			# A black carbon column with a sight glass.
+			ci.draw_circle(c, short * 0.36, Color(0.18, 0.18, 0.2) * tint)
+			ci.draw_arc(c, short * 0.36, 0, TAU, 24, light, 2.0)
+			ci.draw_circle(c + Vector2(short * 0.14, -short * 0.14), short * 0.07, Color(0.6, 0.8, 0.95) * tint)
+		&"evaporator":
+			# Three evaporator effects in a row with a vapour line over them.
+			for k in 3:
+				var at := c + Vector2(0, -short * 0.32 + k * short * 0.32)
+				ci.draw_circle(at, short * 0.16, light)
+				ci.draw_arc(at, short * 0.16, 0, TAU, 20, dark, 1.5)
+			ci.draw_line(c + Vector2(short * 0.22, -short * 0.4), c + Vector2(short * 0.22, short * 0.4), Color(0.92, 0.93, 0.96) * tint, 3.0)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)
@@ -568,6 +634,12 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 		ci.draw_line(c - fwd * (reach - 4.0), c - fwd * (reach + 2.0), stub, 6.0)
 		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), stub.darkened(0.3), 9.0)
 		ci.draw_line(c + fwd * (reach - 4.0), c + fwd * (reach + 2.0), Color(0.45, 0.7, 0.95) * tint, 6.0)
+		if def.side_fluid_in:
+			# The second inlet on the right side, in pale grey (steam, wash water).
+			var right := Vector2(BuildingDef.right_of(facing))
+			var rreach := absf(right.x) * half.x + absf(right.y) * half.y
+			ci.draw_line(c + right * (rreach - 4.0), c + right * (rreach + 2.0), stub.darkened(0.3), 9.0)
+			ci.draw_line(c + right * (rreach - 4.0), c + right * (rreach + 2.0), Color(0.88, 0.9, 0.94) * tint, 6.0)
 		if def.side_fluid_port:
 			# The co-product outlet on the left side, in amber.
 			var left := Vector2(BuildingDef.left_of(facing))

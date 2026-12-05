@@ -55,6 +55,13 @@ static func machine_lines(world: World, b: PlacedBuilding) -> PackedStringArray:
 		if net and net.fluid and net.fluid != fin.fluid:
 			note = "  (the back pipe holds %s)" % net.fluid.display_name
 		out.append("%s in: %d / %d%s" % [fin.fluid.display_name, roundi(b.machine.fluid_in), roundi(fin.amount * MachineSystem.FLUID_BUFFER_CRAFTS), note])
+	var fin2 := r.fluid_side_in()
+	if fin2:
+		var net2 := world.fluids.side_input_network(b)
+		var note2 := "" if net2 else "  (pipe it into the right side)"
+		if net2 and net2.fluid and net2.fluid != fin2.fluid:
+			note2 = "  (the right-side pipe holds %s)" % net2.fluid.display_name
+		out.append("%s in (right side): %d / %d%s" % [fin2.fluid.display_name, roundi(b.machine.fluid_in2), roundi(fin2.amount * MachineSystem.FLUID_BUFFER_CRAFTS), note2])
 	var fout := r.fluid_out()
 	if fout:
 		var net := world.fluids.output_network(b)

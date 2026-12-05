@@ -4,14 +4,13 @@
 
 [resource]
 script = ExtResource("1_bdef")
-id = &"enzyme_reactor"
-display_name = "Enzyme reactor"
-price = 400
+id = &"germ_hydrocyclone"
+display_name = "Germ hydrocyclones"
+price = 250
 size = Vector2i(2, 2)
-color = Color(0.5, 0.62, 0.55, 1)
-category = &"refinery"
-look = &"enzyme_reactor"
-crafting_categories = Array[StringName]([&"saccharifying"])
+color = Color(0.56, 0.62, 0.68, 1)
+category = &"wet_mill"
+look = &"hydrocyclone"
+crafting_categories = Array[StringName]([&"germ_separating"])
 crafting_speed = 1.0
 fluid_ports = true
-contamination_risk = 0.6

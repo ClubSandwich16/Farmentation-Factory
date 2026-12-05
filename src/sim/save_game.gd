@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 31
+const FORMAT_VERSION := 32
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -39,7 +39,7 @@ static func to_dict(world: World) -> Dictionary:
 		if b.inventory and b.inventory.total() > 0:
 			entry["inventory"] = b.inventory.to_data()
 		if b.machine and (b.machine.crafting or b.machine.input.total() > 0 or b.machine.output.total() > 0 \
-				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0 or b.machine.contaminated or b.machine.crafts_since_clean > 0):
+				or b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0 or b.machine.fluid_in2 > 0.0 or b.machine.contaminated or b.machine.crafts_since_clean > 0):
 			entry["machine"] = {
 				"in": b.machine.input.to_data(),
 				"out": b.machine.output.to_data(),
@@ -48,8 +48,8 @@ static func to_dict(world: World) -> Dictionary:
 			}
 			if b.machine.contaminated or b.machine.crafts_since_clean > 0:
 				entry["machine"]["dirty"] = [b.machine.contaminated, b.machine.crafts_since_clean]
-			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0:
-				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001), snappedf(b.machine.fluid_side, 0.001)]
+			if b.machine.fluid_in > 0.0 or b.machine.fluid_out > 0.0 or b.machine.fluid_side > 0.0 or b.machine.fluid_in2 > 0.0:
+				entry["machine"]["fluid"] = [snappedf(b.machine.fluid_in, 0.001), snappedf(b.machine.fluid_out, 0.001), snappedf(b.machine.fluid_side, 0.001), snappedf(b.machine.fluid_in2, 0.001)]
 		if b.def.fluid_capacity > 0.0:
 			var share := world.fluids.share_of(b)
 			if share[0] != null and share[1] > 0.0:
@@ -211,7 +211,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				b.machine.contaminated = dirty[0] == true
 				b.machine.crafts_since_clean = maxi(0, _as_int(dirty[1], 0))
 			var mf: Variant = md.get("fluid")
-			if mf is Array and (mf as Array).size() in [2, 3] and b.machine.recipe:
+			if mf is Array and (mf as Array).size() in [2, 3, 4] and b.machine.recipe:
 				var fin := b.machine.recipe.fluid_in()
 				var fout := b.machine.recipe.fluid_out()
 				if fin and (mf[0] is float or mf[0] is int):
@@ -219,8 +219,11 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 				if fout and (mf[1] is float or mf[1] is int):
 					b.machine.fluid_out = clampf(float(mf[1]), 0.0, fout.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
 				var side := b.machine.recipe.fluid_side_out()
-				if side and (mf as Array).size() == 3 and (mf[2] is float or mf[2] is int):
+				if side and (mf as Array).size() >= 3 and (mf[2] is float or mf[2] is int):
 					b.machine.fluid_side = clampf(float(mf[2]), 0.0, side.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
+				var fin2 := b.machine.recipe.fluid_side_in()
+				if fin2 and (mf as Array).size() == 4 and (mf[3] is float or mf[3] is int):
+					b.machine.fluid_in2 = clampf(float(mf[3]), 0.0, fin2.amount * MachineSystem.FLUID_BUFFER_CRAFTS)
 		var fl: Variant = raw_e.get("fluid")
 		if b.def.fluid_capacity > 0.0 and fl is Array and (fl as Array).size() == 2:
 			var fdef := world.data.fluid(StringName(str(fl[0])))
@@ -304,6 +307,33 @@ static func load_file(world: World, path: String = QUICKSAVE_PATH) -> LoadReport
 
 
 ## Upgrades a save dictionary from `from_version` to `from_version + 1`.
+## Format 31 -> 32: drops enzyme reactors (refunding them) and restarts the
+## crafts of machines whose recipes changed.
+static func _rebuild_refinery(d: Dictionary) -> void:
+	var changed := ["wet_grind", "separate_starch", "ferment_glucose", "ferment_lactic", "ferment_enzymes",
+			"ferment_citric", "ferment_lysine", "grow_yeast", "ferment_with_yeast", "dry_maltodextrin"]
+	var kept := []
+	var refund := 0
+	var buildings: Variant = d.get("buildings")
+	if not buildings is Array:
+		return
+	for e: Variant in buildings:
+		if e is Dictionary and str((e as Dictionary).get("id", "")) == "enzyme_reactor":
+			refund += 400
+			continue
+		if e is Dictionary and str((e as Dictionary).get("setting", "")) in changed:
+			var m: Variant = (e as Dictionary).get("machine")
+			if m is Dictionary:
+				(m as Dictionary).erase("fluid")
+				(m as Dictionary)["crafting"] = false
+				(m as Dictionary)["progress"] = 0
+		kept.append(e)
+	d["buildings"] = kept
+	var eco: Variant = d.get("economy")
+	if refund > 0 and eco is Dictionary:
+		(eco as Dictionary)["money"] = int((eco as Dictionary).get("money", 0)) + refund
+
+
 ## Format 30 -> 31: steeped corn items become corn; wet-mill machines whose
 ## recipes changed drop their half-done craft and fluid buffers.
 static func _steeped_to_corn(d: Dictionary) -> void:
@@ -363,6 +393,13 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		31:
+			# Format 32 rebuilt the wet mill and refinery as real unit operations
+			# (germ hydrocyclones, fiber screens, cyclonettes, jet cookers,
+			# holding and saccharification tanks, filters, carbon, evaporators).
+			# The shortcut enzyme reactor is gone: remove it and refund it.
+			# Machines whose recipes changed start their current craft over.
+			_rebuild_refinery(d)
 		30:
 			# Format 31 moved the wet mill's steeped corn and gluten into pipes as
 			# slurries. Steeped corn items (in machines, chests, on belts, in

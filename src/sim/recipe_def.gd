@@ -33,6 +33,12 @@ func fluid_out() -> FluidAmount:
 	return fluid_outputs[0] if not fluid_outputs.is_empty() else null
 
 
+## The second fluid ingredient (steam, wash water), or null. It comes in by
+## the machine's right side (see BuildingDef.side_fluid_in).
+func fluid_side_in() -> FluidAmount:
+	return fluid_inputs[1] if fluid_inputs.size() > 1 else null
+
+
 ## The second fluid product (a liquid co-product), or null. It leaves by the
 ## machine's left side (see BuildingDef.side_fluid_port).
 func fluid_side_out() -> FluidAmount:

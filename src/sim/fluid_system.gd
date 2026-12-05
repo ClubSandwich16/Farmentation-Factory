@@ -149,7 +149,8 @@ static func has_connection(b: PlacedBuilding, tile: Vector2i, dir: Vector2i) -> 
 		# Machines: in along the back edge, out along the front edge, and a
 		# co-product out along the left edge if it has a side port.
 		var fwd := Facing.to_vector(b.facing)
-		var ok := dir == fwd or dir == -fwd or (b.def.side_fluid_port and dir == BuildingDef.left_of(b.facing))
+		var ok := dir == fwd or dir == -fwd or (b.def.side_fluid_port and dir == BuildingDef.left_of(b.facing)) \
+				or (b.def.side_fluid_in and dir == BuildingDef.right_of(b.facing))
 		return ok and not b.tiles().has(tile + dir)
 	if not b.def.is_fluid():
 		return false
@@ -189,6 +190,14 @@ func side_network(b: PlacedBuilding) -> Network:
 	if not b.def.side_fluid_port:
 		return null
 	return _port_network(b, BuildingDef.left_of(b.facing))
+
+
+## The network piped to a machine's right edge (its second fluid ingredient),
+## or null (also when it has no right-side inlet).
+func side_input_network(b: PlacedBuilding) -> Network:
+	if not b.def.side_fluid_in:
+		return null
+	return _port_network(b, BuildingDef.right_of(b.facing))
 
 
 func _port_network(b: PlacedBuilding, dir: Vector2i) -> Network:

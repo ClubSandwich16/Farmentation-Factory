@@ -4,37 +4,37 @@
 [ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
 [ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
 [ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
-[ext_resource type="Resource" path="res://data/items/ddgs.tres" id="3_r"]
-[ext_resource type="Resource" path="res://data/items/starch.tres" id="4_r"]
-[ext_resource type="Resource" path="res://data/items/brick.tres" id="5_r"]
-[ext_resource type="Resource" path="res://data/research/fermentation.tres" id="6_r"]
-[ext_resource type="Resource" path="res://data/buildings/purifier.tres" id="7_r"]
-[ext_resource type="Resource" path="res://data/recipes/ferment_lactic.tres" id="8_r"]
-[ext_resource type="Resource" path="res://data/recipes/purify_lactic.tres" id="9_r"]
+[ext_resource type="Resource" path="res://data/items/ddgs.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/starch.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/research/fermentation.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/research/syrup_refining.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/recipes/ferment_lactic.tres" id="x6"]
+[ext_resource type="Resource" path="res://data/recipes/purify_lactic.tres" id="x7"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
-item = ExtResource("3_r")
+item = ExtResource("x1")
 amount = 40
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("2_ia")
-item = ExtResource("4_r")
+item = ExtResource("x2")
 amount = 100
 
 [sub_resource type="Resource" id="c2"]
 script = ExtResource("2_ia")
-item = ExtResource("5_r")
+item = ExtResource("x3")
 amount = 60
 
 [resource]
 script = ExtResource("1_rd")
 id = &"lactic_acid"
 display_name = "Lactic acid"
-description = "Lactic bacteria in a fermenter turn glucose syrup into lactic broth; a purifier strips it to lactic acid, which sells well and will make plastic."
-prerequisites = Array[Resource]([ExtResource("6_r")])
+description = "Lactic bacteria in a fermenter turn glucose liquor into lactic broth; a purifier strips it to lactic acid, which sells well and makes plastic."
+prerequisites = Array[Resource]([ExtResource("x4"), ExtResource("x5")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 points = 180
 time = 120.0
-unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("7_r")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("8_r"), ExtResource("9_r")])
+unlocks_buildings = Array[ExtResource("90_bd")]([])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x6"), ExtResource("x7")])

@@ -63,6 +63,7 @@ func set_recipe(b: PlacedBuilding, recipe: RecipeDef) -> void:
 	m.fluid_in = 0.0
 	m.fluid_out = 0.0
 	m.fluid_side = 0.0
+	m.fluid_in2 = 0.0
 	for pair: Array in m.input.summary():
 		var item: ItemDef = pair[0]
 		var needed := false
@@ -123,6 +124,9 @@ func idle_reason(b: PlacedBuilding) -> String:
 	var fin := r.fluid_in()
 	if fin and m.fluid_in < fin.amount - 0.0001:
 		lacking.append(fin.fluid.display_name)
+	var fin2 := r.fluid_side_in()
+	if fin2 and m.fluid_in2 < fin2.amount - 0.0001:
+		lacking.append(fin2.fluid.display_name + " (right side)")
 	if not lacking.is_empty():
 		return "Waiting for " + ", ".join(lacking)
 	return ""
@@ -149,12 +153,17 @@ func _step(b: PlacedBuilding) -> void:
 		var fin := r.fluid_in()
 		if fin and m.fluid_in < fin.amount - 0.0001:
 			return
+		var fin2 := r.fluid_side_in()
+		if fin2 and m.fluid_in2 < fin2.amount - 0.0001:
+			return
 		if _fluid_full(m, r):
 			return
 		for a in r.inputs:
 			m.input.remove(a.item, a.amount)
 		if fin:
 			m.fluid_in = maxf(0.0, m.fluid_in - fin.amount)
+		if fin2:
+			m.fluid_in2 = maxf(0.0, m.fluid_in2 - fin2.amount)
 		m.crafting = true
 		m.progress = 0
 	var pf := power.factor(b) if power else 1.0
@@ -210,6 +219,13 @@ func _move_fluids(b: PlacedBuilding, r: RecipeDef) -> void:
 			var net := _fluids.input_network(b)
 			if net and net.fluid == fin.fluid:
 				m.fluid_in += net.take(want)
+	var fin2 := r.fluid_side_in()
+	if fin2:
+		var want2 := fin2.amount * FLUID_BUFFER_CRAFTS - m.fluid_in2
+		if want2 > 0.0:
+			var net2 := _fluids.side_input_network(b)
+			if net2 and net2.fluid == fin2.fluid:
+				m.fluid_in2 += net2.take(want2)
 	var fout := r.fluid_out()
 	if fout and m.fluid_out > 0.0:
 		var net := _fluids.output_network(b)

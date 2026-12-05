@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"liquefaction_tank"
+display_name = "Liquefaction holding tank"
+price = 350
+size = Vector2i(2, 3)
+color = Color(0.6, 0.64, 0.66, 1)
+category = &"refinery"
+look = &"holding_tank"
+crafting_categories = Array[StringName]([&"liquefying"])
+crafting_speed = 1.0
+fluid_ports = true

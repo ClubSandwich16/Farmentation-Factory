@@ -15,30 +15,88 @@ func before_each() -> void:
 	w.economy.money = 1_000_000
 
 
-func test_refining_unlocks_the_enzyme_reactor_after_coproducts():
+func test_refining_unlocks_the_starch_cook_and_syrup_refining_follows():
 	var r := data.research_def(&"refining")
-	assert_not_null(r)
 	assert_true(r.prerequisites.has(data.research_def(&"coproducts")))
-	assert_true(r.unlocks_buildings.has(data.building(&"enzyme_reactor")))
-	assert_true(r.unlocks_recipes.has(data.recipe(&"saccharify_starch")))
-	assert_false(World.new(data, 1).research.is_building_unlocked(data.building(&"enzyme_reactor")))
+	for id in [&"boiler", &"jet_cooker", &"liquefaction_tank", &"saccharification_tank"]:
+		assert_true(r.unlocks_buildings.has(data.building(id)), "%s with Refining" % id)
+	var sr := data.research_def(&"syrup_refining")
+	assert_true(sr.prerequisites.has(r))
+	for id in [&"precoat_filter", &"carbon_column", &"purifier", &"evaporator"]:
+		assert_true(sr.unlocks_buildings.has(data.building(id)), "%s with Syrup refining" % id)
+	assert_null(data.building(&"enzyme_reactor"), "the shortcut is gone")
+	assert_false(World.new(data, 1).research.is_building_unlocked(data.building(&"jet_cooker")))
 
 
-func test_starch_slurry_becomes_glucose_syrup_and_sells():
-	var tank := w.buildings.place(data.building(&"tank"), Vector2i(-2, 0), Facing.NORTH)
-	var net := w.fluids.network_at(tank.origin)
-	net.budget = 1e9
-	net.add(data.fluid(&"starch_slurry"), 200.0)
-	assert_gt(15.0 * data.fluid(&"glucose_syrup").value, 3.0 * data.item(&"starch").value, "syrup pays a bit more than drying the same slurry")
-	w.buildings.place(data.building(&"enzyme_reactor"), Vector2i(0, 0), Facing.EAST)
-	var buyer := w.buildings.place(data.building(&"oil_buyer"), Vector2i(2, 0), Facing.NORTH)
-	var money := w.economy.money
-	for i in roundi(data.recipe(&"saccharify_starch").time * 4 * SimClock.TICK_RATE):
+func test_a_boiler_burns_logs_to_raise_steam():
+	_filled_tank(Vector2i(-2, 0), &"water", 200.0)
+	var boiler := w.buildings.place(data.building(&"boiler"), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(data.building(&"tank"), Vector2i(2, 0), Facing.NORTH)
+	boiler.machine.input.insert(data.item(&"log"), 2)
+	for i in roundi((data.recipe(&"boil_water").time * 2 + 0.5) * SimClock.TICK_RATE):
 		w.step()
-	assert_gt(w.markets.paid.get(buyer.uid, 0), 0, "syrup sold")
-	assert_gt(w.economy.money, money)
-	assert_gt(w.stats.per_minute(&"glucose_syrup", 60), 0.0, "shows in the production panel")
-	assert_eq(data.problems(), PackedStringArray())
+	var steam := w.fluids.network_at(Vector2i(2, 0))
+	assert_eq(steam.fluid, data.fluid(&"steam"))
+	assert_almost_eq(steam.amount, 80.0, 0.01)
+
+
+func test_the_jet_cooker_needs_steam_on_its_right_side():
+	_filled_tank(Vector2i(-3, 0), &"starch_slurry", 200.0)
+	w.buildings.place(data.building(&"pipe"), Vector2i(-1, 0), Facing.NORTH)
+	var jet := w.buildings.place(data.building(&"jet_cooker"), Vector2i(0, 0), Facing.EAST)  # 2 wide, 1 tall facing east
+	w.buildings.place(data.building(&"tank"), Vector2i(2, 0), Facing.NORTH)
+	for i in 3 * SimClock.TICK_RATE:
+		w.step()
+	assert_string_contains(w.machines.idle_reason(jet), "Steam (right side)")
+	_filled_tank(Vector2i(0, 2), &"steam", 200.0)  # its own tank and pipe on the right (south)
+	w.buildings.place(data.building(&"pipe"), Vector2i(0, 1), Facing.NORTH)
+	for i in 3 * SimClock.TICK_RATE:
+		w.step()
+	assert_eq(w.fluids.network_at(Vector2i(2, 0)).fluid, data.fluid(&"hot_liquefact"))
+
+
+func test_the_whole_refinery_from_starch_slurry_to_glucose_syrup():
+	# Starch slurry -> jet cooker (+steam) -> liquefaction tank -> saccharification
+	# tank -> precoat filter -> carbon column -> ion exchange -> evaporator (+steam).
+	_filled_tank(Vector2i(-3, 0), &"starch_slurry", 400.0)
+	w.buildings.place(data.building(&"pipe"), Vector2i(-1, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"jet_cooker"), Vector2i(0, 0), Facing.EAST)
+	_filled_tank(Vector2i(0, 2), &"steam", 500.0)
+	w.buildings.place(data.building(&"pipe"), Vector2i(0, 1), Facing.NORTH)
+	w.buildings.place(data.building(&"pipe"), Vector2i(2, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"liquefaction_tank"), Vector2i(3, 0), Facing.EAST)
+	w.buildings.place(data.building(&"pipe"), Vector2i(6, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"saccharification_tank"), Vector2i(7, 0), Facing.EAST)
+	w.buildings.place(data.building(&"pipe"), Vector2i(10, 0), Facing.NORTH)
+	var filt := w.buildings.place(data.building(&"precoat_filter"), Vector2i(11, 0), Facing.EAST)
+	w.buildings.place(data.building(&"pipe"), Vector2i(13, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"carbon_column"), Vector2i(14, 0), Facing.EAST)
+	w.buildings.place(data.building(&"pipe"), Vector2i(16, 0), Facing.NORTH)
+	var ix := w.buildings.place(data.building(&"purifier"), Vector2i(17, 0), Facing.EAST)
+	w.machines.set_recipe(ix, data.recipe(&"refine_liquor"))
+	w.buildings.place(data.building(&"pipe"), Vector2i(19, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"evaporator"), Vector2i(20, 0), Facing.EAST)  # 3 wide, 2 tall
+	_filled_tank(Vector2i(20, 2), &"steam", 500.0)  # right side
+	w.buildings.place(data.building(&"tank"), Vector2i(20, -2), Facing.NORTH)  # left side: condensate
+	w.buildings.place(data.building(&"tank"), Vector2i(23, 0), Facing.NORTH)
+	for i in 90 * SimClock.TICK_RATE:
+		w.step()
+	var syrup := w.fluids.network_at(Vector2i(23, 0))
+	assert_eq(syrup.fluid, data.fluid(&"glucose_syrup"), "glucose syrup at the end")
+	assert_gt(syrup.amount, 0.0)
+	assert_eq(w.fluids.network_at(Vector2i(20, -2)).fluid, data.fluid(&"process_water"), "condensate back as process water")
+	assert_gt(filt.machine.output.count(data.item(&"filter_cake")), 0, "filter cake for feed")
+
+
+func test_glucose_liquor_ferments_into_beer():
+	_filled_tank(Vector2i(-2, 0), &"glucose_liquor", 200.0)
+	w.buildings.place(data.building(&"fermenter"), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(data.building(&"tank"), Vector2i(3, 0), Facing.NORTH)
+	for i in roundi((data.recipe(&"ferment_glucose").time * 2 + 0.5) * SimClock.TICK_RATE):
+		w.step()
+	var beer := w.fluids.network_at(Vector2i(3, 0))
+	assert_eq(beer.fluid, data.fluid(&"beer"))
+	assert_almost_eq(beer.amount, 40.0, 0.01)
 
 
 func test_spare_steepwater_sells_cheaply_so_steeping_never_stalls():
@@ -66,16 +124,6 @@ func test_fermentation_comes_after_refining_and_unlocks_the_ethanol_line():
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), "%s unlocked" % id)
 	assert_gt(data.building(&"fermenter").contamination_risk, data.building(&"steep_tank").contamination_risk, "fermenters are the riskiest")
 
-
-func test_glucose_ferments_into_beer():
-	_filled_tank(Vector2i(-2, 0), &"glucose_syrup", 200.0)
-	w.buildings.place(data.building(&"fermenter"), Vector2i(0, 0), Facing.EAST)
-	w.buildings.place(data.building(&"tank"), Vector2i(3, 0), Facing.NORTH)
-	for i in roundi((data.recipe(&"ferment_glucose").time * 2 + 0.5) * SimClock.TICK_RATE):
-		w.step()
-	var beer := w.fluids.network_at(Vector2i(3, 0))
-	assert_eq(beer.fluid, data.fluid(&"beer"))
-	assert_almost_eq(beer.amount, 40.0, 0.01)
 
 
 func test_the_column_splits_beer_into_ethanol_and_stillage_and_stillage_dries_to_feed():
@@ -125,12 +173,14 @@ func test_ethanol_fills_into_drums_for_kingsport_by_train():
 func test_lactic_acid_ferments_purifies_and_sells():
 	var r := data.research_def(&"lactic_acid")
 	assert_true(r.prerequisites.has(data.research_def(&"fermentation")))
-	_filled_tank(Vector2i(-2, 0), &"glucose_syrup", 400.0)
+	_filled_tank(Vector2i(-2, 0), &"glucose_liquor", 400.0)
 	var ferm := w.buildings.place(data.building(&"fermenter"), Vector2i(0, 0), Facing.EAST)
 	w.machines.set_recipe(ferm, data.recipe(&"ferment_lactic"))
 	w.buildings.place(data.building(&"pipe"), Vector2i(3, 0), Facing.NORTH)
 	w.buildings.place(data.building(&"purifier"), Vector2i(4, 0), Facing.EAST)
 	var buyer := w.buildings.place(data.building(&"oil_buyer"), Vector2i(6, 0), Facing.NORTH)
+	var pur := w.buildings.building_at(Vector2i(4, 0))
+	w.machines.set_recipe(pur, data.recipe(&"purify_lactic"))
 	for i in 60 * SimClock.TICK_RATE:
 		w.step()
 	assert_gt(w.markets.paid.get(buyer.uid, 0), 0, "lactic acid sold")

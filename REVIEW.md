@@ -141,6 +141,25 @@ The fermenter is now the heart of the refinery: click it to choose beer, lactic,
 enzymes or yeast. Numbers are first guesses: each step is set to pay a bit more than the step before
 it, and the tests check that.
 
+## The wet mill and refinery, rebuilt as real unit operations (your feedback)
+
+**Wet mill:** steep tank → first grind → **germ hydrocyclones** → **fiber screens** (+ wash water on the
+right) → primary centrifuge → **starch washing cyclonettes** (+ wash water on the right; process water
+off the left, which the steeps can reuse).
+
+**Refinery:** **boiler** (logs + water → steam) → **jet cooker** (starch + steam on the right) →
+**liquefaction holding tank** → **saccharification tank** → **precoat filter** → **carbon column** →
+ion exchange → **evaporator** (+ steam; condensate off the left) → glucose syrup. Fermenters take the
+glucose liquor straight from saccharification.
+
+Machines now have up to four pipe stubs: in at the back, out at the front, **second input on the right
+(grey)**, co-product out on the **left (amber)**. A jet cooks in 1 s but saccharification takes 30 s,
+so like a real plant you need several tanks per jet — the production panel (L) and the red badges
+show where it's backing up.
+
+Your call: the numbers (residence times, steam use, yields) are game-sized guesses. If you give me
+your plant's rough ratios (steam per ton of starch, DE, hold times, cyclonette stages) I'll scale them.
+
 ## Your calls
 
 - Later, as you said: plane costs, speeds, loads and the orders.

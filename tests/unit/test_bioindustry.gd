@@ -75,7 +75,7 @@ func test_crude_oil_refines_into_edible_oil_worth_more():
 # --- CO2 ---
 
 func test_a_fermenter_lets_co2_off_when_its_side_isnt_piped():
-	var m := _machine(&"fermenter", &"ferment_glucose", &"glucose_syrup", 200.0)
+	var m := _machine(&"fermenter", &"ferment_glucose", &"glucose_liquor", 200.0)
 	_run(data.recipe(&"ferment_glucose").time * 3 + 0.5)
 	assert_eq(w.machines.idle_reason(m).contains("Carbon dioxide"), false, "never stuck on CO2")
 	assert_almost_eq(_front(m).amount, 60.0, 0.01, "three batches of beer")
@@ -83,7 +83,7 @@ func test_a_fermenter_lets_co2_off_when_its_side_isnt_piped():
 
 
 func test_piped_co2_is_captured_and_compressed():
-	var m := _machine(&"fermenter", &"ferment_glucose", &"glucose_syrup", 200.0)
+	var m := _machine(&"fermenter", &"ferment_glucose", &"glucose_liquor", 200.0)
 	_tank(Vector2i(0, -2))  # its left side
 	_run(data.recipe(&"ferment_glucose").time * 2 + 0.5)
 	var co2 := w.fluids.network_at(Vector2i(0, -2))
@@ -96,7 +96,7 @@ func test_piped_co2_is_captured_and_compressed():
 # --- Enzymes and high-fructose syrup ---
 
 func test_enzymes_grow_in_a_fermenter_and_come_out_of_a_purifier():
-	var ferm := _machine(&"fermenter", &"ferment_enzymes", &"glucose_syrup", 100.0)
+	var ferm := _machine(&"fermenter", &"ferment_enzymes", &"glucose_liquor", 100.0)
 	_run(data.recipe(&"ferment_enzymes").time + 0.5)
 	assert_eq(_front(ferm).fluid, data.fluid(&"enzyme_broth"))
 	var w2 := World.new(data, 1)

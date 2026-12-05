@@ -96,7 +96,7 @@ func crop(id: StringName) -> CropDef:
 
 
 ## Building menu tabs, in order: [category id, title].
-const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"refinery", "Refinery"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"defense", "Defense"], [&"storage", "Storage"]]
+const CATEGORIES := [[&"logistics", "Logistics"], [&"production", "Production"], [&"farming", "Farming"], [&"wet_mill", "Wet mill"], [&"refinery", "Refinery"], [&"fermentation", "Fermentation"], [&"fluids", "Fluids"], [&"rail", "Rail"], [&"defense", "Defense"], [&"storage", "Storage"]]
 
 
 ## Buildings in one menu category, in data order.
@@ -163,8 +163,14 @@ func problems() -> PackedStringArray:
 			out.append("Recipe %s makes nothing." % r.id)
 		if not categories.has(r.category):
 			out.append("Recipe %s needs a '%s' building, but none has that category." % [r.id, r.category])
-		if r.fluid_inputs.size() > 1 or r.fluid_outputs.size() > 2:
-			out.append("Recipe %s has more than one fluid in, or more than two out." % r.id)
+		if r.fluid_inputs.size() > 2 or r.fluid_outputs.size() > 2:
+			out.append("Recipe %s has more than two fluids in or out." % r.id)
+		if r.fluid_inputs.size() == 2:
+			var right := false
+			for b in buildings:
+				right = right or (b.side_fluid_in and b.crafting_categories.has(r.category))
+			if not right:
+				out.append("Recipe %s takes two fluids, but no '%s' building has a right-side inlet." % [r.id, r.category])
 		if r.fluid_outputs.size() == 2:
 			var side := false
 			for b in buildings:

@@ -1,5 +1,34 @@
 # Changelog
 
+## 2026-12-05 (night, continued: the wet mill and refinery as real unit operations)
+
+- Blake: missing hydrocyclones, starch cyclonettes, jets in the refinery, holding tanks, and the rest of
+  the refinery. Rebuilt both ends of the plant as their real unit operations:
+  - **Wet mill:** steep tank → **first grind** (cracked corn slurry) → **Germ hydrocyclones** (germ off)
+    → **Fiber screens** (second grind with wash water on the right side; fiber off) → **primary
+    centrifuge** (crude starch slurry, gluten slurry off the side) → **Starch washing cyclonettes**
+    (wash water in on the right; washed starch slurry out the front, **process water** off the side).
+    Steep tanks can run on recycled process water (*Steep corn in process water*).
+  - **Refinery:** **Boiler** (water + a log → steam, Fluids tab) → **Jet cooker** (starch slurry + steam
+    on the right) → **Liquefaction holding tank** → **Saccharification tank** (30 s: glucose liquor) →
+    **Precoat filter** (filter cake off) → **Carbon column** → ion exchange (the purifier, *Ion-exchange
+    the liquor*) → **Evaporator** (steam in on the right; glucose syrup out, condensate as process
+    water off the side).
+  - Fermenters now take dilute **glucose liquor** straight from saccharification, as wet-mill
+    fermentation does; refined glucose syrup is for food products (isomerizer, hydrogenator, drums).
+    Maltodextrin is spray-dried from liquefied starch.
+  - The shortcut **enzyme reactor** is gone.
+- Machines can take a **second fluid in on their right side** (`BuildingDef.side_fluid_in`,
+  `RecipeDef.fluid_side_in`), drawn as a pale grey pipe stub.
+- Research: **Wet milling** unlocks the new front-end units; **Refining** the boiler, jet cooker and
+  tanks; new **Syrup refining** the filter, carbon column, ion exchange and evaporator. Lactic acid
+  now needs Syrup refining.
+- Tabs: new **Fermentation** tab (fermenter, column, CO2 compressor, polymerizer, crystallizer); the oil
+  refiner moved to Wet mill. No tab has more than 10 buildings.
+- Save format 32: enzyme reactors are removed and refunded ($400 each); machines whose recipes changed
+  restart their current craft.
+- 460 tests.
+
 ## 2026-12-05 (night, continued: M9 Refinery begins — ethanol and distillers grains)
 
 - Blake: refinery and ethanol too, along with the germ and feed. New milestone **M9 Refinery** in the

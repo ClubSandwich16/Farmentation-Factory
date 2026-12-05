@@ -113,6 +113,16 @@ func footprint(rotation: int) -> Vector2i:
 @export var side_fluid_port: bool = false
 
 
+## Machines with fluid ports: a second fluid inlet on the right side, for a
+## recipe's second fluid ingredient (steam into a jet cooker, wash water).
+@export var side_fluid_in: bool = false
+
+
+## Which way a machine's right side faces, as a tile step.
+static func right_of(facing: int) -> Vector2i:
+	return -left_of(facing)
+
+
 ## Which way a machine's left side faces, as a tile step.
 static func left_of(facing: int) -> Vector2i:
 	var f := Facing.to_vector(facing)
