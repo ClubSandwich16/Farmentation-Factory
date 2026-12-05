@@ -45,3 +45,62 @@ func test_spare_steepwater_sells_cheaply_so_steeping_never_stalls():
 	var sw := data.fluid(&"steepwater")
 	assert_gt(sw.value, 0.0, "the buyer takes it")
 	assert_lt(sw.value, data.fluid(&"corn_oil").value, "but it's worth less than oil")
+
+
+# --- Fermentation and distillation ---
+
+func _filled_tank(at: Vector2i, fid: StringName, amount: float) -> PlacedBuilding:
+	var t := w.buildings.place(data.building(&"tank"), at, Facing.NORTH)
+	var net := w.fluids.network_at(at)
+	net.budget = 1e9
+	net.add(data.fluid(fid), amount)
+	return t
+
+
+func test_fermentation_comes_after_refining_and_unlocks_the_ethanol_line():
+	var r := data.research_def(&"fermentation")
+	assert_true(r.prerequisites.has(data.research_def(&"refining")))
+	for id in [&"fermenter", &"distillation_column"]:
+		assert_true(r.unlocks_buildings.has(data.building(id)), "%s unlocked" % id)
+	for id in [&"ferment_glucose", &"distill_beer", &"dry_stillage"]:
+		assert_true(r.unlocks_recipes.has(data.recipe(id)), "%s unlocked" % id)
+	assert_gt(data.building(&"fermenter").contamination_risk, data.building(&"steep_tank").contamination_risk, "fermenters are the riskiest")
+
+
+func test_glucose_ferments_into_beer():
+	_filled_tank(Vector2i(-2, 0), &"glucose_syrup", 200.0)
+	w.buildings.place(data.building(&"fermenter"), Vector2i(0, 0), Facing.EAST)
+	w.buildings.place(data.building(&"tank"), Vector2i(3, 0), Facing.NORTH)
+	for i in roundi((data.recipe(&"ferment_glucose").time * 2 + 0.5) * SimClock.TICK_RATE):
+		w.step()
+	var beer := w.fluids.network_at(Vector2i(3, 0))
+	assert_eq(beer.fluid, data.fluid(&"beer"))
+	assert_almost_eq(beer.amount, 40.0, 0.01)
+
+
+func test_the_column_splits_beer_into_ethanol_and_stillage_and_stillage_dries_to_feed():
+	_filled_tank(Vector2i(-2, 0), &"beer", 200.0)
+	var col := w.buildings.place(data.building(&"distillation_column"), Vector2i(0, 0), Facing.EAST)
+	var buyer := w.buildings.place(data.building(&"oil_buyer"), Vector2i(2, 0), Facing.NORTH)
+	w.buildings.place(data.building(&"pipe"), Vector2i(0, -1), Facing.NORTH)  # left side: stillage
+	var dryer := w.buildings.place(data.building(&"dryer"), Vector2i(-1, -4), Facing.NORTH)  # 2x3 facing north, back edge at y = -1
+	w.machines.set_recipe(dryer, data.recipe(&"dry_stillage"))
+	var money := w.economy.money
+	for i in 20 * SimClock.TICK_RATE:
+		w.step()
+	assert_eq(w.machines.idle_reason(col).contains("can't get out"), false, "both outlets piped")
+	assert_gt(w.markets.paid.get(buyer.uid, 0), 0, "ethanol sold")
+	assert_gt(w.economy.money, money)
+	assert_gt(dryer.machine.output.count(data.item(&"ddgs")), 0, "distillers grains")
+
+
+func test_ethanol_and_ddgs_pay_more_than_selling_the_syrup():
+	var syrup := 20.0 * data.fluid(&"glucose_syrup").value
+	var after := 6.0 * data.fluid(&"ethanol").value + 14.0 / 20.0 * 2.0 * data.item(&"ddgs").value
+	assert_gt(after, syrup, "fermenting adds value")
+
+
+func test_the_dairy_order_wants_distillers_grains():
+	var c := w.contracts.contract(&"dairy_ddgs")
+	assert_eq(c.requirements[0].item.id, &"ddgs")
+	assert_eq(data.problems(), PackedStringArray())

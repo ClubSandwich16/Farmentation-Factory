@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"distillation_column"
+display_name = "Distillation column"
+price = 600
+size = Vector2i(2, 2)
+color = Color(0.7, 0.6, 0.45, 1)
+category = &"wet_mill"
+look = &"column"
+crafting_categories = Array[StringName]([&"distilling"])
+crafting_speed = 1.0
+fluid_ports = true
+side_fluid_port = true

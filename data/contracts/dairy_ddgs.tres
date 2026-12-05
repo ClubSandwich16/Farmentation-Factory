@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/ddgs.tres" id="2_dd"]
+[ext_resource type="Resource" path="res://data/items/corn.tres" id="3_co"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/contracts/soy_meal.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req"]
+script = ExtResource("1_ia")
+item = ExtResource("2_dd")
+amount = 60
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("3_co")
+amount = 100
+
+[resource]
+script = ExtResource("5_cd")
+id = &"dairy_ddgs"
+title = "Distillers grains for the dairies"
+description = "Dairy farmers pay well for distillers grains, what's left of the corn after making ethanol. Research Refining and Fermentation: ferment glucose syrup, distill the beer, and dry the stillage off the column's side."
+requirements = Array[ExtResource("1_ia")]([SubResource("req")])
+reward_money = 3500
+reward_points = 160
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])

@@ -173,6 +173,25 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var d := Vector2.RIGHT.rotated(TAU * k / 4.0 + 0.4)
 				ci.draw_line(c, c + d * short * 0.2, dark, 2.5)
 			ci.draw_circle(c, short * 0.06, dark)
+		&"fermenter":
+			# A big domed vessel with a manway, a cooling jacket ring and an
+			# airlock on top.
+			ci.draw_circle(c, short * 0.44, light)
+			ci.draw_arc(c, short * 0.44, 0, TAU, 48, dark, 2.5)
+			ci.draw_arc(c, short * 0.36, 0, TAU, 48, Color(0.45, 0.62, 0.78) * tint, 2.0)
+			ci.draw_circle(c, short * 0.12, Color(0.78, 0.62, 0.32) * tint)
+			ci.draw_arc(c, short * 0.12, 0, TAU, 20, dark, 1.5)
+			ci.draw_circle(c + Vector2(-short * 0.22, -short * 0.18), short * 0.06, dark)
+		&"column":
+			# A tall column seen from above: a ring of trays, a condenser
+			# off to one side.
+			ci.draw_circle(c, short * 0.3, light)
+			for k in 3:
+				ci.draw_arc(c, short * (0.3 - 0.08 * k), 0, TAU, 32, dark, 1.5)
+			var cond := c + Vector2(short * 0.3, -short * 0.3)
+			ci.draw_line(c, cond, dark, 3.0)
+			ci.draw_circle(cond, short * 0.1, Color(0.82, 0.92, 0.98) * tint)
+			ci.draw_arc(cond, short * 0.1, 0, TAU, 16, dark, 1.5)
 		&"oil_buyer":
 			# A round vat on a timber stand, with a merchant's gold coin.
 			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)
