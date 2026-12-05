@@ -7,3 +7,4 @@ script = ExtResource("1_fluid")
 id = &"soy_oil"
 display_name = "Soy oil"
 color = Color(0.95, 0.84, 0.35, 1)
+value = 0.25

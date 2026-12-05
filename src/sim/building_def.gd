@@ -197,6 +197,9 @@ func takes_wanted_only() -> bool:
 
 ## A market stall: sells what it's given for each item's value.
 @export var market: bool = false
+## A fluid buyer: a small tank on the pipes that sells any fluid with a value
+## (`FluidDef.value`) at up to `fluid_rate` units a second (see MarketSystem).
+@export var fluid_market: bool = false
 
 ## A chute: drops items from the belt behind it into the building in front.
 @export var chute: bool = false

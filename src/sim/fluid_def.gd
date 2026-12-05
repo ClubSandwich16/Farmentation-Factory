@@ -7,3 +7,5 @@ extends Resource
 @export var display_name: String
 ## Colour of the fluid in pipes and tanks.
 @export var color: Color = Color(0.3, 0.55, 0.9)
+## Money one unit fetches at an oil buyer (0: nobody buys it).
+@export var value: float = 0.0

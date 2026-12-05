@@ -164,6 +164,15 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_arc(c, short * 0.42, 0, TAU, 40, dark, 2.5)
 			ci.draw_arc(c, short * 0.3, 0, TAU, 40, dark.lightened(0.2), 1.5)
 			ci.draw_circle(c + Vector2(short * 0.2, -short * 0.2), short * 0.06, dark)
+		&"oil_buyer":
+			# A round vat on a timber stand, with a merchant's gold coin.
+			ci.draw_rect(body.grow(-short * 0.08), Color(0.55, 0.4, 0.25) * tint)
+			ci.draw_circle(c, short * 0.38, light)
+			ci.draw_arc(c, short * 0.38, 0, TAU, 40, dark, 2.5)
+			var coin := c + Vector2(short * 0.3, short * 0.3)
+			ci.draw_circle(coin, short * 0.14, Color(0.98, 0.82, 0.25) * tint)
+			ci.draw_arc(coin, short * 0.14, 0, TAU, 20, Color(0.6, 0.45, 0.1) * tint, 1.5)
+			ci.draw_line(coin - Vector2(0, short * 0.07), coin + Vector2(0, short * 0.07), Color(0.6, 0.45, 0.1) * tint, 1.5)
 		&"pump":
 			# Motor housing behind, impeller in the middle, flow arrow ahead.
 			ci.draw_circle(c, short * 0.26, light)

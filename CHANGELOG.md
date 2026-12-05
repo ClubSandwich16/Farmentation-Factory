@@ -36,7 +36,11 @@
   corn oil; unlocked with Co-products). The first 20 seeds come from *Nothing goes to waste*, and a new
   local order **Soy meal for the piggeries** (90 soy meal, after it) pays $2,000, 90 RP and 40 more
   soybeans. *Pillar of the village* now needs all 15 contracts.
-- 22 new tests (428 total).
+- **Oil buyer** (Fluids tab, $120, 2x2, unlocked with Co-products): a small vat on the pipes that sells
+  corn oil and soy oil at $0.25 a unit, up to 20 units a second (`FluidDef.value`,
+  `BuildingDef.fluid_market`, `MarketSystem`). Before this, oil had nowhere to go: once a tank filled,
+  the oil press stopped, and germ backed up into the wet grinder. Other fluids aren't bought.
+- 25 new tests (431 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 

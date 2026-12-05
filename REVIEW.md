@@ -79,7 +79,9 @@ Steamworks (16 achievements in all).
 **Soybeans.** A third crop, from the design doc's list. Finishing *Nothing goes to waste* now also gives
 **20 soybeans** to plant (P cycles wheat → corn → soybeans). Set an oil press to **Crush soybeans** for
 soy meal (items) and soy oil (piped out the front). New local order *Soy meal for the piggeries* (90
-meal). Soy oil has no buyer yet — a future refinery or market could take it. Next crops on the
+meal). Soy oil and corn oil now sell at the new **Oil buyer** (Fluids tab): pipe the press's front outlet
+into it and it pays $0.25 a unit. Before, a full oil tank quietly stopped the press and then the germ
+line behind it. Next crops on the
 doc's list: sugar beets, potatoes, sunflowers, hemp.
 
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under

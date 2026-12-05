@@ -121,6 +121,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	contracts.economy = economy
 	economy.money = data.starting_money
 	markets = MarketSystem.new(buildings, economy)
+	markets.fluids = fluids
 	add_system(markets)
 	add_system(contracts)
 	add_system(gathering)
