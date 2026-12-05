@@ -74,8 +74,8 @@ func _ready() -> void:
 	var plane_view := PlaneView.new()
 	add_child(plane_view)
 	plane_view.setup(world)
-	world.air.rolled_out.connect(func(_strip: PlacedBuilding) -> void:
-		_toast.say("A plane rolls out of your airstrip's hangar"))
+	world.air.rolled_out.connect(func(base: PlacedBuilding, p: AirSystem.Aircraft) -> void:
+		_toast.say("A new %s rolls out at your %s" % [p.def.display_name.to_lower(), base.def.display_name.to_lower()]))
 	world.air.took_off.connect(func(_strip: PlacedBuilding, to: TownDef) -> void:
 		_toast.say("A plane has taken off for %s" % to.display_name))
 	world.air.landed.connect(func(to: TownDef, n: int) -> void:

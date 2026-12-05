@@ -22,7 +22,7 @@ var _hint: Label
 const HINT_LOCAL := "Or feed a Contract board (Storage tab) with a belt and a chute."
 const HINT_TRUCK := "Build a road out to the town's depot (research Roads and trucks), then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
 const HINT_SEA := "Research Shipbuilding, then build a shipyard on a shore whose water reaches the sea. Feed it planks to build a ship, then the goods (belts, chutes, inserters or by hand). The ship sails them to the town's quay: when full, or 30 s after loading starts."
-const HINT_AIR := "Research Flight, then build an airstrip anywhere on open land (Logistics tab). Feed it planks and fiber to build a plane, then the goods (belts, chutes, inserters or by hand). The plane flies them straight to the town's airfield: when full, or 20 s after loading starts. Build more airstrips for more planes."
+const HINT_AIR := "Research Flight, then build an airstrip anywhere on open land (Logistics tab). Feed it planks and fiber to build a biplane, then the goods (belts, chutes, inserters or by hand). Planes fly straight to the town's airfield: when full, or after a short wait. More airstrips mean more planes; later, Airports keep three big cargo planes each."
 const HINT_TRAIN := "Lay rail out to the loop round the town's goods yard (research Railways), load a train with inserters and put the yard in its schedule. The buyer unloads what it needs, and the train heads on."
 
 

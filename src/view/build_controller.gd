@@ -177,6 +177,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			select_index(key.keycode - KEY_1)
 			get_viewport().set_input_as_handled()
 			return
+		if key.keycode == KEY_0:
+			select_index(9)  # 0 picks the tenth, as on the keyboard row.
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("tool_plant"):
 		next_crop()
 		get_viewport().set_input_as_handled()

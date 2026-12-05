@@ -6,7 +6,7 @@ extends Control
 
 @export var controller: BuildController
 
-const HINT_IDLE := "WASD  walk   ·   1–%d  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   E  craft   ·   Click a building  details   ·   Hold on trees/stone  gather"
+const HINT_IDLE := "WASD  walk   ·   1–%s  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   E  craft   ·   Click a building  details   ·   Hold on trees/stone  gather"
 const HINT_PLANT := "Planting %s   ·   Click/drag on fields  plant   ·   P / R  switch crop   ·   Q / Esc  done"
 const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill   ·   O  soil overlay   ·   Q / Esc  done"
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
@@ -108,12 +108,12 @@ func set_tab(i: int) -> void:
 	controller.quick_list = _defs
 	for k in _defs.size():
 		var def := _defs[k]
-		var b := _make_button("%d  %s  $%d" % [k + 1, def.display_name, def.price], Vector2(120, 40))
+		var b := _make_button("%s  %s  $%d" % [_key_name(k), def.display_name, def.price], Vector2(120, 40))
 		b.icon = _swatch(def.color)
 		var tip := PackedStringArray(["%s (%dx%d)  ·  costs $%d (refunded when removed)" % [def.display_name, def.size.x, def.size.y, def.price]])
 		if research and not research.is_building_unlocked(def):
 			b.modulate = Color(1, 1, 1, 0.4)
-			b.text = "%d  🔒 %s  $%d" % [k + 1, def.display_name, def.price]
+			b.text = "%s  🔒 %s  $%d" % [_key_name(k), def.display_name, def.price]
 			tip.append("Needs research: %s (T)" % research.gate_of_building(def).display_name)
 		for r in _data.recipes_for(def):
 			tip.append(r.describe())
@@ -143,7 +143,7 @@ func _on_selection_changed(def: BuildingDef) -> void:
 	elif def:
 		_hint.text = HINT_BUILDING % def.display_name
 	else:
-		_hint.text = HINT_IDLE % _buttons.size()
+		_hint.text = HINT_IDLE % _key_name(_buttons.size() - 1)
 
 
 static func _make_button(text: String, min_size: Vector2) -> Button:
@@ -162,3 +162,8 @@ static func _swatch(color: Color) -> Texture2D:
 	var img := Image.create(14, 14, false, Image.FORMAT_RGBA8)
 	img.fill(color)
 	return ImageTexture.create_from_image(img)
+
+
+## The key that picks button `k` (0-based): 1–9, then 0 for the tenth.
+static func _key_name(k: int) -> String:
+	return "0" if k == 9 else str(k + 1)

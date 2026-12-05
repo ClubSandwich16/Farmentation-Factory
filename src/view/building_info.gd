@@ -322,27 +322,29 @@ func _airfield_lines(field: PlacedBuilding) -> PackedStringArray:
 			var left := _world.contracts.still_needed(a.item, c)
 			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
 	out.append("Planes from your airstrips land here and the buyer")
-	out.append("takes their cargo. Build an airstrip anywhere (research Flight).")
+	out.append("takes their cargo. Build an airstrip or airport anywhere (research Flight).")
 	return out
 
 
-## Lines for an airstrip: its plane, what it holds and what it asks for.
-func _airstrip_lines(strip: PlacedBuilding) -> PackedStringArray:
+## Lines for an air base (airstrip or airport): each stand's plane, what it
+## carries, and what the base asks for.
+func _airstrip_lines(base: PlacedBuilding) -> PackedStringArray:
 	var out := PackedStringArray()
 	var air := _world.air
-	out.append(air.status(strip))
-	var p := air.plane_of(strip)
-	var flying := p != null and p.state != AirSystem.State.BUILDING
-	if flying:
-		out.append("Cargo: %d / %d" % [p.aboard(), AirSystem.CAPACITY])
+	var planes := air.planes_of(base)
+	var craft := base.def.aircraft as AircraftDef
+	if craft:
+		out.append("%d stand(s) for %ss: %d items each, %d tiles/s" % [base.def.stands.size(), craft.display_name.to_lower(), craft.capacity, roundi(craft.speed)])
+	for i in planes.size():
+		out.append("  %d. %s" % [i + 1, air.plane_status(planes[i])])
 	var c := air.contract()
-	if c and flying:
+	if c and air.built_count() > 0:
 		out.append("Flying for: %s (to %s)" % [c.title, (c.town as TownDef).display_name])
 	var asks := PackedStringArray()
-	for id in strip.wanted:
+	for id in base.wanted:
 		var item := _world.data.item(id)
-		if item and strip.wanted[id] > strip.inventory.count(item):
-			asks.append("%s %d" % [item.display_name, strip.wanted[id] - strip.inventory.count(item)])
+		if item and base.wanted[id] > base.inventory.count(item):
+			asks.append("%s %d" % [item.display_name, base.wanted[id] - base.inventory.count(item)])
 	if not asks.is_empty():
 		out.append("Takes: " + ", ".join(asks))
 	out.append("Feed it with belts and chutes, inserters, or by hand")

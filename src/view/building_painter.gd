@@ -339,6 +339,44 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var gold := Color(0.95, 0.75, 0.2) * tint
 			ci.draw_circle(mast, 5.0, gold)
 			ci.draw_line(mast, mast - side * width * 0.85, gold, 3.0)
+		&"airport":
+			# A long tarmac runway across the top with a dashed centre line and
+			# threshold stripes, a concrete apron below it with a marked stand
+			# for each plane, a terminal along the bottom edge, and a control
+			# tower at the end of the runway.
+			var tile := rect.size.x / def.size.x
+			var o := rect.position
+			var runway := Rect2(o + Vector2(tile * 0.3, tile * 0.35), Vector2(tile * (def.size.x - 1.6), tile * 1.3))
+			ci.draw_rect(runway, Color(0.32, 0.33, 0.35) * tint)
+			var cy := runway.get_center().y
+			var dashes := int(runway.size.x / (tile * 0.9))
+			for k in dashes:
+				var x := runway.position.x + tile * 0.9 + k * tile * 0.9
+				if x + tile * 0.4 > runway.end.x - tile * 0.8:
+					break
+				ci.draw_line(Vector2(x, cy), Vector2(x + tile * 0.4, cy), Color(1, 1, 1, 0.9 * tint.a), 2.0)
+			for end_x: float in [runway.position.x + tile * 0.2, runway.end.x - tile * 0.5]:
+				for k in 4:
+					var y := runway.position.y + tile * 0.15 + k * tile * 0.28
+					ci.draw_line(Vector2(end_x, y), Vector2(end_x + tile * 0.3, y), Color(1, 1, 1, 0.85 * tint.a), 3.0)
+			var apron := Rect2(o + Vector2(tile * 0.3, tile * 1.85), Vector2(tile * (def.size.x - 0.6), tile * 2.65))
+			ci.draw_rect(apron, Color(0.68, 0.68, 0.66) * tint)
+			ci.draw_line(Vector2(runway.position.x + tile * 0.5, runway.end.y), Vector2(runway.end.x - tile * 0.5, runway.end.y), Color(0.95, 0.8, 0.25) * tint, 2.0)
+			for st in def.stands:
+				var at := o + st * tile
+				ci.draw_arc(at, tile * 0.9, 0, TAU, 24, Color(0.95, 0.8, 0.25) * tint, 2.0)
+				ci.draw_line(at + Vector2(0, -tile * 1.4), at + Vector2(0, tile * 1.05), Color(0.95, 0.8, 0.25) * tint, 2.0)
+			var terminal := Rect2(o + Vector2(tile * 0.4, tile * 4.5), Vector2(tile * (def.size.x - 0.8), tile * 0.38))
+			ci.draw_rect(terminal, Color(0.92, 0.9, 0.84) * tint)
+			for k in int(terminal.size.x / (tile * 0.6)):
+				ci.draw_rect(Rect2(terminal.position + Vector2(tile * 0.2 + k * tile * 0.6, tile * 0.1), Vector2(tile * 0.3, tile * 0.16)), Color(0.45, 0.62, 0.78) * tint)
+			var tower := o + Vector2(tile * (def.size.x - 0.65), tile * 1.0)
+			ci.draw_circle(tower, tile * 0.42, Color(0.92, 0.9, 0.84) * tint)
+			ci.draw_circle(tower, tile * 0.3, Color(0.45, 0.62, 0.78) * tint)
+			ci.draw_arc(tower, tile * 0.42, 0, TAU, 20, dark, 1.5)
+			var sock := o + Vector2(tile * (def.size.x - 0.65), tile * 2.4)
+			ci.draw_line(sock, sock + Vector2(0, tile * 0.4), dark, 2.0)
+			ci.draw_colored_polygon(PackedVector2Array([sock, sock + Vector2(-tile * 0.45, tile * 0.06), sock + Vector2(-tile * 0.45, tile * 0.14), sock + Vector2(0, tile * 0.2)]), Color(0.95, 0.5, 0.2) * tint)
 		&"airstrip", &"airfield":
 			# A grass field with a packed runway down its length, dashed
 			# centre marks, a windsock at one end and (on your airstrip) a
