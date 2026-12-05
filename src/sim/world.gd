@@ -45,6 +45,8 @@ var ports: PortSystem
 var towns: TownSystem
 ## Shipyards and the ships that carry sea contracts over the water.
 var shipping: ShippingSystem
+## Airstrips and the planes that fly air contracts to far towns.
+var air: AirSystem
 ## Irrigation trenches.
 var trenches: TrenchSystem
 ## The new-player tutorial.
@@ -130,6 +132,8 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	add_system(towns)
 	shipping = ShippingSystem.new(data, buildings, terrain, towns, contracts)
 	add_system(shipping)
+	air = AirSystem.new(data, buildings, towns, contracts)
+	add_system(air)
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)

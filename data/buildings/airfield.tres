@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"airfield"
+display_name = "Airfield"
+price = 1000
+size = Vector2i(4, 2)
+rotatable = false
+color = Color(0.5, 0.62, 0.4, 1)
+category = &"logistics"
+look = &"airfield"
+airfield = true
+player_built = false

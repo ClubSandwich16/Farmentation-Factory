@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Resource" path="res://data/items/bread.tres" id="2_br"]
+[ext_resource type="Resource" path="res://data/items/gluten.tres" id="3_gl"]
+[ext_resource type="Resource" path="res://data/items/wheat.tres" id="4_wh"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/towns/highmoor.tres" id="6_town"]
+[ext_resource type="Resource" path="res://data/contracts/saltmere_biscuits.tres" id="90_pre"]
+
+[sub_resource type="Resource" id="req_br"]
+script = ExtResource("1_ia")
+item = ExtResource("2_br")
+amount = 120
+
+[sub_resource type="Resource" id="req_gl"]
+script = ExtResource("1_ia")
+item = ExtResource("3_gl")
+amount = 60
+
+[sub_resource type="Resource" id="rew"]
+script = ExtResource("1_ia")
+item = ExtResource("4_wh")
+amount = 150
+
+[resource]
+script = ExtResource("5_cd")
+id = &"highmoor_bread"
+title = "Fresh bread for Highmoor"
+description = "Highmoor's hill farms can't grow wheat and nothing reaches them overland. Research Flight, build an airstrip and feed it planks and fiber for a plane, then bread and gluten: the plane flies them straight to Highmoor's airfield."
+requirements = Array[ExtResource("1_ia")]([SubResource("req_br"), SubResource("req_gl")])
+reward_money = 8000
+reward_points = 300
+rewards = Array[ExtResource("1_ia")]([SubResource("rew")])
+prerequisites = Array[Resource]([ExtResource("90_pre")])
+upgrade = &"craft"
+route = &"air"
+town = ExtResource("6_town")

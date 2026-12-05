@@ -126,7 +126,8 @@ func _ships(c: ContractDef, route: StringName, town: StringName) -> bool:
 
 ## Delivers up to `n` of `item` arriving by `route` (&"local": pockets or a
 ## board; &"truck": a town's freight depot; &"train": a town's goods yard;
-## &"sea": a ship arriving at a town's quay; the
+## &"sea": a ship arriving at a town's quay; &"air": a plane landing at a
+## town's airfield; the
 ## town named by `town`) to the contract
 ## taking it (see `target_for`). Returns how many it took.
 func deliver(item: ItemDef, n: int, route: StringName = &"local", town: StringName = &"") -> int:

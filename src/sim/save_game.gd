@@ -6,7 +6,7 @@ extends RefCounted
 ## add a migration to `_migrate_step()` that upgrades the previous version's
 ## dictionary by one step, so old saves keep loading.
 
-const FORMAT_VERSION := 28
+const FORMAT_VERSION := 29
 const GAME_ID := "farmentation-factory"
 const QUICKSAVE_PATH := "user://saves/quicksave.json"
 
@@ -78,6 +78,7 @@ static func to_dict(world: World) -> Dictionary:
 		"trucks": _trucks_to_data(world.trucks),
 		"trains": _trains_to_data(world.trains),
 		"ships": world.shipping.to_data(),
+		"planes": world.air.to_data(),
 		"research": _research_to_data(world.research),
 		"threats": _threats_to_data(world),
 		"contracts": _contracts_to_data(world.contracts),
@@ -238,6 +239,7 @@ static func load_into(world: World, d: Dictionary) -> LoadReport:
 	world.towns.remove_orphans()
 	world.towns.ensure()
 	world.shipping.load_data(d.get("ships"))
+	world.air.load_data(d.get("planes"))
 	if lost_stacks > 0:
 		report.warnings.append("%d stack(s) in chests or pockets couldn't be put back." % lost_stacks)
 	_load_trucks(world, d.get("trucks"))
@@ -328,6 +330,9 @@ static func _migrate_step(d: Dictionary, from_version: int) -> Dictionary:
 			# no crops; give their farmer the starting seeds.
 			d["crops"] = []
 			d["pockets"] = null
+		28:
+			# Format 29 added airstrips' planes ("planes"). Older worlds had none.
+			d["planes"] = []
 		27:
 			# Format 28 made new land (land version 2: a sea, streams, bigger lakes)
 			# and replaced the harbour ship with ships built at shipyards. Older

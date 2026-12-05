@@ -10,7 +10,9 @@ extends SimSystem
 ## belongs to its town through its setting (the town id); the player can't
 ## build or remove terminals. A town that buys by ship gets a quay on the
 ## coast instead, facing the sea, where your ships tie up (ShippingSystem); on
-## land without a sea (older saves) it can't appear.
+## land without a sea (older saves) it can't appear. A town that buys by air
+## gets an airfield inland, away from the sea, where your planes land
+## (AirSystem).
 
 ## Emitted when a town's depot is placed, with that town.
 signal town_appeared(town: TownDef)
@@ -18,7 +20,7 @@ signal town_appeared(town: TownDef)
 ## How far (in tiles) the site search may stray from the ideal spot.
 const SEARCH := 24
 ## Which building each delivery route needs in a town.
-const TERMINALS: Dictionary[StringName, StringName] = {&"truck": &"freight_depot", &"train": &"goods_yard", &"sea": &"quay"}
+const TERMINALS: Dictionary[StringName, StringName] = {&"truck": &"freight_depot", &"train": &"goods_yard", &"sea": &"quay", &"air": &"airfield"}
 ## How far (in tiles) the search for a quay site may stray along the coast.
 const SHORE_SEARCH := 40
 ## Ticks between checks for towns to reveal.
@@ -47,12 +49,12 @@ func town(id: StringName) -> TownDef:
 	return null
 
 
-## True if `b` is a town terminal (a freight depot, goods yard or quay).
+## True if `b` is a town terminal (a freight depot, goods yard, quay or airfield).
 static func is_terminal(b: PlacedBuilding) -> bool:
-	return b != null and (b.def.freight_depot or b.def.goods_yard or b.def.quay)
+	return b != null and (b.def.freight_depot or b.def.goods_yard or b.def.quay or b.def.airfield)
 
 
-## The town a freight depot, goods yard or quay belongs to, or null.
+## The town a freight depot, goods yard, quay or airfield belongs to, or null.
 func town_of(terminal: PlacedBuilding) -> TownDef:
 	return town(terminal.setting) if is_terminal(terminal) else null
 
@@ -72,25 +74,36 @@ func quay_of(t: TownDef) -> PlacedBuilding:
 	return _terminal(t, &"quay")
 
 
-## Where `t` is on the map: its depot, else its goods yard, else its quay;
-## null if it hasn't appeared yet.
+## The airfield standing in `t` (a town that buys by air), or null if it has none (yet).
+func airfield_of(t: TownDef) -> PlacedBuilding:
+	return _terminal(t, &"airfield")
+
+
+## Where `t` is on the map: its depot, else its goods yard, else its quay,
+## else its airfield; null if it hasn't appeared yet.
 func anchor_of(t: TownDef) -> PlacedBuilding:
 	var d := depot_of(t)
 	if d:
 		return d
 	var y := yard_of(t)
-	return y if y else quay_of(t)
+	if y:
+		return y
+	var q := quay_of(t)
+	return q if q else airfield_of(t)
 
 
-## What the town's buyers are reached by, in words ("freight depot", "goods yard", "quay").
+## What the town's buyers are reached by, in words ("freight depot", "goods
+## yard", "quay", "airfield").
 func terminal_word(t: TownDef) -> String:
 	var routes := routes_of(t)
 	if routes.has(&"truck"):
 		return "freight depot"
-	return "goods yard" if routes.has(&"train") else "quay"
+	if routes.has(&"train"):
+		return "goods yard"
+	return "quay" if routes.has(&"sea") else "airfield"
 
 
-## The routes `t`'s contracts ship by (&"truck", &"train"), in data order.
+## The routes `t`'s contracts ship by (&"truck", &"train", &"sea", &"air"), in data order.
 func routes_of(t: TownDef) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for c in _data.contracts:
@@ -163,6 +176,8 @@ func ensure() -> void:
 				if shore != null:
 					site = shore[0]
 					facing = shore[1]
+			elif def.airfield and anchor == null:
+				site = find_inland_site(t, def)
 			else:
 				# A second terminal stands a little way off the first.
 				var near: Variant = anchor.origin + Vector2i(0, 7) if anchor else null
@@ -177,6 +192,30 @@ func ensure() -> void:
 				_lay_loop(b)
 		if not was_there and anchor_of(t) != null:
 			town_appeared.emit(t)
+
+
+## Where an airfield goes in `t`: buildable land about `t.distance` tiles
+## from the farm, turned away from the sea (any way on land without one), so
+## it stands inland. Tries other bearings if the first is all water or rock.
+## Null if none is found.
+func find_inland_site(t: TownDef, def: BuildingDef) -> Variant:
+	var h := hash("%d:%s:inland" % [_terrain.world_seed, t.id])
+	var base := Vector2(ideal_tile(t)).normalized()
+	if _terrain.has_sea():
+		# Somewhere in the half of the compass facing away from the sea.
+		var swing := deg_to_rad(float(posmod(h, 1200)) / 10.0 - 60.0)
+		base = (-_terrain.sea_direction()).rotated(swing)
+	for k in 12:
+		# 0, +30, -30, +60, -60 ... degrees off the first bearing.
+		var off := deg_to_rad(30.0 * ceili(k / 2.0) * (1.0 if k % 2 == 1 else -1.0))
+		var dir := base.rotated(off)
+		var at := Vector2i((dir * t.distance).round())
+		if _terrain.is_sea(at):
+			continue
+		var site: Variant = find_site(t, def, at)
+		if site != null:
+			return site
+	return null
 
 
 ## The sea tile in front of a 3x3 building facing the water (a quay or a
@@ -259,7 +298,7 @@ func _lay_loop(yard: PlacedBuilding) -> void:
 			_grid.place(rail, tile, Facing.NORTH)
 
 
-## Removes freight depots, goods yards and quays that belong to no town, or
+## Removes freight depots, goods yards, quays and airfields that belong to no town, or
 ## to a town that doesn't buy that way. Returns how many went.
 func remove_orphans() -> int:
 	var n := 0

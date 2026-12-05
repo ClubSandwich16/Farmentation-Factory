@@ -150,12 +150,18 @@ func is_fluid() -> bool:
 ## water a ship can use). Builds a ship from planks, holds goods like a
 ## contract board, and sends its ship to the open sea contract's quay.
 @export var shipyard: bool = false
+## An airfield: a far town's landing ground where your planes set down and the
+## buyer takes their cargo (see AirSystem). Placed by TownSystem.
+@export var airfield: bool = false
+## An airstrip: builds a plane from planks and fiber, holds goods like a
+## contract board, and flies them to the open air contract's airfield.
+@export var airstrip: bool = false
 
 
 ## True for buildings that only take what they ask for (`PlacedBuilding.wanted`):
-## contract boards, labs and shipyards.
+## contract boards, labs, shipyards and airstrips.
 func takes_wanted_only() -> bool:
-	return contract_board or lab or shipyard
+	return contract_board or lab or shipyard or airstrip
 
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).
