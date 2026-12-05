@@ -19,8 +19,8 @@ static func accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 		return false
 	if b.def.market:
 		return item.value > 0 and b.inventory.space_for(item) > 0
-	if b.def.contract_board or b.def.lab:
-		# Only what the contract or research still needs, counting what's waiting.
+	if b.def.takes_wanted_only():
+		# Only what the contract, research or ship still needs, counting what's waiting.
 		return b.inventory.count(item) < b.wanted.get(item.id, 0) and b.inventory.space_for(item) > 0
 	if b.def.field_tool == &"seed_drill":
 		# Only seeds of the crop it plants.
@@ -121,7 +121,7 @@ static func hand_accepts(b: PlacedBuilding, item: ItemDef) -> bool:
 				func(a: ItemAmount) -> bool: return a.item == item)
 	if b.def.market:
 		return item.value > 0
-	if b.def.contract_board or b.def.lab:
+	if b.def.takes_wanted_only():
 		return b.inventory != null and b.wanted.get(item.id, 0) > b.inventory.count(item)
 	if b.def.field_tool == &"seed_drill":
 		return item.id == b.setting
@@ -137,7 +137,7 @@ static func move_into(b: PlacedBuilding, from: Inventory, item: ItemDef, n: int)
 		return 0
 	var inv := b.machine.input if b.machine else b.inventory
 	var k := mini(mini(n, from.count(item)), inv.space_for(item))
-	if b.def.contract_board or b.def.lab:
+	if b.def.takes_wanted_only():
 		k = mini(k, b.wanted.get(item.id, 0) - inv.count(item))
 	if k <= 0:
 		return 0

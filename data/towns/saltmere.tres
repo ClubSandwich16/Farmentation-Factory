@@ -1,13 +1,10 @@
-[gd_resource type="Resource" script_class="TownDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TownDef" format=3]
 
 [ext_resource type="Script" path="res://src/sim/town_def.gd" id="1_td"]
-[ext_resource type="Resource" path="res://data/towns/kingsport.tres" id="2_port"]
 
 [resource]
 script = ExtResource("1_td")
 id = &"saltmere"
 display_name = "Saltmere"
-description = "An island town across the bay. Its biscuit bakeries feed the fishing fleet."
-distance = 0
-port = ExtResource("2_port")
-voyage_seconds = 45.0
+description = "A fishing town round the coast. Its biscuit bakeries feed the fleet, and its quay takes ships."
+distance = 260

@@ -143,9 +143,19 @@ func is_fluid() -> bool:
 ## stopping here hand the buyer whatever that town's open train contract
 ## still needs. Placed by TownSystem, with a loop of track around it.
 @export var goods_yard: bool = false
-## A quay: a harbour town's wharf where a ship ties up and takes cargo across
-## the sea (see ShippingSystem). Placed by TownSystem next to the goods yard.
+## A quay: a coastal town's wharf, facing the sea, where your ships tie up
+## and the buyer takes their cargo (see ShippingSystem). Placed by TownSystem.
 @export var quay: bool = false
+## A shipyard: stands on a shore facing water (its berth, in front, must be
+## water a ship can use). Builds a ship from planks, holds goods like a
+## contract board, and sends its ship to the open sea contract's quay.
+@export var shipyard: bool = false
+
+
+## True for buildings that only take what they ask for (`PlacedBuilding.wanted`):
+## contract boards, labs and shipyards.
+func takes_wanted_only() -> bool:
+	return contract_board or lab or shipyard
 
 ## Rail signals: &"block" (let a train into the block ahead only if it's
 ## empty) or &"chain" (also only if it could leave that block again).

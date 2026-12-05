@@ -43,7 +43,7 @@ var power: PowerSystem
 var ports: PortSystem
 ## Towns that buy by truck, and their freight depots.
 var towns: TownSystem
-## Harbour ships that carry sea contracts across the water.
+## Shipyards and the ships that carry sea contracts over the water.
 var shipping: ShippingSystem
 ## Irrigation trenches.
 var trenches: TrenchSystem
@@ -128,8 +128,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	trains.contracts = contracts
 	trains.towns = towns
 	add_system(towns)
-	shipping = ShippingSystem.new(data, towns, contracts)
-	trains.shipping = shipping
+	shipping = ShippingSystem.new(data, buildings, terrain, towns, contracts)
 	add_system(shipping)
 	contracts.completed.connect(_on_contract_done)
 	add_system(research)
@@ -184,6 +183,8 @@ func can_place(def: BuildingDef, origin: Vector2i, facing: int) -> bool:
 	if (def.fluid_role == &"water_pump" or def.power_role == &"wheel") \
 			and terrain.ground_at(origin - Facing.to_vector(facing)) != Terrain.Ground.WATER:
 		return false  # Water pumps and wheels stand on the shore with their back to the water.
+	if def.shipyard and not terrain.is_navigable(TownSystem.berth_at(origin, facing)):
+		return false  # Shipyards face water a ship can sail on.
 	return true
 
 
@@ -221,13 +222,13 @@ func till(tile: Vector2i) -> bool:
 	return fields.till(tile)
 
 
-## True if the farmer can't walk onto `tile`: water, or a building that
-## isn't a belt, underpass, road, rail or gate.
+## True if the farmer can't walk onto `tile`: water (streams can be waded),
+## or a building that isn't a belt, underpass, road, rail or gate.
 func blocks_walking(tile: Vector2i) -> bool:
 	var b := buildings.building_at(tile)
 	if b != null and not b.def.is_belt() and not b.def.trench and not b.def.road and not b.def.rail and b.def.defense != &"gate":
 		return true
-	return terrain.ground_at(tile) == Terrain.Ground.WATER
+	return terrain.ground_at(tile) == Terrain.Ground.WATER and not terrain.is_stream(tile)
 
 
 ## Registers a system to run every tick, after those already added.

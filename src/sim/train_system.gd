@@ -132,8 +132,6 @@ var trains: Array[Train] = []
 var contracts: ContractSystem
 ## Towns, for naming goods yards (set by World).
 var towns: TownSystem
-## Harbour ships: trains at a harbour's goods yard hand over their cargo.
-var shipping: ShippingSystem
 
 var _grid: BuildingGrid
 var _rails: RailSystem
@@ -315,22 +313,18 @@ func yard_at(t: Train) -> PlacedBuilding:
 
 
 ## Hands the buyer at `yard` one item from `t`'s wagons that its contract
-## still needs, or else one the harbour ship there still wants (for a sea
-## contract). Returns false if there was nothing either wanted.
+## still needs. Returns false if there was nothing it wanted.
 func _unload_one(t: Train, yard: PlacedBuilding) -> bool:
 	var c := buyer_at(yard)
+	if c == null:
+		return false
 	for car in t.cars:
 		if car.cargo == null:
 			continue
 		for pair: Array in car.cargo.inventory.summary():
-			var item: ItemDef = pair[0]
-			if c and contracts.still_needed(item, c) > 0:
-				car.cargo.inventory.remove(item, 1)
-				contracts.deliver(item, 1, &"train", yard.setting)
-				return true
-			if shipping and shipping.wanted(yard.setting, item) > 0:
-				car.cargo.inventory.remove(item, 1)
-				shipping.load(yard.setting, item, 1)
+			if contracts.still_needed(pair[0], c) > 0:
+				car.cargo.inventory.remove(pair[0], 1)
+				contracts.deliver(pair[0], 1, &"train", yard.setting)
 				return true
 	return false
 
