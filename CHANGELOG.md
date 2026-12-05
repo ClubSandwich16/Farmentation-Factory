@@ -43,7 +43,8 @@
 - **Refining, step one** (design doc tier 4): new research **Refining** (after Co-products) unlocks the
   **Enzyme reactor** (Wet mill tab, $400, 2x2): *Turn starch into glucose syrup* (20 starch slurry →
   15 glucose syrup, 5 s), piped in at the back and out at the front. Glucose syrup sells at the buyer
-  (renamed **Oil and syrup buyer**) for $0.40 a unit. *Know-how* now needs all 12 technologies.
+  (renamed **Oil and syrup buyer**) for $1.30 a unit: 20 slurry as syrup fetches about $19.50,
+  a little more than the $18 its 3 dried starch fetch at a market stall. *Know-how* now needs all 12 technologies.
 - 27 new tests (433 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)

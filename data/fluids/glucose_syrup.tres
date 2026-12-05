@@ -7,4 +7,4 @@ script = ExtResource("1_fluid")
 id = &"glucose_syrup"
 display_name = "Glucose syrup"
 color = Color(0.92, 0.66, 0.25, 1)
-value = 0.4
+value = 1.3

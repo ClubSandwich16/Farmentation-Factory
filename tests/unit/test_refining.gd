@@ -29,6 +29,7 @@ func test_starch_slurry_becomes_glucose_syrup_and_sells():
 	var net := w.fluids.network_at(tank.origin)
 	net.budget = 1e9
 	net.add(data.fluid(&"starch_slurry"), 200.0)
+	assert_gt(15.0 * data.fluid(&"glucose_syrup").value, 3.0 * data.item(&"starch").value, "syrup pays a bit more than drying the same slurry")
 	w.buildings.place(data.building(&"enzyme_reactor"), Vector2i(0, 0), Facing.EAST)
 	var buyer := w.buildings.place(data.building(&"oil_buyer"), Vector2i(2, 0), Facing.NORTH)
 	var money := w.economy.money

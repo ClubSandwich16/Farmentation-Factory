@@ -87,8 +87,8 @@ doc's list: sugar beets, potatoes, sunflowers, hemp.
 **Refining, step one.** The design doc's tier 4 starts with glucose syrup, so: research **Refining**
 (after Co-products), then an **Enzyme reactor** (Wet mill tab) turns starch slurry into glucose syrup.
 Pipe a centrifuge's front outlet into it instead of (or beside) a dryer, and its front into the Oil and
-syrup buyer. Syrup sells for more per unit than starch slurry would make as dried starch, so it's a
-choice between starch for contracts and syrup for cash. The rest of the refinery (high-fructose
+syrup buyer. Syrup pays $1.30 a unit: 20 slurry as syrup is about $19.50, a touch more than the $18 its 3 dried
+starch fetch at a market stall, and it skips the dryer — so it's starch for contracts, syrup for cash. The rest of the refinery (high-fructose
 syrup, fermenting to ethanol, CO2, yeast) could be its own milestone — want me to add M9 Refinery to
 the roadmap?
 
