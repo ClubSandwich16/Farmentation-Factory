@@ -65,12 +65,12 @@ func _ready() -> void:
 	add_child(ship_view)
 	move_child(ship_view, _truck_view.get_index())
 	ship_view.setup(world)
-	world.towns.quay_opened.connect(func(port: TownDef, overseas: TownDef) -> void:
-		_toast.say("%s's quay is open: the harbour ship sails from there to %s" % [port.display_name, overseas.display_name]))
-	world.shipping.sailed.connect(func(port: TownDef, to: TownDef) -> void:
-		_toast.say("The ship has left %s for %s" % [port.display_name, to.display_name]))
+	world.shipping.launched.connect(func(_yard: PlacedBuilding) -> void:
+		_toast.say("A ship is launched at your shipyard"))
+	world.shipping.sailed.connect(func(_yard: PlacedBuilding, to: TownDef) -> void:
+		_toast.say("A ship has sailed for %s" % to.display_name))
 	world.shipping.arrived.connect(func(to: TownDef, n: int) -> void:
-		_toast.say("The ship reached %s: the buyer took %d item(s)" % [to.display_name, n]))
+		_toast.say("A ship reached %s: the buyer took %d item(s)" % [to.display_name, n]))
 	world.towns.town_appeared.connect(func(t: TownDef) -> void:
 		var d := world.towns.anchor_of(t).origin
 		_toast.say("%s wants to buy: its %s is %d tiles %s (M for the map)" % [t.display_name, world.towns.terminal_word(t), roundi(Vector2(d).length()), TownSystem.direction_word(d)]))

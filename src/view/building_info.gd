@@ -90,6 +90,8 @@ func _process(_delta: float) -> void:
 		var port := _world.towns.town_of(b)
 		lines[0] = "%s quay" % port.display_name if port else "Quay"
 		lines.append_array(_quay_lines(b))
+	elif b.def.shipyard:
+		lines.append_array(_shipyard_lines(b))
 	elif b.def.train_station:
 		lines[0] = _world.trains.station_name(b)
 		if _world.trains.station_rail(b) == null:
@@ -275,40 +277,47 @@ func _yard_lines(yard: PlacedBuilding) -> PackedStringArray:
 		for a in c.requirements:
 			var left := _world.contracts.still_needed(a.item, c)
 			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
-	var sea := _world.shipping.contract_for(yard.setting)
-	if sea:
-		out.append("For the ship to %s (%s):" % [(sea.town as TownDef).display_name, sea.title])
-		for a in sea.requirements:
-			var want := _world.shipping.wanted(yard.setting, a.item)
-			if want > 0:
-				out.append("  %s: takes %d more" % [a.item.display_name, want])
 	out.append("Lay rail from your farm to the loop round the yard, then put")
 	out.append("this yard in a train's schedule: the buyer unloads what it wants")
 	return out
 
 
-## Lines for a harbour's quay: the ship, its cargo and the sea contract.
+## Lines for a town's quay: who buys there and how far along they are.
 func _quay_lines(quay: PlacedBuilding) -> PackedStringArray:
 	var out := PackedStringArray()
-	var sh := _world.shipping
-	var port := quay.setting
-	out.append(sh.status(port))
-	var s := sh.ship(port)
-	var c := sh.contract_for(port)
+	var town := _world.towns.town_of(quay)
+	if town:
+		out.append(town.description)
+	var c := _world.contracts.target_for(&"sea", quay.setting)
 	if c == null:
-		out.append("No open sea contract right now")
+		out.append("No open sea contract here right now")
 	else:
-		out.append("Shipping for: %s, to %s" % [c.title, (c.town as TownDef).display_name])
+		out.append("Buyer waiting for ships: %s" % c.title)
 		for a in c.requirements:
 			var left := _world.contracts.still_needed(a.item, c)
-			var line := "  %s: %d / %d delivered" % [a.item.display_name, a.amount - left, a.amount]
-			if s and s.hold.get(a.item.id, 0) > 0:
-				line += ", %d aboard" % s.hold[a.item.id]
-			if s and s.waiting.get(a.item.id, 0) > 0:
-				line += ", %d on the quay" % s.waiting[a.item.id]
-			out.append(line)
-	if s:
+			out.append("  %s: %d / %d" % [a.item.display_name, a.amount - left, a.amount])
+	out.append("Ships from your shipyards tie up here and the buyer")
+	out.append("takes their cargo. Build a shipyard on water that reaches the sea.")
+	return out
+
+
+## Lines for a shipyard: its ship, what it holds and what it asks for.
+func _shipyard_lines(yard: PlacedBuilding) -> PackedStringArray:
+	var out := PackedStringArray()
+	var sh := _world.shipping
+	out.append(sh.status(yard))
+	var s := sh.ship_of(yard)
+	if s and s.state != ShippingSystem.State.BUILDING:
 		out.append("Hold: %d / %d" % [s.aboard(), ShippingSystem.CAPACITY])
-	out.append("Trains stopping at the goods yard hand the ship what it")
-	out.append("needs. It sails when full or %d s after loading starts." % roundi(ShippingSystem.DOCK_SECONDS))
+	var c := sh.contract()
+	if c and s and s.state != ShippingSystem.State.BUILDING:
+		out.append("Shipping for: %s (to %s)" % [c.title, (c.town as TownDef).display_name])
+	var asks := PackedStringArray()
+	for id in yard.wanted:
+		var item := _world.data.item(id)
+		if item and yard.wanted[id] > yard.inventory.count(item):
+			asks.append("%s %d" % [item.display_name, yard.wanted[id] - yard.inventory.count(item)])
+	if not asks.is_empty():
+		out.append("Takes: " + ", ".join(asks))
+	out.append("Feed it with belts and chutes, inserters, or by hand")
 	return out

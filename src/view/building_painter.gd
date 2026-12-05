@@ -290,36 +290,55 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, sack)
 				ci.draw_arc(c + Vector2(-short * 0.2 + k * short * 0.2, short * 0.22), short * 0.08, 0, TAU, 12, dark, 1.0)
 		&"quay":
-			# A timber wharf along the top with a crane and crates, and a
-			# basin of harbour water below it, open to the south (ShipView
-			# draws the ship tied up in it).
-			var deck_h := body.size.y * 0.34
-			var basin := Rect2(body.position + Vector2(4, deck_h), Vector2(body.size.x - 8, body.size.y - deck_h - 2))
-			ci.draw_rect(basin, Color(0.24, 0.5, 0.72) * tint)
-			for k in 3:
-				var y := basin.position.y + basin.size.y * (0.3 + 0.25 * k)
-				ci.draw_line(Vector2(basin.position.x + 8 + k * 14, y), Vector2(basin.position.x + 30 + k * 14, y), Color(0.6, 0.8, 0.95, 0.6 * tint.a), 1.5)
-			var deck := Rect2(body.position + Vector2(2, 2), Vector2(body.size.x - 4, deck_h))
-			ci.draw_rect(deck, light)
-			var plank := deck.size.x / 12.0
-			for k in range(1, 12):
-				ci.draw_line(deck.position + Vector2(plank * k, 0), deck.position + Vector2(plank * k, deck.size.y), dark * Color(1, 1, 1, 0.45), 1.0)
-			# Breakwater arms down each side of the basin.
-			ci.draw_rect(Rect2(body.position + Vector2(2, deck_h), Vector2(6, basin.size.y)), dark)
-			ci.draw_rect(Rect2(body.end + Vector2(-8, -basin.size.y - 2), Vector2(6, basin.size.y)), dark)
-			# Bollards along the wharf edge.
+			# A timber wharf: planks across it, bollards along the edge that
+			# faces the water, crates and a crane at the back.
+			var side := Vector2(-fwd.y, fwd.x)
+			var half := body.size * 0.5
+			var reach := absf(fwd.x) * half.x + absf(fwd.y) * half.y
+			var width := absf(side.x) * half.x + absf(side.y) * half.y
+			ci.draw_rect(body.grow(-3), light)
+			for k in range(-5, 6):
+				var o := c + side * (width * k / 6.0)
+				ci.draw_line(o - fwd * (reach - 3), o + fwd * (reach - 3), dark * Color(1, 1, 1, 0.35), 1.0)
+			var edge := c + fwd * (reach - 5)
+			ci.draw_line(edge - side * (width - 3), edge + side * (width - 3), dark, 3.0)
 			for k in 4:
-				ci.draw_circle(Vector2(deck.position.x + deck.size.x * (0.14 + 0.24 * k), deck.end.y - 3), 2.5, dark)
-			# Crates and a crane.
-			var crate_s := deck_h * 0.42
-			for k in 2:
-				var at := deck.position + Vector2(deck.size.x * 0.08 + k * (crate_s + 3), deck_h * 0.18)
+				ci.draw_circle(edge + side * width * (-0.75 + 0.5 * k) - fwd * 4, 3.0, dark)
+			var crate_s := short * 0.16
+			for k in 3:
+				var at := c - fwd * reach * 0.45 + side * width * (-0.6 + k * 0.28) - Vector2(crate_s, crate_s) * 0.5
 				ci.draw_rect(Rect2(at, Vector2(crate_s, crate_s)), Color(0.78, 0.6, 0.36) * tint)
 				ci.draw_rect(Rect2(at, Vector2(crate_s, crate_s)), dark, false, 1.5)
-			var mast := Vector2(deck.end.x - deck.size.x * 0.18, deck.end.y - 4)
-			ci.draw_line(mast, mast - Vector2(0, deck_h * 1.1), Color(0.95, 0.75, 0.2) * tint, 3.0)
-			ci.draw_line(mast - Vector2(0, deck_h * 1.1), mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.9), Color(0.95, 0.75, 0.2) * tint, 2.5)
-			ci.draw_line(mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.9), mast + Vector2(-deck.size.x * 0.2, -deck_h * 0.3), dark, 1.0)
+			var mast := c - fwd * reach * 0.3 + side * width * 0.6
+			var jib := mast + fwd * reach * 0.95
+			var gold := Color(0.95, 0.75, 0.2) * tint
+			ci.draw_circle(mast, 5.0, gold)
+			ci.draw_line(mast, jib, gold, 3.0)
+			ci.draw_line(jib, jib + side * 4.0, dark, 1.5)
+		&"shipyard":
+			# A slipway running down into the water at the front, with the
+			# cradle the ship is built on, a timber shed and a crane at one side.
+			var side := Vector2(-fwd.y, fwd.x)
+			var half := body.size * 0.5
+			var reach := absf(fwd.x) * half.x + absf(fwd.y) * half.y
+			var width := absf(side.x) * half.x + absf(side.y) * half.y
+			var slip_w := width * 0.55
+			var back := c - fwd * (reach - 4) - side * width * 0.25
+			var front := c + fwd * (reach + 2) - side * width * 0.25
+			var slip := PackedVector2Array([back - side * slip_w, back + side * slip_w, front + side * slip_w, front - side * slip_w])
+			ci.draw_colored_polygon(slip, Color(0.62, 0.6, 0.55) * tint)
+			ci.draw_colored_polygon(PackedVector2Array([front - side * slip_w - fwd * reach * 0.5, front + side * slip_w - fwd * reach * 0.5, front + side * slip_w, front - side * slip_w]), Color(0.3, 0.55, 0.75, 0.55 * tint.a))
+			for k in 5:
+				var at := back.lerp(front, 0.12 + 0.18 * k)
+				ci.draw_line(at - side * slip_w * 0.7, at + side * slip_w * 0.7, Color(0.48, 0.34, 0.22) * tint, 3.0)
+			var shed_c := c - fwd * reach * 0.35 + side * width * 0.62
+			var shed := PackedVector2Array([shed_c - fwd * reach * 0.5 - side * width * 0.3, shed_c - fwd * reach * 0.5 + side * width * 0.3, shed_c + fwd * reach * 0.3 + side * width * 0.3, shed_c + fwd * reach * 0.3 - side * width * 0.3])
+			ci.draw_colored_polygon(shed, Color(0.6, 0.3, 0.24) * tint)
+			ci.draw_line(shed_c - fwd * reach * 0.5, shed_c + fwd * reach * 0.3, Color(0.4, 0.2, 0.16) * tint, 2.0)
+			var mast := c + fwd * reach * 0.35 + side * width * 0.65
+			var gold := Color(0.95, 0.75, 0.2) * tint
+			ci.draw_circle(mast, 5.0, gold)
+			ci.draw_line(mast, mast - side * width * 0.85, gold, 3.0)
 		&"gate":
 			# Two posts and a crossed swing gate between them.
 			var w := body.size.x * 0.5

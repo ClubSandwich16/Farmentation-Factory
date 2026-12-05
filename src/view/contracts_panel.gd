@@ -6,7 +6,7 @@ extends PanelContainer
 ## or to hand items over from your pockets (no building needed). Truck
 ## contracts (a truck icon on the box) only take what trucks unload at a
 ## freight depot; train contracts (a wagon icon) only what trains bring to a
-## goods yard; sea contracts (a ship icon) only what the harbour ship carries.
+## goods yard; sea contracts (a ship icon) only what your ships bring to a quay.
 
 var _world: World
 var _map: _Map
@@ -20,7 +20,7 @@ var _hint: Label
 
 const HINT_LOCAL := "Or feed a Contract board (Storage tab) with a belt and a chute."
 const HINT_TRUCK := "Build a road out to the town's depot (research Roads and trucks), then send trucks there from a truck stop. Trucks fill this one in the background while you work on another."
-const HINT_SEA := "Bring the goods by train to the harbour's goods yard (put it in a train's schedule). The harbour ship takes them across the sea: it sails when full or 30 s after loading starts, and the buyer gets them when it arrives."
+const HINT_SEA := "Research Shipbuilding, then build a shipyard on a shore whose water reaches the sea. Feed it planks to build a ship, then the goods (belts, chutes, inserters or by hand). The ship sails them to the town's quay: when full, or 30 s after loading starts."
 const HINT_TRAIN := "Lay rail out to the loop round the town's goods yard (research Railways), load a train with inserters and put the yard in its schedule. The buyer unloads what it needs, and the train heads on."
 
 
@@ -156,17 +156,16 @@ func _process(_delta: float) -> void:
 	if c.upgrade != &"":
 		lines.append("Farmer upgrade: " + c.upgrade_text())
 	lines.append("Delivery: " + c.route_text())
-	var overseas := c.town != null and (c.town as TownDef).is_overseas()
-	if overseas:
-		var t := c.town as TownDef
-		lines.append("  Across the sea from %s: the ship takes %d s each way" % [(t.port as TownDef).display_name, roundi(t.voyage_seconds)])
-	elif c.town:
+	if c.town:
 		var where := _world.towns.anchor_of(c.town)
 		if where:
 			var d := where.origin
 			lines.append("  %d tiles %s of your farm (marked on the map, M)" % [roundi(Vector2(d).length()), TownSystem.direction_word(d)])
 		else:
-			lines.append("  About %d tiles out. The town shows up when this contract opens." % (c.town as TownDef).distance)
+			if c.route == &"sea" and not _world.terrain.has_sea():
+				lines.append("  This world's land has no sea (made before the sea was added): start a new game to ship by sea.")
+			else:
+				lines.append("  About %d tiles out. The town shows up when this contract opens." % (c.town as TownDef).distance)
 	var opens := PackedStringArray()
 	for other in _world.data.contracts:
 		if other.prerequisites.has(c):
