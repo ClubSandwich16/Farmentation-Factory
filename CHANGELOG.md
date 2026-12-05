@@ -1,27 +1,37 @@
 # Changelog
 
-## 2026-12-04 (night: contract deliveries by sea)
+## 2026-12-04 (Blake: shipyards, and a sea, streams, bigger lakes and rivers)
 
-- Contracts can now ship by **sea** (`ContractDef.route = &"sea"`). A sea contract's town is across the
-  water (`TownDef.port`, `voyage_seconds`): it has nothing on your map; a ship carries the goods there
-  from its port.
-- **Quay** (`BuildingDef.quay`, `data/buildings/quay.tres`): a 4x3 wharf with a harbour basin, placed by
-  the game beside the port's goods yard once a sea contract from that port opens (`TownSystem.quay_of`,
-  `quay_opened` signal). You can't build or remove it.
-- **Harbour ship** (`ShippingSystem`): one per quay, run by the game. Trains standing at the port's goods
-  yard hand it what the open sea contract still needs (after the yard's own train buyer, if any). It
-  holds 250 items and sails when full, 30 s after loading starts, or at once when it carries all the
-  contract still needs. The buyer gets the cargo when it arrives; then it sails back. Cargo brought
-  while it's away waits on the quay and goes aboard when it's back. Toasts say when it sails and arrives.
-- `ShipView` draws the ship tied up in the basin (crates on deck for how full it is), slipping out as it
-  sails, and a label above the quay while it's away. The quay's hover card shows the ship, its cargo and
-  the contract; the goods yard's card lists what the ship still takes.
-- New overseas town **Saltmere** (45 s by sea from Kingsport) and its contract **Ship's biscuit for
-  Saltmere**: 300 flour + 150 starch, after Feed for the cattle boats. Pays $5,000, 200 RP, 120 corn
-  and Faster walking. Sea contracts have a ship icon on the contracts map. Pillar of the village now
-  needs all 12 contracts.
-- Save format 27 adds the ships (`"ships"`); older saves load with the ship tied up and empty.
-- 10 new tests (376 total).
+- Blake: ships should be filled through a shipyard, and the world needs seas, lakes, rivers and streams,
+  all natural. This replaces the harbour ship from earlier tonight.
+- **New land (land version 2, new games):** a **sea** about 170 tiles from the start in a direction
+  picked from the seed, behind a wavy coastline with bays, headlands, beaches and **islands** offshore.
+  The land slopes down to a coastal plain, rivers are wider and longer and open into **estuaries** at
+  the coast, **streams** (1–2 tiles wide) wind through the wetter country into rivers and lakes, and
+  **lakes are bigger**. The farmer can wade across streams; ships can't use them. Rivers thin out
+  before they reach the start, so the start is never ringed by water. `Terrain.is_sea`, `is_stream`,
+  `is_navigable`, `sea_direction`, `has_sea`, `land_version`.
+- Older saves keep the land they were made with (land version 1, no sea), so nothing moves under their
+  buildings. Saves now record the land version (`"land"`).
+- **Shipyard** (Logistics tab, $800, new research **Shipbuilding** after *Feed for the cattle boats*):
+  a 3x3 building on a shore, turned (R) to face water a ship can use. It takes only what it asks for,
+  like a contract board: first **60 planks**, which it builds into a ship (20 s), then the goods the open
+  sea contract still needs. Feed it with belts and chutes, inserters or by hand.
+- **Ships** (`ShippingSystem`): one per shipyard. It loads from the shipyard's store (up to 250 items)
+  and sails when full, 30 s after loading starts, or at once if it carries all the contract still needs.
+  It finds a way **over real water** (sea, rivers, lakes; weighted A*, `find_route`) to the town's quay
+  and sails it at 6 tiles/s; the buyer takes the cargo on arrival and the ship sails home. A shipyard
+  on a lake that doesn't reach the sea gets "No way over water" in its card.
+- **Saltmere** is now a town on the coast (about 260 tiles out, round the coast from the farm) with a
+  **quay** facing the sea, placed by the game when its contract opens. *Ship's biscuit for Saltmere*
+  (300 flour + 150 starch) is delivered by your ships to that quay. Kingsport has no quay any more and
+  trains no longer hand cargo to ships.
+- `ShipView` draws the hull taking shape on the slipway, the ship tied up alongside its shipyard, and
+  ships sailing along their route, turned the way they're going. New looks for the shipyard (slipway,
+  shed, crane) and quay (wharf, bollards, crane).
+- Save format 28: land version and the new ships. Format 27 saves drop the old harbour ship and
+  Kingsport's quay.
+- 16 sea tests (382 total). The *Know-how* achievement now needs all 9 technologies.
 
 ## 2026-12-03 (night: contract deliveries by train)
 

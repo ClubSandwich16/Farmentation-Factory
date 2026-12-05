@@ -39,7 +39,7 @@ Controls so far:
 | Soil overlay (off / fertility / moisture) | O |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
-| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: bring the goods by train to the harbour's goods yard; the ship at its quay carries them across (hover the quay for its status) |
+| Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: build a Shipyard (Logistics tab, after Shipbuilding research) on a shore facing water that reaches the sea, R to turn it toward the water; feed it planks to build its ship, then the goods; the ship sails them to the town's quay |
 | Leave build mode / put the hoe away | Q or Esc |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |

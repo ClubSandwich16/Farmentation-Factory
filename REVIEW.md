@@ -1,64 +1,71 @@
-# Night session — 2026-12-04 (contract deliveries by sea)
+# Session — 2026-12-04 (shipyards, and a natural sea, streams, lakes and rivers)
 
-Tonight is the next part of the M8 line *"Contract deliveries by sea and air"*: the **sea** route,
-a quay at Kingsport with a harbour ship, a town across the water and one new contract. Planes are
-left as a new roadmap line under it.
+Blake, after tonight's harbour ship: *"Ships should get filled through a shipyard. There should also be
+seas and lakes and rivers and streams and all of that"* (and: all of them, very natural; ships sail on
+real water). This replaces the harbour ship I built earlier tonight.
 
-(GodotSteam in M7 is still waiting on your Steam App ID, so I skipped past it again. No open comments
-from you on the design doc.)
+## 1. A sea, streams, bigger lakes and rivers (new games only)
 
-## 1. Contracts that ship by sea
+- Every new world has a **sea** about 170 tiles from the start, in a direction set by the seed. The
+  coastline is wavy, with **bays, headlands, beaches** and **islands** offshore, and the land slopes
+  gently down to it.
+- **Rivers** are wider and longer and open into **estuaries** where they meet the sea.
+- **Streams** — thin creeks one or two tiles wide — wind through the wetter country and run into the
+  rivers and lakes. You can **wade across streams**, so they don't wall you in. Ships can't use them.
+- **Lakes** are bigger.
+- The start is always dry ground; rivers now thin out before they get there.
 
-- **Saltmere** is an island town across the bay from Kingsport. It has nothing on your map: you reach
-  it by ship, 45 seconds each way.
-- When its contract opens, Kingsport gets a **quay** beside its goods yard: a wooden wharf with a crane
-  and a basin of water with the **harbour ship** tied up in it. A toast says so. You can't build or
-  remove quays.
-- You don't steer the ship. **Trains bring the cargo to Kingsport's goods yard** as before; while a
-  train stands there, the yard hands the ship whatever the sea contract still needs (wheat and other
-  stuff stays on the train). Then the train heads on.
-- The ship holds **250 items**. It sails when the hold is full, **30 s after loading starts**, or straight
-  away if it already carries everything the contract still needs. The buyer gets the cargo when the ship
-  **arrives**, then it sails back. Anything a train brings while the ship is away waits on the quay and
-  goes aboard when it returns.
-- Crates on deck show how full it is. When it sails it slips out of the basin and a label above the
-  quay says where it's bound and how long is left. Toasts tell you when it leaves and arrives.
+**Old saves keep their old land** (no sea). I did that on purpose so nothing ends up under water.
+To see the new land and to ship by sea, start a **new game**.
 
-**New contract:** *Ship's biscuit for Saltmere* — 300 flour + 150 starch, by sea. Opens after *Feed
-for the cattle boats*. Pays $5,000, 200 RP, 120 corn and Faster walking. It has a **ship icon** on
-the contracts map (C).
+## 2. Shipyards and ships on real water
+
+- New research **Shipbuilding** (after *Feed for the cattle boats*) unlocks the **Shipyard**
+  (Logistics tab, $800, 3x3).
+- Build it on a shore with its **front facing water** (press **R** to turn it; the little notch shows
+  the front). The water must be sea, a river or a lake — a ship has to be able to float there.
+- The shipyard first asks for **60 planks** and **builds its ship** on its slipway (about 20 s once the
+  planks are in). You can watch the hull go from ribs to a finished hull.
+- Then it asks only for what the open sea contract still needs. Fill it with **belts and chutes,
+  inserters (e.g. from a train), or by hand**.
+- The ship loads up to **250 items** and sails when full, **30 s after loading starts**, or straight
+  away if it carries everything still needed. It **finds its own way over the water** to the town's
+  quay and sails there (6 tiles/s). The buyer takes the cargo when it arrives, then the ship sails home.
+- **Saltmere** is now a town on the coast with a **quay** facing the sea (round the coast from you,
+  about 260 tiles out). *Ship's biscuit for Saltmere* (300 flour + 150 starch) is delivered there.
+- A shipyard on a lake that doesn't join the sea says "No way over water" in its card.
 
 ## How to try it
 
-You need a save that has finished *Feed for the cattle boats* (the train contract to Kingsport), so
-you already have rail out there.
-
-1. Load it: Kingsport now has its quay (placed when the save loads). Press **C**: *Ship's biscuit for
-   Saltmere* is open with a ship icon; its details say "By ship from Kingsport's quay to Saltmere".
-2. Fly to Kingsport (M for the map) and hover the **quay** east of the goods yard: "Tied up at the quay,
-   waiting for cargo" and 0 / 300 flour, 0 / 150 starch.
-3. Load a train with flour and starch at home and send it to *Kingsport goods yard* as before.
-4. Watch the wagons empty. Hover the quay: "Loading at the quay: sails in N s", with the hold count and
-   crates on deck. After 30 s (or sooner if full) it sails; hover it again or read the label.
-5. About 45 s later a toast says the ship reached Saltmere; the contract's counts go up. The ship comes
-   back 45 s after that.
+1. **Start a new game.** Press **M**: the sea is on the map, with islands. Fly along the coast to see
+   beaches and estuaries; look for thin blue streams inland and walk across one.
+2. To ship something without playing to the late game, you'll need a save that has finished *Feed for
+   the cattle boats* **on new land**. Old saves have no sea.
+3. Research **Shipbuilding** (T). Press **C**: *Ship's biscuit for Saltmere* has a ship icon, and its
+   details say how far Saltmere is and which way. **M** shows Saltmere's flag on the coast.
+4. Pick **Shipyard** in the Logistics tab. Place it on the coast with **R** turning its front to the
+   sea (the ghost goes red if it isn't facing usable water). Hover it: "Building a ship: needs planks".
+5. Put 60 planks in (by hand or by belt). Watch the hull build, then the ship tie up alongside.
+6. Feed it flour and starch. Hover it for "Loading: sails in N s". It sails off along the coast;
+   follow it. A toast says when it reaches Saltmere and the contract counts go up.
 
 ## Your calls
 
-- **Who delivers to the quay.** Tonight only **trains at the goods yard** feed the ship, so a sea
-  contract needs the Kingsport railway first. Should trucks (or belts from a warehouse) be able to fill
-  the quay too?
-- **The ship is the harbour's, not yours.** You can't build ships or set their timetable. That keeps
-  it simple; owning and scheduling your own ships could be a later step if you want more to do there.
-- **The sea is drawn inside the quay.** The quay carries its own basin of water and the ship fades out
-  as it leaves, because the land generator has no coast near Kingsport. A real coastline would be a
-  bigger terrain change. Say if you want it.
-- Ship size (250), dock time (30 s), voyage (45 s each way) and the contract's amounts and pay are first
-  guesses.
-- **Planes** are next: I'd do an airfield in a far town with a small cargo plane, much like the ship but
-  faster and with a smaller hold. Say if you'd rather planes work differently.
+- **Old saves have no sea.** Converting an old world would flood buildings near new rivers and lakes.
+  If you'd rather old saves get the new land anyway (with anything under water refunded), say so.
+- **Planks only** to build a ship (60). Should a ship cost more (bricks, money) or be a building you
+  pay for?
+- **One ship per shipyard**, going wherever the open sea contract is. Owning several ships and giving
+  them schedules, like trains, could come later.
+- **Ships can use rivers and lakes too**, so a shipyard up a river that reaches the sea works. Is that
+  what you want, or sea only?
+- The coast is about 170 tiles from the start in a direction set by the seed. Closer or farther?
+- **Coast and stream amounts are tuned by eye.** Tell me if there are too many lakes or streams, or too
+  few, for your liking.
+- Air deliveries are still the next roadmap line.
 
 ## Still open
 
 The unit test run still prints the "298 ObjectDB instances leaked" and "23 resources still in use"
-warnings at exit (test-only, harmless, both there before tonight).
+warnings at exit (test-only, harmless, both there before tonight). The first time a ship sails, it
+works out its route (about 0.1 s for a 330-tile trip), which may show as a tiny hitch.
