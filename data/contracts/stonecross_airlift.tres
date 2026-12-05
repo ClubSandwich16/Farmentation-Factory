@@ -6,7 +6,7 @@
 [ext_resource type="Resource" path="res://data/items/corn.tres" id="4_co"]
 [ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
 [ext_resource type="Resource" path="res://data/towns/stonecross.tres" id="6_town"]
-[ext_resource type="Resource" path="res://data/contracts/highmoor_bread.tres" id="90_pre"]
+[ext_resource type="Resource" path="res://data/contracts/saltmere_biscuits.tres" id="90_pre"]
 
 [sub_resource type="Resource" id="req_st"]
 script = ExtResource("1_ia")
@@ -27,7 +27,7 @@ amount = 200
 script = ExtResource("5_cd")
 id = &"stonecross_airlift"
 title = "Airlift to Stonecross"
-description = "Stonecross's paper mills want starch and its dairies want feed, more than a biplane could ever carry. Research Airports, build one and its cargo planes, and fly it all in."
+description = "Stonecross's paper mills want starch and its dairies want feed, far more than Highmoor. Biplanes can do it slowly; after Highmoor's order, research Airports and its cargo planes fly it in by the 200. Click an airstrip or airport to send its planes here."
 requirements = Array[ExtResource("1_ia")]([SubResource("req_st"), SubResource("req_gf")])
 reward_money = 15000
 reward_points = 500

@@ -191,8 +191,34 @@ func built_count() -> int:
 	return n
 
 
-## The air contract planes carry cargo for: the active contract if it ships
-## by air, else the first open one that does; null if none.
+## The town base `base` sends its planes to, or null for "any open air order".
+func destination_of(base: PlacedBuilding) -> TownDef:
+	return _towns.town(base.setting) if base and base.setting != &"" else null
+
+
+## Sends base `base`'s planes to `town`'s air orders only (null: any).
+func set_destination(base: PlacedBuilding, town: TownDef) -> void:
+	_grid.set_setting(base, town.id if town else &"")
+
+
+## Towns that buy by air and have shown up, in data order.
+func air_towns() -> Array[TownDef]:
+	var out: Array[TownDef] = []
+	for t in _data.towns:
+		if _towns.routes_of(t).has(&"air") and _towns.is_revealed(t):
+			out.append(t)
+	return out
+
+
+## The air contract base `base`'s planes carry cargo for: its destination
+## town's open air order if it has one set, else any (see `contract`).
+func contract_for(base: PlacedBuilding) -> ContractDef:
+	var t := destination_of(base)
+	return _contracts.target_for(&"air", t.id) if t else contract()
+
+
+## The air contract planes carry cargo for by default: the active contract if
+## it ships by air, else the first open one that does; null if none.
 func contract() -> ContractDef:
 	var c := _contracts.active()
 	if c and c.route == &"air":
@@ -203,13 +229,22 @@ func contract() -> ContractDef:
 	return null
 
 
-## How many of `item` are aboard planes right now.
-func in_planes(item: ItemDef) -> int:
+## How many of `item` are aboard planes right now (with `c` set, only planes
+## carrying for contract `c`: flying to its town, or loading for it).
+func in_planes(item: ItemDef, c: ContractDef = null) -> int:
 	var n := 0
 	for uid in _planes:
+		var base: PlacedBuilding = _grid.buildings.get(uid)
 		for p: Aircraft in _planes[uid]:
-			n += p.hold.get(item.id, 0)
+			if c == null or _carries_for(base, p, c):
+				n += p.hold.get(item.id, 0)
 	return n
+
+
+func _carries_for(base: PlacedBuilding, p: Aircraft, c: ContractDef) -> bool:
+	if p.flying():
+		return p.bound_for == (c.town as TownDef).id
+	return base != null and contract_for(base) == c
 
 
 ## What base `base` asks for: the parts the plane being built still lacks,
@@ -225,7 +260,7 @@ func wants(base: PlacedBuilding) -> Dictionary[StringName, int]:
 			var n: int = a.amount - b.parts.get(a.item.id, 0)
 			if n > 0:
 				out[a.item.id] = n
-	var c := contract()
+	var c := contract_for(base)
 	var hold := 0
 	for p in planes_of(base):
 		if p.state != State.BUILDING:
@@ -233,7 +268,7 @@ func wants(base: PlacedBuilding) -> Dictionary[StringName, int]:
 	if c == null or hold == 0:
 		return out
 	for a in c.requirements:
-		var n := mini(_contracts.still_needed(a.item, c) - in_planes(a.item), hold)
+		var n := mini(_contracts.still_needed(a.item, c) - in_planes(a.item, c), hold)
 		if n > 0:
 			out[a.item.id] = out.get(a.item.id, 0) + n
 	return out
@@ -301,7 +336,7 @@ func tick(_world: World) -> void:
 
 
 func _run(base: PlacedBuilding) -> void:
-	var c := contract()
+	var c := contract_for(base)
 	var loading := true  # Only one plane at a base loads at a time.
 	for p in planes_of(base):
 		match p.state:
@@ -355,7 +390,7 @@ func _load(base: PlacedBuilding, p: Aircraft, c: ContractDef) -> void:
 		var room := p.room()
 		if room <= 0:
 			return
-		var n := mini(mini(base.inventory.count(a.item), room), _contracts.still_needed(a.item, c) - in_planes(a.item))
+		var n := mini(mini(base.inventory.count(a.item), room), _contracts.still_needed(a.item, c) - in_planes(a.item, c))
 		if n > 0:
 			base.inventory.remove(a.item, n)
 			p.hold[a.item.id] = p.hold.get(a.item.id, 0) + n
@@ -373,7 +408,7 @@ func _unload_unwanted(base: PlacedBuilding, p: Aircraft, c: ContractDef) -> void
 		if item == null:
 			p.hold.erase(id)
 			continue
-		var keep := mini(p.hold[id], maxi(0, _contracts.still_needed(item, c) - (in_planes(item) - p.hold[id])))
+		var keep := mini(p.hold[id], maxi(0, _contracts.still_needed(item, c) - (in_planes(item, c) - p.hold[id])))
 		var extra: int = p.hold[id] - keep
 		if extra <= 0:
 			continue
@@ -394,7 +429,8 @@ func _all_aboard(p: Aircraft, c: ContractDef) -> bool:
 func _try_take_off(base: PlacedBuilding, p: Aircraft, c: ContractDef) -> void:
 	var field := airfield_for(c)
 	if field == null:
-		p.problem = "Nowhere to fly: no air contract, or its town has no airfield yet"
+		var t := destination_of(base)
+		p.problem = "Nowhere to fly: %s has no open air order" % t.display_name if t else "Nowhere to fly: no air contract, or its town has no airfield yet"
 		return
 	p.problem = ""
 	p.state = State.OUTBOUND

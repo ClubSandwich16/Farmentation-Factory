@@ -66,6 +66,11 @@ balance for the whole farm.
 "Stopped: Gluten slurry can't get out: pipe it away from the left side", plus "Busy 73% lately · at
 full speed: 5 Steeped corn slurry …". A yellow badge marks a machine stalled for power.
 
+**Plane destinations.** Click an airstrip or airport: *Planes from here fly to* — Any open air order,
+Highmoor or Stonecross. Stonecross's airlift now **opens together with Highmoor's** (after Saltmere),
+so you can run both at once: e.g. biplanes on bread for Highmoor, and later the airport on Stonecross.
+That's a change to the order of contracts — say if you'd rather Stonecross stays after Highmoor.
+
 **Design for you:** *Bad inputs have consequences* says design first, so I wrote four options under
 that roadmap line in the doc (off-spec when fluid runs short, mash from wrong items, wear from
 running dry, graded feed from the mixer). Tick the ones you want in a comment and I'll build them.

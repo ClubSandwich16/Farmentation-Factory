@@ -311,7 +311,7 @@ func test_planes_survive_a_save():
 	assert_eq(p2.bound_for, &"highmoor")
 	var fields := 0
 	for b: PlacedBuilding in w2.buildings.buildings.values():
-		if b.def.airfield:
+		if b.def.airfield and b.setting == &"highmoor":
 			fields += 1
 	assert_eq(fields, 1, "not placed twice")
 	w = w2
@@ -503,3 +503,76 @@ func test_format_29_planes_become_biplanes_on_their_only_stand():
 	assert_eq(p2.def.id, &"biplane")
 	assert_eq(p2.stand, 0)
 	assert_eq(p2.hold, p.hold)
+
+
+# --- Where each base's planes fly ---
+
+func test_highmoor_and_stonecross_open_together_after_saltmere():
+	_open_highmoor()
+	assert_true(w.contracts.is_open(w.contracts.contract(&"stonecross_airlift")), "both air orders open")
+	assert_not_null(w.towns.airfield_of(w.towns.town(&"stonecross")))
+	assert_eq(w.air.air_towns().map(func(t: TownDef) -> StringName: return t.id), [&"highmoor", &"stonecross"])
+
+
+func test_a_base_set_to_a_town_serves_only_that_towns_order():
+	_open_highmoor()
+	var a := _airstrip()
+	var b := _airstrip()
+	w.air.set_destination(b, w.towns.town(&"stonecross"))
+	assert_eq(w.air.destination_of(b).id, &"stonecross")
+	assert_null(w.air.destination_of(a), "the other still flies to any order")
+	var pa := _rolled_out(a)
+	var pb := _rolled_out(b)
+	assert_eq(w.air.contract_for(a).id, &"highmoor_bread")
+	assert_eq(w.air.contract_for(b).id, &"stonecross_airlift")
+	assert_true(b.wanted.has(&"starch"))
+	assert_false(b.wanted.has(&"bread"), "Stonecross doesn't buy bread")
+	assert_true(a.wanted.has(&"bread"))
+	_feed(b, &"starch", bi.capacity)
+	_feed(a, &"bread", bi.capacity)
+	w.step()
+	w.step()
+	assert_eq(pb.state, AirSystem.State.OUTBOUND)
+	assert_eq(pb.bound_for, &"stonecross")
+	assert_eq(pa.bound_for, &"highmoor")
+	assert_eq(pb.to, AirSystem.centre_of(w.towns.airfield_of(w.towns.town(&"stonecross"))))
+
+
+func test_planes_for_one_order_dont_count_against_another():
+	_open_highmoor()
+	var a := _airstrip()
+	var b := _airstrip()
+	w.air.set_destination(a, w.towns.town(&"stonecross"))
+	w.air.set_destination(b, w.towns.town(&"stonecross"))
+	_rolled_out(a)
+	_rolled_out(b)
+	_feed(a, &"starch", 50)
+	w.step()
+	assert_eq(b.wanted.get(&"starch", 0), bi.capacity, "plenty still needed: a full load")
+	var c := w.contracts.contract(&"stonecross_airlift")
+	assert_eq(w.air.in_planes(data.item(&"starch"), c), 50)
+	assert_eq(w.air.in_planes(data.item(&"starch"), w.contracts.contract(&"highmoor_bread")), 0)
+
+
+func test_a_base_sent_to_a_town_with_no_open_order_waits_and_says_so():
+	_open_highmoor()
+	var strip := _airstrip()
+	var p := _rolled_out(strip)
+	_feed(strip, &"bread", 20)
+	w.step()
+	w.air.set_destination(strip, w.towns.town(&"highmoor"))
+	_finish(&"highmoor_bread")
+	w.step()
+	assert_null(w.air.contract_for(strip))
+	assert_eq(strip.wanted, {} as Dictionary[StringName, int], "asks for nothing")
+	assert_true(_until(func() -> bool: return w.air.status(strip).contains("Highmoor has no open air order"), bi.wait_seconds + 1.0))
+	assert_eq(p.state, AirSystem.State.PARKED)
+
+
+func test_destinations_survive_a_save():
+	_open_highmoor()
+	var strip := _airstrip()
+	w.air.set_destination(strip, w.towns.town(&"stonecross"))
+	var w2 := World.new(data, 1)
+	assert_true(SaveGame.load_into(w2, JSON.parse_string(JSON.stringify(SaveGame.to_dict(w)))).ok)
+	assert_eq(w2.air.destination_of(w2.buildings.building_at(strip.origin)).id, &"stonecross")

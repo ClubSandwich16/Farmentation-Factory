@@ -178,6 +178,11 @@ func _options_for(b: PlacedBuilding) -> Array:
 		for c in _world.data.crops:
 			out.append([c.display_name, c])
 		return ["Plants", out]
+	if b.def.airstrip:
+		out.append(["Any open air order", &"any"])
+		for t in _world.air.air_towns():
+			out.append([t.display_name, t])
+		return ["Planes from here fly to", out if out.size() > 1 else []]
 	if b.def.truck_stop and not b.def.freight_depot:
 		out.append(["Nowhere (wait)", &"none"])
 		for st in _world.trucks.stops():
@@ -197,6 +202,8 @@ func _choose(value: Variant) -> void:
 		_world.buildings.set_setting(b, (value as ItemDef).id)
 	elif value is CropDef:
 		_world.buildings.set_setting(b, (value as CropDef).item.id)
+	elif b.def.airstrip:
+		_world.air.set_destination(b, value if value is TownDef else null)
 	elif b.def.truck_stop:
 		_world.trucks.set_destination(b, value if value is PlacedBuilding else null)
 
@@ -208,6 +215,9 @@ func _current_choice(b: PlacedBuilding) -> Variant:
 		return _world.sources.item_for(b)
 	if b.def.field_tool == &"seed_drill":
 		return _world.field_tools.crop_for(b)
+	if b.def.airstrip:
+		var t := _world.air.destination_of(b)
+		return t if t else &"any"
 	if b.def.truck_stop:
 		var dest := _world.trucks.destination_of(b)
 		return dest if dest else &"none"

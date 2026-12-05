@@ -349,9 +349,13 @@ func _airstrip_lines(base: PlacedBuilding) -> PackedStringArray:
 		out.append("%d stand(s) for %ss: %d items each, %d tiles/s" % [base.def.stands.size(), craft.display_name.to_lower(), craft.capacity, roundi(craft.speed)])
 	for i in planes.size():
 		out.append("  %d. %s" % [i + 1, air.plane_status(planes[i])])
-	var c := air.contract()
-	if c and air.built_count() > 0:
-		out.append("Flying for: %s (to %s)" % [c.title, (c.town as TownDef).display_name])
+	var c := air.contract_for(base)
+	var dest := air.destination_of(base)
+	if c and not planes.is_empty():
+		out.append("Flying for: %s (to %s)%s" % [c.title, (c.town as TownDef).display_name, "" if dest else ", any order"])
+	elif dest:
+		out.append("Set to fly to %s, which has no open air order" % dest.display_name)
+	out.append("Click it to choose where its planes fly")
 	var asks := PackedStringArray()
 	for id in base.wanted:
 		var item := _world.data.item(id)

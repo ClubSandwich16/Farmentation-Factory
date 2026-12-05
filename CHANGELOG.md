@@ -21,7 +21,12 @@
   colour.
 - Fixed: hovering or clicking a steep tank or centrifuge would have crashed after the slurry change.
 - The build hint reads "1–9, 0" when a tab has ten buildings.
-- 12 new tests (418 total).
+- **Plane destinations:** click an airstrip or airport to choose where its planes fly: *Any open air
+  order* (the default) or a town that buys by air. Planes for one order never count against another.
+  Stored in the base's setting (no save format change). *Airlift to Stonecross* now opens after
+  Saltmere's order, alongside Highmoor's, so two air orders can run at once (Airports still needs
+  Highmoor done).
+- 17 new tests (423 total).
 
 ## 2026-12-05 (later: several planes, cargo planes and airports)
 
