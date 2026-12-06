@@ -50,6 +50,30 @@ func _draw_plant(crop: CropDef, stage: int, base: Vector2, height: float, color:
 			for k in 3:
 				var pod := base.lerp(top, 0.3 + 0.25 * k) + Vector2(3.0 - k * 2.5, 1.0)
 				draw_rect(Rect2(pod - Vector2(0.8, 2.0), Vector2(1.6, 4.0)), Color(0.55, 0.45, 0.22))
+	elif crop.id == &"canola":
+		# Branching stems; a cloud of small yellow flowers, then thin brown pods.
+		for k in 3:
+			var tip := top + Vector2((k - 1) * 3.0, abs(k - 1) * 2.0)
+			draw_line(mid, tip, dark, 1.0)
+			if stage == 2:
+				draw_circle(tip, 2.4, Color(0.98, 0.86, 0.2))
+			elif stage == CropSystem.STAGES - 1:
+				draw_line(tip, tip + Vector2((k - 1) * 1.5, -3.0), Color(0.5, 0.4, 0.22), 1.2)
+	elif crop.id == &"sunflower":
+		# A tall stalk with broad leaves; the head opens yellow, then turns brown and nods.
+		var leaf_at := base.lerp(top, 0.3)
+		draw_circle(leaf_at + Vector2(-2.5, -1.0), 2.0, color)
+		draw_circle(leaf_at + Vector2(2.5, -1.0), 2.0, color)
+		if stage == 2:
+			for k in 8:
+				var a := TAU * k / 8.0
+				draw_circle(top + Vector2(cos(a), sin(a)) * 2.6, 1.3, Color(0.98, 0.8, 0.15))
+			draw_circle(top, 1.8, Color(0.4, 0.26, 0.12))
+		elif stage == CropSystem.STAGES - 1:
+			var head := top + Vector2(2.0, 1.5)
+			draw_line(top, head, dark, 1.5)
+			draw_circle(head, 2.8, Color(0.86, 0.66, 0.16))
+			draw_circle(head, 2.2, Color(0.34, 0.22, 0.12))
 	elif crop.id == &"corn":
 		if stage >= 2:
 			draw_line(top, top + Vector2(-2.5, 3), color, 1.5)

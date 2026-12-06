@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="RecipeDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/fluid_amount.gd" id="2_fa"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="3_rd"]
+[ext_resource type="Resource" path="res://data/fluids/germ_miscella.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/fluids/steam.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/fluids/corn_oil.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/fluids/hexane.tres" id="r4"]
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2_fa")
+fluid = ExtResource("r1")
+amount = 14.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2_fa")
+fluid = ExtResource("r2")
+amount = 2.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2_fa")
+fluid = ExtResource("r3")
+amount = 6.0
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2_fa")
+fluid = ExtResource("r4")
+amount = 7.0
+
+[resource]
+script = ExtResource("3_rd")
+id = &"strip_germ_miscella"
+display_name = "Strip the hexane from corn oil"
+category = &"stripping"
+time = 3.0
+inputs = Array[ExtResource("1_ia")]([])
+outputs = Array[ExtResource("1_ia")]([])
+fluid_inputs = Array[ExtResource("2_fa")]([SubResource("s0"), SubResource("s1")])
+fluid_outputs = Array[ExtResource("2_fa")]([SubResource("s2"), SubResource("s3")])

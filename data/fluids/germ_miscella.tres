@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FluidDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/fluid_def.gd" id="1_fluid"]
+
+[resource]
+script = ExtResource("1_fluid")
+id = &"germ_miscella"
+display_name = "Germ miscella"
+color = Color(0.95, 0.82, 0.46, 1)
+value = 0.0

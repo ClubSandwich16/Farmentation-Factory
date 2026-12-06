@@ -24,7 +24,7 @@ Controls so far:
 | Place | Left click, or hold and drag to place a row (belts follow the drag and turn corners) |
 | Remove | Right click a building (right-drag still pans) |
 | Hoe: till farm fields | H, then click or drag within reach (right-click a field to untill it) |
-| Plant seeds on fields | P (again, or R, switches crop: wheat, corn, soybeans), then click or drag |
+| Plant seeds on fields | P (again, or R, switches crop: wheat, corn, soybeans, canola, sunflowers), then click or drag |
 | Harvest ripe crops | Click or drag over them with nothing in hand |
 | Gather trees, stone, clay | Hold the left button on them with nothing in hand (drag to move on); within reach of the farmer |
 | Map | Minimap top right; M for the big map; click or drag on it to look there |

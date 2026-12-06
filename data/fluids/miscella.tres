@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_fluid")
 id = &"miscella"
-display_name = "Miscella (oil in hexane)"
+display_name = "Soybean miscella"
 color = Color(0.92, 0.84, 0.5, 1)
 value = 0.0
