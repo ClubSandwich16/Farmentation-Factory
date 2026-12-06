@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-06
+
+- **Sunflowers and canola** (M11): two new oilseed crops. P cycles wheat → corn → soybeans → canola →
+  sunflowers. Canola is a cool-season crop (grows best in spring and fall, likes moist ground);
+  sunflowers like summer and take drier ground. Each has its own plant drawing: canola flowers in
+  yellow clusters and sets thin pods; sunflowers open a big yellow head that turns brown and nods.
+- **Prepress–solvent crushing**, the way canola and sunflower plants work (Process flows tab):
+  seed → **Conditioner-flaker** (steam) → **Screw press** prepress (most of the oil out the front, a
+  **press cake** out on the belt) → **Solvent extractor** (cake + hexane → miscella + marc) →
+  **Desolventizer-toaster** (meal) and **Miscella stripper** (the rest of the oil, hexane back).
+  Each seed keeps its own cake, marc, miscella and crude oil, so a pipe never mixes oils before the
+  refinery. 10 canola seed → 30 crude canola oil + 6 canola meal; 10 sunflower seed → 28 crude
+  sunflower oil + 6 sunflower meal (soybeans: 20 oil + 7 meal + 1 hulls).
+- **Crude canola oil** ($0.25 a unit) and **crude sunflower oil** ($0.30) sell at the Liquids buyer or go
+  into the shared **Degummer** with soybean and corn oil, on to RBD oil.
+- **Corn germ joins the same line**: screw press recipe *Prepress germ flakes* (4 flakes → 12 crude
+  corn oil + 3 germ press cake), then extraction gives 6 more: 18 oil in all against 16 from pressing
+  alone, plus 2 germ meal.
+- New research **Oilseeds** (after Oilseed crushing; 40 soybean meal + 40 planks or 120 RP) unlocks
+  the 16 new recipes and **puts 20 canola seed and 20 sunflower seed in your pockets**. Technologies can
+  now give items when done (`ResearchDef.grants`); the research panel shows "Gives you" and the
+  toast says what landed in your pockets. *Know-how* now needs 28 technologies.
+- The soybean miscella is now called *Soybean miscella*. The planner (B) breaks ties between equally
+  simple recipes in data order, so its default plan no longer depends on sort luck.
+- 488 tests.
+
 ## 2026-12-05 (night, continued: recipe planner and animals)
 
 - **Recipe browser and planner (B):** search any item or fluid; see every recipe that makes or uses it
