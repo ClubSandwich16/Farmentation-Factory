@@ -108,7 +108,14 @@ func _process(_delta: float) -> void:
 		var unlocks := PackedStringArray()
 		for b in r.unlocks_buildings:
 			unlocks.append(b.display_name)
+		if not r.unlocks_recipes.is_empty():
+			unlocks.append("%d recipes" % r.unlocks_recipes.size() if unlocks.is_empty() else "and %d recipes" % r.unlocks_recipes.size())
 		lines.append("Unlocks: " + ", ".join(unlocks))
+		if not r.grants.is_empty():
+			var gives := PackedStringArray()
+			for a in r.grants:
+				gives.append("%d %s" % [a.amount, a.item.display_name])
+			lines.append("Gives you: " + ", ".join(gives))
 		if not done:
 			var cost := PackedStringArray()
 			for a in r.cost:

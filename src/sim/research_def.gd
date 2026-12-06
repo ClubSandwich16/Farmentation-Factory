@@ -22,6 +22,9 @@ extends Resource
 @export var needs_contract: Resource
 @export var unlocks_buildings: Array[BuildingDef] = []
 @export var unlocks_recipes: Array[RecipeDef] = []
+## Items put in the farmer's pockets when it's done (e.g. a new crop's first
+## seeds), however it was finished: in labs or bought with points.
+@export var grants: Array[ItemAmount] = []
 
 
 ## How many items it costs in all.

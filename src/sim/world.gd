@@ -140,6 +140,7 @@ func _init(p_data: GameData = null, p_seed: int = 0) -> void:
 	air = AirSystem.new(data, buildings, towns, contracts)
 	add_system(air)
 	contracts.completed.connect(_on_contract_done)
+	research.researched.connect(_on_researched)
 	add_system(research)
 	threats = ThreatSystem.new(crops, fields, terrain, machines, buildings)
 	add_system(threats)
@@ -184,6 +185,12 @@ func deconstruct(tile: Vector2i, into: Inventory) -> PlacedBuilding:
 
 func _on_contract_done(_c: ContractDef) -> void:
 	contracts.apply_upgrades(player, gathering)
+
+
+## A finished technology hands over what it grants (a new crop's first seeds).
+func _on_researched(r: ResearchDef) -> void:
+	for a in r.grants:
+		pockets.insert(a.item, a.amount)
 
 
 ## True if `def` can be built at `origin`: the footprint must be free of

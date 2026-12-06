@@ -119,7 +119,10 @@ func _ready() -> void:
 	_build.locked.connect(func(def: BuildingDef, needs: ResearchDef) -> void:
 		_toast.say("%s needs research: %s (press T)" % [def.display_name, needs.display_name], true))
 	world.research.researched.connect(func(r: ResearchDef) -> void:
-		_toast.say("Research done: %s" % r.display_name)
+		var gives := PackedStringArray()
+		for a in r.grants:
+			gives.append("%d %s" % [a.amount, a.item.display_name])
+		_toast.say("Research done: %s" % r.display_name + ("" if gives.is_empty() else " · in your pockets: " + ", ".join(gives)))
 		_toolbar.refresh())
 	_train_panel.setup(world)
 	_build.train_clicked.connect(_train_panel.open)
