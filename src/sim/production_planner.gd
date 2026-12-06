@@ -84,8 +84,14 @@ func recipe_for(id: StringName) -> RecipeDef:
 	var mains := main_makers(id)
 	# Prefer the simplest: fewest ingredients (so corn is steeped in fresh water
 	# by default, and drums aren't unpacked to make their contents).
+	# Ties keep the order of the game data (the older, more basic recipe first).
+	var order := {}
+	for i in mains.size():
+		order[mains[i]] = i
 	mains.sort_custom(func(a: RecipeDef, b: RecipeDef) -> bool:
-		return a.inputs.size() + a.fluid_inputs.size() < b.inputs.size() + b.fluid_inputs.size())
+		var na := a.inputs.size() + a.fluid_inputs.size()
+		var nb := b.inputs.size() + b.fluid_inputs.size()
+		return na < nb or (na == nb and order[a] < order[b]))
 	return mains[0] if not mains.is_empty() else null
 
 
