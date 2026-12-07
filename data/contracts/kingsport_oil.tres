@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/oil_drum.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/lecithin.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/canola_seed.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/items/sunflower_seed.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/contracts/crush_meal.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/contracts/kingsport_ethanol.tres" id="x6"]
+[ext_resource type="Resource" path="res://data/towns/kingsport.tres" id="x7"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 40
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 30
+
+[sub_resource type="Resource" id="w0"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 40
+
+[sub_resource type="Resource" id="w1"]
+script = ExtResource("1_ia")
+item = ExtResource("x4")
+amount = 40
+
+[resource]
+script = ExtResource("5_cd")
+id = &"kingsport_oil"
+title = "Salad oil and lecithin for Kingsport"
+description = "Kingsport's food packers bottle refined salad oil and buy lecithin for chocolate and baking. Drum the RBD oil in a drum filler, and send it by train with the dried lecithin."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1")])
+reward_money = 18000
+reward_points = 500
+rewards = Array[ExtResource("1_ia")]([SubResource("w0"), SubResource("w1")])
+prerequisites = Array[Resource]([ExtResource("x5"), ExtResource("x6")])
+route = &"train"
+town = ExtResource("x7")

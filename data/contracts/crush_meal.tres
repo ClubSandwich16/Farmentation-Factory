@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/soy_meal.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/canola_meal.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/sunflower_meal.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/items/soybean.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/contracts/farm_shop.tres" id="x5"]
+[ext_resource type="Resource" path="res://data/towns/millbrook.tres" id="x6"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 120
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 40
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 40
+
+[sub_resource type="Resource" id="w0"]
+script = ExtResource("1_ia")
+item = ExtResource("x4")
+amount = 60
+
+[resource]
+script = ExtResource("5_cd")
+id = &"crush_meal"
+title = "Meal for the feed mills"
+description = "Millbrook's feed mills blend protein for the cattle, pig and poultry farms around the valley. Truck in soybean meal, plus canola and sunflower meal from the prepress line."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1"), SubResource("q2")])
+reward_money = 6000
+reward_points = 220
+rewards = Array[ExtResource("1_ia")]([SubResource("w0")])
+prerequisites = Array[Resource]([ExtResource("x5")])
+route = &"truck"
+town = ExtResource("x6")

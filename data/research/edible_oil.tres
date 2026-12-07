@@ -18,6 +18,7 @@
 [ext_resource type="Resource" path="res://data/recipes/bleach_oil.tres" id="x12"]
 [ext_resource type="Resource" path="res://data/recipes/deodorize_oil.tres" id="x13"]
 [ext_resource type="Resource" path="res://data/recipes/dry_gums.tres" id="x14"]
+[ext_resource type="Resource" path="res://data/recipes/fill_oil_drum.tres" id="x15"]
 
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
@@ -38,10 +39,10 @@ amount = 60
 script = ExtResource("1_rd")
 id = &"edible_oil"
 display_name = "Edible oil refining"
-description = "Turn crude soybean, corn, canola and sunflower oil into refined (RBD) salad oil: degum (gums dry to lecithin), neutralize (soapstock off), bleach with clay, deodorize with steam (deodorizer distillate off)."
+description = "Turn crude soybean, corn, canola and sunflower oil into refined (RBD) salad oil: degum (gums dry to lecithin), neutralize (soapstock off), bleach with clay, deodorize with steam (deodorizer distillate off). A drum filler (Fermentation) drums the salad oil for shipping."
 prerequisites = Array[Resource]([ExtResource("x4")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 points = 180
 time = 120.0
 unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("x5"), ExtResource("x6"), ExtResource("x7"), ExtResource("x8")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x9"), ExtResource("x10"), ExtResource("x11"), ExtResource("x12"), ExtResource("x13"), ExtResource("x14")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x9"), ExtResource("x10"), ExtResource("x11"), ExtResource("x12"), ExtResource("x13"), ExtResource("x14"), ExtResource("x15")])
