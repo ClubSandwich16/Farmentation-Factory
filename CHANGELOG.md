@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-07
+
+- **Crush orders** (M11), two new contracts on the contracts map (C):
+  - **Meal for the feed mills** (after Farm shop): truck 120 soybean meal, 40 canola meal and
+    40 sunflower meal to Millbrook's freight depot. $6,000, 220 RP and 60 soybeans.
+  - **Salad oil and lecithin for Kingsport** (after Meal for the feed mills and Kingsport's ethanol
+    order): train 40 salad oil drums and 30 lecithin to Kingsport's goods yard. $18,000, 500 RP,
+    40 canola seed and 40 sunflower seed.
+- **Salad oil drum**: the drum filler's new recipe *Fill a salad oil drum* takes 20 RBD oil
+  (unlocked by Edible oil refining; the drum filler itself still comes with Fermentation). A drum
+  is worth $24 at a market stall, against $18 for the same oil piped to the Liquids buyer.
+- Fix: the **Open for business** achievement ("finish your first contract") had been asking for
+  every contract since the truck-contract night. It now unlocks on the first one again.
+  *Pillar of the village* now counts 23 contracts.
+- 493 tests.
+
 ## 2026-12-06
 
 - **Sunflowers and canola** (M11): two new oilseed crops. P cycles wheat → corn → soybeans → canola →
