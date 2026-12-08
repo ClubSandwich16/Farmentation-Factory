@@ -15,5 +15,6 @@ extends Resource
 @export var color: Color = Color.WHITE
 ## Icon shape drawn in the item's colour (see ItemIcons): &"cob", &"ear",
 ## &"sack", &"loaf", &"plank", &"log", &"rock", &"brick", &"lump", &"tools",
-## &"powder", &"kernel", &"strands", &"pellets", &"blob". Empty: a plain disc.
+## &"powder", &"kernel", &"strands", &"pellets", &"blob", &"beast" (a live
+## animal), &"bird", &"cut" (a steak), &"drumstick". Empty: a plain disc.
 @export var icon: StringName = &""

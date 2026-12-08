@@ -6,7 +6,8 @@ extends RefCounted
 
 ## Every icon shape ItemIcons can draw.
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
-	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob"]
+	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
+	&"beast", &"bird", &"cut", &"drumstick"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -153,6 +154,46 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 			ci.draw_circle(at + Vector2(0, r * 0.1), r * 0.76, color)
 			ci.draw_circle(at + Vector2(r * 0.35, -r * 0.4), r * 0.3, color)
 			ci.draw_circle(at + Vector2(-r * 0.25, -r * 0.2), r * 0.18, Color(1, 1, 1, 0.7))
+		&"beast":
+			# A live animal from the side: body, head, four legs (a steer or a hog, by colour).
+			for k in 4:
+				var lx := at.x + (-0.5 + k * 0.28) * r
+				ci.draw_line(Vector2(lx, at.y + r * 0.1), Vector2(lx, at.y + r * 0.75), OUTLINE, line * 2.6)
+				ci.draw_line(Vector2(lx, at.y + r * 0.1), Vector2(lx, at.y + r * 0.7), dark, line * 1.4)
+			var torso := Rect2(at + Vector2(-r * 0.7, -r * 0.4), Vector2(r * 1.25, r * 0.7))
+			ci.draw_rect(torso.grow(line), OUTLINE)
+			ci.draw_rect(torso, color)
+			ci.draw_circle(at + Vector2(r * 0.68, -r * 0.35), r * 0.32, OUTLINE)
+			ci.draw_circle(at + Vector2(r * 0.68, -r * 0.35), r * 0.27, color)
+			ci.draw_circle(at + Vector2(r * 0.78, -r * 0.42), r * 0.06, OUTLINE)
+			ci.draw_rect(Rect2(at + Vector2(-r * 0.6, -r * 0.35), Vector2(r * 1.0, r * 0.14)), light)
+		&"bird":
+			# A plump bird with a red comb (a crate of broilers).
+			ci.draw_circle(at + Vector2(-r * 0.1, r * 0.15), r * 0.66, OUTLINE)
+			ci.draw_circle(at + Vector2(-r * 0.1, r * 0.15), r * 0.6, color)
+			ci.draw_circle(at + Vector2(r * 0.42, -r * 0.4), r * 0.32, OUTLINE)
+			ci.draw_circle(at + Vector2(r * 0.42, -r * 0.4), r * 0.27, color)
+			ci.draw_circle(at + Vector2(r * 0.42, -r * 0.72), r * 0.14, Color(0.85, 0.15, 0.12))
+			ci.draw_colored_polygon(PackedVector2Array([at + Vector2(r * 0.66, -r * 0.45), at + Vector2(r * 0.92, -r * 0.36),
+				at + Vector2(r * 0.66, -r * 0.28)]), Color(0.95, 0.7, 0.2))
+			ci.draw_circle(at + Vector2(-r * 0.25, r * 0.05), r * 0.3, dark)
+		&"cut":
+			# A steak: a rounded cut with a fat rim and a marrow bone.
+			ci.draw_circle(at, r * 0.86, OUTLINE)
+			ci.draw_circle(at, r * 0.8, Color(0.97, 0.92, 0.84))
+			ci.draw_circle(at + Vector2(-r * 0.05, r * 0.05), r * 0.66, color)
+			ci.draw_circle(at + Vector2(r * 0.25, -r * 0.2), r * 0.2, Color(0.97, 0.95, 0.9))
+			ci.draw_circle(at + Vector2(r * 0.25, -r * 0.2), r * 0.08, light)
+		&"drumstick":
+			# A drumstick: a rounded joint of meat with the bone end showing.
+			var tip := at + Vector2(r * 0.55, -r * 0.55)
+			ci.draw_line(at, tip, OUTLINE, line * 4.0)
+			ci.draw_line(at, tip, Color(0.98, 0.96, 0.9), line * 2.4)
+			ci.draw_circle(tip + Vector2(r * 0.12, 0), r * 0.15, Color(0.98, 0.96, 0.9))
+			ci.draw_circle(tip + Vector2(0, -r * 0.12), r * 0.15, Color(0.98, 0.96, 0.9))
+			ci.draw_circle(at + Vector2(-r * 0.2, r * 0.2), r * 0.6, OUTLINE)
+			ci.draw_circle(at + Vector2(-r * 0.2, r * 0.2), r * 0.54, color)
+			ci.draw_circle(at + Vector2(-r * 0.35, r * 0.05), r * 0.16, light)
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)

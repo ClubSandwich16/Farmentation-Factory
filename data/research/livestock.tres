@@ -19,6 +19,14 @@
 [ext_resource type="Resource" path="res://data/recipes/pigs_germ_meal.tres" id="x13"]
 [ext_resource type="Resource" path="res://data/recipes/hens_corn.tres" id="x14"]
 
+[ext_resource type="Resource" path="res://data/buildings/packing_plant.tres" id="x15"]
+[ext_resource type="Resource" path="res://data/recipes/steer_ddgs.tres" id="x16"]
+[ext_resource type="Resource" path="res://data/recipes/steer_corn.tres" id="x17"]
+[ext_resource type="Resource" path="res://data/recipes/broilers_corn.tres" id="x18"]
+[ext_resource type="Resource" path="res://data/recipes/pack_steer.tres" id="x19"]
+[ext_resource type="Resource" path="res://data/recipes/pack_hog.tres" id="x20"]
+[ext_resource type="Resource" path="res://data/recipes/pack_broilers.tres" id="x21"]
+
 [sub_resource type="Resource" id="c0"]
 script = ExtResource("2_ia")
 item = ExtResource("x1")
@@ -38,10 +46,10 @@ amount = 40
 script = ExtResource("1_rd")
 id = &"livestock"
 display_name = "Livestock"
-description = "Cattle barns turn your feeds and water into milk, pig barns and chicken coops turn corn and meal into pork and eggs. Every animal gives manure: a manure spreader puts it back on your fields."
+description = "Cattle barns give milk or finish steers for beef, pig barns raise market hogs, and chicken coops lay eggs or raise broilers. A packing plant turns live animals into beef, pork and chicken. Every animal gives manure: a manure spreader puts it back on your fields."
 prerequisites = Array[Resource]([ExtResource("x4")])
 cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 points = 80
 time = 90.0
-unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("x5"), ExtResource("x6"), ExtResource("x7"), ExtResource("x8")])
-unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x9"), ExtResource("x10"), ExtResource("x11"), ExtResource("x12"), ExtResource("x13"), ExtResource("x14")])
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("x5"), ExtResource("x6"), ExtResource("x7"), ExtResource("x8"), ExtResource("x15")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("x9"), ExtResource("x10"), ExtResource("x11"), ExtResource("x12"), ExtResource("x13"), ExtResource("x14"), ExtResource("x16"), ExtResource("x17"), ExtResource("x18"), ExtResource("x19"), ExtResource("x20"), ExtResource("x21")])

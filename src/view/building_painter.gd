@@ -339,6 +339,31 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 					_:
 						ci.draw_circle(at, short * 0.07, Color(0.98, 0.96, 0.9) * tint)
 						ci.draw_circle(at + Vector2(0, -short * 0.07), short * 0.025, Color(0.9, 0.2, 0.15) * tint)
+		&"packing_plant":
+			# A white plant from above: a rail of hanging carcasses over a tiled kill floor,
+			# a cold room, and a loading dock along the front.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.9, 0.91, 0.93) * tint)
+			var kill_floor := Rect2(body.position + body.size * Vector2(0.1, 0.12), body.size * Vector2(0.52, 0.62))
+			ci.draw_rect(kill_floor, Color(0.78, 0.82, 0.86) * tint)
+			for k in 4:
+				var y := kill_floor.position.y + kill_floor.size.y * (k + 0.5) / 4.0
+				ci.draw_line(Vector2(kill_floor.position.x, y), Vector2(kill_floor.end.x, y), Color(0.7, 0.74, 0.78) * tint, 1.0)
+			var rail_y := kill_floor.position.y + kill_floor.size.y * 0.35
+			ci.draw_line(Vector2(kill_floor.position.x, rail_y), Vector2(kill_floor.end.x, rail_y), dark, 2.5)
+			for k in 4:
+				var hx := kill_floor.position.x + kill_floor.size.x * (k + 0.5) / 4.0
+				ci.draw_line(Vector2(hx, rail_y), Vector2(hx, rail_y + short * 0.06), dark, 1.5)
+				ci.draw_rect(Rect2(Vector2(hx - short * 0.035, rail_y + short * 0.06), Vector2(short * 0.07, short * 0.16)),
+					Color(0.78, 0.3, 0.3) * tint)
+			var cold := Rect2(Vector2(kill_floor.end.x + short * 0.05, kill_floor.position.y), Vector2(body.end.x - kill_floor.end.x - short * 0.15, kill_floor.size.y))
+			ci.draw_rect(cold, Color(0.62, 0.8, 0.94) * tint)
+			ci.draw_rect(cold, dark, false, 1.5)
+			var flake := cold.get_center()
+			for k in 3:
+				var d := Vector2.from_angle(k * PI / 3.0) * short * 0.07
+				ci.draw_line(flake - d, flake + d, Color.WHITE * tint, 1.5)
+			var dock := Rect2(Vector2(body.position.x + short * 0.1, body.end.y - short * 0.2), Vector2(body.size.x - short * 0.2, short * 0.1))
+			ci.draw_rect(dock, Color(0.55, 0.56, 0.58) * tint)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
