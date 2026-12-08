@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-08
+
+- **Animals as products** (M12): barns now raise live animals that go to a processing plant.
+  - **Pig barn** raises **market hogs** (4 corn + 4 soybean or germ meal + 10 water → 1 hog + 2
+    manure, 30 s) instead of making pork directly.
+  - **Cattle barn** can now **finish a steer** as well as give milk: 10 distillers grains, or 6 corn
+    + 6 gluten feed, + 40 water → 1 fed steer + 6 manure (60 s). Click the barn to pick.
+  - **Chicken coop** can **raise broilers** as well as lay eggs: 4 corn + 2 soybean meal + 5 water →
+    1 crate of broilers + 1 manure (20 s).
+  - New **Packing plant** (3×3, $600): 1 hog → 2 pork (6 s), 1 steer → 6 beef (12 s), 1 crate of
+    broilers → 6 chicken (4 s). New items **Beef** ($15) and **Chicken** ($3); live animals sell
+    too (steer $70, hog $20, broilers $14), but meat is always worth more.
+  - Barns and coops send **manure out the back** (like the mills' co-products), so it no longer
+    rides the front belt and jams the chute into the packing plant.
+  - New **Animals** tab in the build menu: barns, coop, manure spreader and packing plant moved
+    there from Farming. All of it comes with the **Livestock** research, so saves that already have
+    it get the packing plant straight away.
+  - New icons: live animal, bird, steak and drumstick; a drawing for the packing plant.
+- 499 tests.
+
 ## 2026-12-07
 
 - **Crush orders** (M11), two new contracts on the contracts map (C):

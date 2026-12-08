@@ -1,57 +1,65 @@
-# Night of 2026-12-07: crush orders
+# Night of 2026-12-08: animals as products
 
-No open comments from you on the design doc. Tonight I did the last M11 line, **"Crush orders:
-meal and refined oil buyers, lecithin"**, and ticked it in the roadmap. That finishes M11.
+No new comments from you on the design doc. M11 is finished, so tonight I did the next open line in
+the roadmap, the first M12 task: **"Animals as products: barns raise live cattle, hogs and broilers
+that go to a processing plant"**. It's ticked in the roadmap.
 
-(I skipped the same lines as last night: *Tune air freight* waits for your "later", *Bad inputs*
-and *Transport tiers* wait for your pick from the options in the doc, and GodotSteam waits for the
-Steam App ID.)
+(Skipped, as before: *Tune air freight* waits for your "later", *Bad inputs* and *Transport tiers*
+wait for your pick from the options in the doc, and GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Two crush orders** on the contracts map (C):
+- **Live animals.** Barns now raise animals instead of handing out meat:
 
-  | Contract | Opens after | Route | Wants | Pays |
+  | Building | New recipe | In | Out | Time |
   | --- | --- | --- | --- | --- |
-  | Meal for the feed mills | Farm shop | Truck → Millbrook's depot | 120 soybean meal, 40 canola meal, 40 sunflower meal | $6,000, 220 RP, 60 soybeans |
-  | Salad oil and lecithin for Kingsport | Meal for the feed mills + Kingsport's ethanol order | Train → Kingsport's goods yard | 40 salad oil drums, 30 lecithin | $18,000, 500 RP, 40 canola seed, 40 sunflower seed |
+  | Pig barn | Raise a hog (replaces "feed the pigs") | 4 corn + 4 soybean or germ meal + 10 water | 1 market hog + 2 manure | 30 s |
+  | Cattle barn | Finish a steer on distillers grains | 10 DDGS + 40 water | 1 fed steer + 6 manure | 60 s |
+  | Cattle barn | Finish a steer on corn and gluten feed | 6 corn + 6 gluten feed + 40 water | 1 fed steer + 6 manure | 60 s |
+  | Chicken coop | Raise broilers | 4 corn + 2 soybean meal + 5 water | 1 crate of broilers + 1 manure | 20 s |
 
-- **Salad oil drum.** The drum filler has a new recipe, *Fill a salad oil drum* (20 RBD oil → 1
-  drum, 2 s). It's unlocked by Edible oil refining. A drum sells for $24 at a market stall, a bit
-  more than the $18 that 20 units of RBD oil fetch at the Liquids buyer.
-- **Bug fix:** *Open for business* ("finish your first contract") had needed *every* contract
-  since an early night. Someone bumped both contract achievements together each time contracts were
-  added. It now unlocks after the first contract again. A test guards it.
+  Milk and eggs are unchanged and stay the default recipes for the cattle barn and coop.
+- **Packing plant** (3×3, $600, white building with carcasses on a rail and a cold room). It
+  processes 1 hog → 2 pork (6 s), 1 steer → 6 beef (12 s), or 1 crate of broilers → 6 chicken (4 s).
+  It starts on hogs. This is the simple, one-building route. The beef, pork and poultry lines
+  later in M12 will add the real unit operations with hides, offal and feathers.
+- **Manure goes out the back** of barns and coops, the way mills send co-products out the back.
+  Before tonight it shared the front belt with the product, and it jammed the chute into the
+  packing plant.
+- **Animals tab** in the build menu (Tab cycles to it after Crush). It holds the barns, the coop,
+  the manure spreader and the packing plant. Everything comes with **Livestock**, so a save that
+  already has Livestock gets the packing plant right away.
+- New items: Fed steer ($70), Market hog ($20), Crate of broilers ($14), Beef ($15), Chicken ($3),
+  with new icons. Pork is unchanged ($12). Processing always pays more than selling the animal live.
 
 ## How to try it
 
-Use a late save that has Edible oil refining, Fermentation and Railways, and has Farm shop done
-(F9 or Cmd+O to load).
+Use a save that has Livestock researched (F9 or Cmd+O to load), or research it with T.
 
-1. **C**: the contracts map has two new boxes at the right-hand end: *Meal for the feed mills*
-   (truck icon) and, after it, *Salad oil and lecithin for Kingsport* (wagon icon).
-2. **Meal:** load soybean, canola and sunflower meal into a truck stop whose destination is
-   Millbrook. Watch the contract's counts go up as trucks unload at the depot.
-3. **Oil:** pipe your deodorizer's RBD oil into a **Drum filler** (Fluids tab). Click it and
-   pick *Fill a salad oil drum*. Drums come out the front onto a belt. Dry the degummer's wet gums
-   for **lecithin**, as before.
-4. Load the drums and lecithin into a train with Kingsport's goods yard in its schedule.
-5. **B** (planner): search "Salad oil drum" to see the chain back to the fields.
+1. **Tab** to the **Animals** tab. Place a **Pig barn** with water piped into its back edge, and
+   chute corn and soybean meal in.
+2. Run a belt from the barn's **front** into a **Chute** pointing into a **Packing plant**. Hogs (pink,
+   four legs) ride the belt; pork comes out the plant's front.
+3. Put a second belt on the barn's **back** edge, beside the water pipe, to carry manure to a
+   **Manure spreader**.
+4. Click a **Cattle barn** and pick *Finish a steer…*, or a **Chicken coop** and pick *Raise
+   broilers*. Then click the packing plant and pick the matching recipe.
+5. **B** (planner): search "Beef" or "Chicken" to see the chain back to the fields.
 
 ## Your calls
 
-- **"Buyers" are one-time contracts.** Tonight's work adds orders, not new standing buyers. Meals
-  and lecithin still sell any time at a market stall ($3–8), and RBD oil at the Liquids buyer.
-  Would you like a repeating order, like a feed mill that buys meal at a set price every minute? I
-  could build that as a new building next.
-- **The drum filler comes with Fermentation**, not with Edible oil refining. A building can only be
-  unlocked by one technology here. Most players will have Fermentation by then (the Kingsport ethanol
-  order needs it), but a crush-first player could get stuck on the oil order. If you'd like, I can
-  add a separate "Oil drum filler" building under Edible oil refining.
-- **Still open from last night:** should canola meal go into cattle feed and sunflower meal into pig
-  feed? Do you want a sunflower dehulling step, with the hulls as boiler fuel?
-- Amounts and rewards are guesses sized against the other train orders (Kingsport ethanol pays
-  $9,000, Brightwater $14,000).
+- **Existing pig barns now make hogs, not pork.** On your current save, pork stops until you build
+  a packing plant after the pig barns. The Farm shop order still works the same way after that. If
+  you'd rather keep direct pork as an early shortcut, I can bring it back as a second, slower recipe.
+- **Manure out the back may change your layouts.** If you had manure riding the front belt to a
+  spreader, move that belt to the back edge. A barn with nowhere to put its manure fills up and stops.
+- **One packing plant does all three animals**, and you switch recipes by clicking it. Real plants are
+  one species each. Should I split it into a beef plant, a pork plant and a poultry plant? The
+  coming beef, pork and poultry lines would do that anyway.
+- **Broilers come from the chicken coop** (layers' house) for now. Should they get their own
+  broiler house?
+- The amounts and prices are first guesses. Should the meat go somewhere besides the market stall?
+  A meat order, say a butcher's counter in Millbrook, would make a natural next step.
 
 ## Still open
 
