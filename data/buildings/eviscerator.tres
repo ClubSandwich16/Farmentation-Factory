@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"eviscerator"
+display_name = "Evisceration table"
+price = 250
+size = Vector2i(2, 2)
+color = Color(0.8, 0.82, 0.84, 1)
+category = &"animals"
+look = &"eviscerator"
+crafting_categories = Array[StringName]([&"eviscerating"])
+crafting_speed = 1.0
+back_output = true

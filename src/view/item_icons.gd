@@ -7,7 +7,7 @@ extends RefCounted
 ## Every icon shape ItemIcons can draw.
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
-	&"beast", &"bird", &"cut", &"drumstick"]
+	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -194,6 +194,59 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 			ci.draw_circle(at + Vector2(-r * 0.2, r * 0.2), r * 0.6, OUTLINE)
 			ci.draw_circle(at + Vector2(-r * 0.2, r * 0.2), r * 0.54, color)
 			ci.draw_circle(at + Vector2(-r * 0.35, r * 0.05), r * 0.16, light)
+		&"carcass":
+			# A whole carcass hanging head-down from a hook on the rail.
+			ci.draw_line(at + Vector2(0, -r * 0.95), at + Vector2(0, -r * 0.62), OUTLINE, line * 1.6)
+			var body := PackedVector2Array([at + Vector2(-r * 0.42, -r * 0.62), at + Vector2(r * 0.42, -r * 0.62),
+				at + Vector2(r * 0.5, r * 0.1), at + Vector2(r * 0.24, r * 0.6), at + Vector2(0, r * 0.92),
+				at + Vector2(-r * 0.24, r * 0.6), at + Vector2(-r * 0.5, r * 0.1)])
+			var rim := PackedVector2Array()
+			for v in body:
+				rim.append(at + (v - at) * 1.12)
+			ci.draw_colored_polygon(rim, OUTLINE)
+			ci.draw_colored_polygon(body, color)
+			ci.draw_line(at + Vector2(-r * 0.2, -r * 0.4), at + Vector2(-r * 0.24, r * 0.4), light, line * 1.2)
+		&"side":
+			# A side of beef: half a carcass on a hook, white fat cover and ribs.
+			ci.draw_line(at + Vector2(-r * 0.1, -r * 0.95), at + Vector2(-r * 0.1, -r * 0.7), OUTLINE, line * 1.6)
+			var half := PackedVector2Array([at + Vector2(-r * 0.4, -r * 0.7), at + Vector2(r * 0.3, -r * 0.7),
+				at + Vector2(r * 0.42, r * 0.2), at + Vector2(r * 0.1, r * 0.9), at + Vector2(-r * 0.3, r * 0.9),
+				at + Vector2(-r * 0.4, r * 0.2)])
+			var edge := PackedVector2Array()
+			for v in half:
+				edge.append(at + (v - at) * 1.12)
+			ci.draw_colored_polygon(edge, OUTLINE)
+			ci.draw_colored_polygon(half, color)
+			ci.draw_line(at + Vector2(-r * 0.4, -r * 0.7), at + Vector2(-r * 0.4, r * 0.85), Color(0.97, 0.93, 0.85), line * 2.0)
+			for k in 3:
+				var y := -r * 0.4 + k * r * 0.3
+				ci.draw_line(at + Vector2(-r * 0.3, y), at + Vector2(r * 0.25, y + r * 0.08), light, line)
+		&"hide":
+			# A flat, stretched hide with four leg flaps.
+			var pts := PackedVector2Array([at + Vector2(-r * 0.5, -r * 0.55), at + Vector2(-r * 0.85, -r * 0.8),
+				at + Vector2(-r * 0.55, -r * 0.2), at + Vector2(-r * 0.6, r * 0.45), at + Vector2(-r * 0.85, r * 0.8),
+				at + Vector2(-r * 0.3, r * 0.55), at + Vector2(r * 0.3, r * 0.55), at + Vector2(r * 0.85, r * 0.8),
+				at + Vector2(r * 0.6, r * 0.45), at + Vector2(r * 0.55, -r * 0.2), at + Vector2(r * 0.85, -r * 0.8),
+				at + Vector2(r * 0.5, -r * 0.55)])
+			var outer := PackedVector2Array()
+			for v in pts:
+				outer.append(at + (v - at) * 1.1)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(pts, color)
+			ci.draw_circle(at + Vector2(-r * 0.15, -r * 0.1), r * 0.18, dark)
+			ci.draw_circle(at + Vector2(r * 0.22, r * 0.2), r * 0.13, dark)
+		&"bone":
+			# A bone: a shaft with two knuckles across each end.
+			var a := at + Vector2(-r * 0.5, r * 0.5)
+			var b := at + Vector2(r * 0.5, -r * 0.5)
+			var across := Vector2(r * 0.16, r * 0.16)
+			var knuckles: Array[Vector2] = [a + across, a - across, b + across, b - across]
+			ci.draw_line(a, b, OUTLINE, line * 4.2)
+			for k in knuckles:
+				ci.draw_circle(k, r * 0.25, OUTLINE)
+			ci.draw_line(a, b, color, line * 2.6)
+			for k in knuckles:
+				ci.draw_circle(k, r * 0.19, color)
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)

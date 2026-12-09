@@ -364,6 +364,82 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_line(flake - d, flake + d, Color.WHITE * tint, 1.5)
 			var dock := Rect2(Vector2(body.position.x + short * 0.1, body.end.y - short * 0.2), Vector2(body.size.x - short * 0.2, short * 0.1))
 			ci.draw_rect(dock, Color(0.55, 0.56, 0.58) * tint)
+		&"stun_box":
+			# A stunning pen (a narrow steel box) with a bleed trough beside it and a drain.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.88, 0.9) * tint)
+			var pen := Rect2(body.position + body.size * Vector2(0.12, 0.12), body.size * Vector2(0.32, 0.76))
+			ci.draw_rect(pen, Color(0.6, 0.63, 0.67) * tint)
+			ci.draw_rect(pen, dark, false, 1.5)
+			for k in 3:
+				var y := pen.position.y + pen.size.y * (k + 1) / 4.0
+				ci.draw_line(Vector2(pen.position.x, y), Vector2(pen.end.x, y), dark, 1.0)
+			var trough := Rect2(body.position + body.size * Vector2(0.54, 0.16), body.size * Vector2(0.32, 0.68))
+			ci.draw_rect(trough, Color(0.7, 0.72, 0.75) * tint)
+			ci.draw_rect(trough.grow(-short * 0.05), Color(0.55, 0.06, 0.08) * tint)
+			ci.draw_circle(trough.get_center() + Vector2(0, trough.size.y * 0.3), short * 0.05, dark)
+		&"hide_puller":
+			# A hide puller: two upright posts with a chain to a drum that peels the hide down.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.88, 0.9) * tint)
+			for k in 2:
+				var post := Rect2(body.position + body.size * Vector2(0.14 + k * 0.62, 0.14), body.size * Vector2(0.1, 0.72))
+				ci.draw_rect(post, Color(0.45, 0.48, 0.52) * tint)
+			var drum := body.position + body.size * Vector2(0.5, 0.72)
+			ci.draw_circle(drum, short * 0.16, dark)
+			ci.draw_circle(drum, short * 0.1, Color(0.62, 0.65, 0.7) * tint)
+			ci.draw_line(body.position + body.size * Vector2(0.5, 0.2), drum, Color(0.3, 0.3, 0.32) * tint, 2.0)
+			var hide := Rect2(body.position + body.size * Vector2(0.36, 0.22), body.size * Vector2(0.28, 0.3))
+			ci.draw_rect(hide, Color(0.5, 0.33, 0.2) * tint)
+		&"eviscerator":
+			# An evisceration table: a stainless table with a gut cart and a split saw.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.88, 0.9) * tint)
+			var table := Rect2(body.position + body.size * Vector2(0.12, 0.14), body.size * Vector2(0.5, 0.72))
+			ci.draw_rect(table, Color(0.74, 0.77, 0.8) * tint)
+			ci.draw_rect(table, dark, false, 1.5)
+			ci.draw_rect(Rect2(table.position + table.size * Vector2(0.2, 0.15), table.size * Vector2(0.6, 0.7)), Color(0.82, 0.38, 0.36) * tint)
+			var cart := Rect2(body.position + body.size * Vector2(0.68, 0.5), body.size * Vector2(0.22, 0.3))
+			ci.draw_rect(cart, Color(0.5, 0.14, 0.18) * tint)
+			ci.draw_rect(cart, dark, false, 1.0)
+			var saw := body.position + body.size * Vector2(0.79, 0.28)
+			ci.draw_circle(saw, short * 0.1, Color(0.7, 0.72, 0.76) * tint)
+			for k in 6:
+				var d := Vector2.from_angle(k * TAU / 6.0) * short * 0.1
+				ci.draw_line(saw + d * 0.6, saw + d * 1.2, dark, 1.0)
+		&"chill_cooler":
+			# A cold room: insulated walls, rows of sides hanging on rails, frost and a fan.
+			ci.draw_rect(body.grow(-short * 0.04), Color(0.92, 0.95, 0.98) * tint)
+			var room := body.grow(-short * 0.12)
+			ci.draw_rect(room, Color(0.66, 0.82, 0.94) * tint)
+			ci.draw_rect(room, dark, false, 2.0)
+			for row in 3:
+				var y := room.position.y + room.size.y * (row + 0.3) / 3.0
+				ci.draw_line(Vector2(room.position.x + 2, y), Vector2(room.end.x - 2, y), Color(0.4, 0.45, 0.5) * tint, 1.5)
+				for k in 5:
+					var hx := room.position.x + room.size.x * (k + 0.5) / 5.0
+					ci.draw_rect(Rect2(Vector2(hx - short * 0.025, y + 1), Vector2(short * 0.05, room.size.y * 0.17)), Color(0.76, 0.36, 0.42) * tint)
+			var fan := Vector2(room.end.x - short * 0.09, room.position.y + short * 0.09)
+			ci.draw_circle(fan, short * 0.06, Color.WHITE * tint)
+			for k in 3:
+				var d := Vector2.from_angle(k * PI / 3.0) * short * 0.055
+				ci.draw_line(fan - d, fan + d, dark, 1.2)
+		&"fabrication_room":
+			# A cutting room: two boning tables with knives and a conveyor between them,
+			# white tote bins of cuts along the front.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.93, 0.94, 0.95) * tint)
+			var conveyor := Rect2(body.position + body.size * Vector2(0.1, 0.42), body.size * Vector2(0.8, 0.12))
+			ci.draw_rect(conveyor, Color(0.35, 0.38, 0.42) * tint)
+			for k in 8:
+				var x := conveyor.position.x + conveyor.size.x * (k + 0.5) / 8.0
+				ci.draw_line(Vector2(x, conveyor.position.y), Vector2(x, conveyor.end.y), Color(0.5, 0.53, 0.57) * tint, 1.0)
+			for k in 2:
+				var tbl := Rect2(body.position + body.size * Vector2(0.12 + k * 0.42, 0.14), body.size * Vector2(0.34, 0.22))
+				ci.draw_rect(tbl, Color(0.74, 0.77, 0.8) * tint)
+				ci.draw_rect(Rect2(tbl.position + tbl.size * Vector2(0.15, 0.25), tbl.size * Vector2(0.5, 0.5)), Color(0.78, 0.26, 0.26) * tint)
+				ci.draw_line(tbl.position + tbl.size * Vector2(0.72, 0.3), tbl.position + tbl.size * Vector2(0.92, 0.7), dark, 1.5)
+			for k in 4:
+				var bin := Rect2(body.position + body.size * Vector2(0.12 + k * 0.2, 0.64), body.size * Vector2(0.15, 0.18))
+				ci.draw_rect(bin, Color.WHITE * tint)
+				ci.draw_rect(bin, dark, false, 1.0)
+				ci.draw_rect(bin.grow(-short * 0.03), (Color(0.78, 0.26, 0.26) if k < 3 else Color(0.96, 0.9, 0.78)) * tint)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/beef.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/research/livestock.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/buildings/stun_box.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/buildings/hide_puller.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/buildings/eviscerator.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/buildings/chill_cooler.tres" id="b3"]
+[ext_resource type="Resource" path="res://data/buildings/fabrication_room.tres" id="b4"]
+[ext_resource type="Resource" path="res://data/recipes/stun_steer.tres" id="y0"]
+[ext_resource type="Resource" path="res://data/recipes/pull_hide.tres" id="y1"]
+[ext_resource type="Resource" path="res://data/recipes/eviscerate.tres" id="y2"]
+[ext_resource type="Resource" path="res://data/recipes/chill_sides.tres" id="y3"]
+[ext_resource type="Resource" path="res://data/recipes/fabricate_beef.tres" id="y4"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("x1")
+amount = 20
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("x2")
+amount = 60
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_ia")
+item = ExtResource("x3")
+amount = 30
+
+[resource]
+script = ExtResource("1_rd")
+id = &"beef_line"
+display_name = "Beef line"
+description = "Process steers the way a real beef plant does, one station at a time: stun and bleed (blood out by pipe), pull the hide, eviscerate and split (offal off), chill the sides in a cooler (slow: plan several), then fabricate them into beef with fat trim and bone. More beef from each steer than the packing plant, and hides, offal, fat and bone to sell."
+prerequisites = Array[Resource]([ExtResource("x4")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+points = 150
+time = 90.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3"), ExtResource("b4")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("y0"), ExtResource("y1"), ExtResource("y2"), ExtResource("y3"), ExtResource("y4")])
