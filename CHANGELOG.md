@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-09
+
+- **Beef line** (M12), a new research after Livestock (20 beef + 60 planks + 30 bricks, or 150 RP).
+  Five stations on the Animals tab take a steer apart the way a real beef plant does:
+  | Station | Size, price | Step | Time |
+  | --- | --- | --- | --- |
+  | Stun and bleed station | 2×2, $250 | 1 fed steer → 1 bled carcass + 10 **blood** (piped out the front) | 6 s |
+  | Hide puller | 2×2, $250 | 1 bled carcass → 1 skinned carcass + 1 **cattle hide** (out the back) | 6 s |
+  | Evisceration table | 2×2, $250 | 1 skinned carcass → 1 warm beef sides + 3 **offal** (out the back) | 8 s |
+  | Chill cooler | 3×3, $500 | 1 warm beef sides → 1 chilled beef sides | 30 s |
+  | Fabrication room | 3×3, $400 | 1 chilled beef sides → 8 beef + 2 **fat trim** + 2 **bone** (out the back) | 10 s |
+  The cooler is the slow step: about five coolers keep one line busy. A steer is worth about $142
+  this way against $90 from the packing plant (which still works as the simple route).
+- New items: bled carcass, skinned carcass, warm and chilled beef sides, cattle hide ($8), offal ($2),
+  fat trim ($2), bone ($1). New fluid **blood** ($0.20 a unit at the Liquids buyer, until rendering
+  turns it into blood meal). New icons for carcasses, sides, hides and bone, and a drawing for each station.
+- Fix: the **Bright ideas** achievement ("research your first technology") had been asking for 27
+  technologies since the refinery nights. It unlocks on the first one again. *Know-how* now needs 29.
+- 506 tests.
+
 ## 2026-12-08
 
 - **Animals as products** (M12): barns now raise live animals that go to a processing plant.

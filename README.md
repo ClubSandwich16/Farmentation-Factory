@@ -37,7 +37,7 @@ Controls so far:
 | Research | T: buy a technology with research points, or pick one and feed Labs (Production) the items it needs |
 | Hand crafting | E opens the panel: click a recipe to craft 1, right-click for 5, click a queued craft to cancel |
 | Soil overlay (off / fertility / moisture) | O |
-| Animals and meat | Animals tab (after Livestock research): barns and coops take feed through a chute and water by pipe; the animal or product comes out the front, manure out the back. Click a barn to pick what it raises; belt live animals into a Packing plant for beef, pork and chicken |
+| Animals and meat | Animals tab (after Livestock research): barns and coops take feed through a chute and water by pipe; the animal or product comes out the front, manure out the back. Click a barn to pick what it raises; belt live animals into a Packing plant for beef, pork and chicken. After **Beef line** research, steers can go station by station instead: Stun and bleed station (blood piped out the front) → Hide puller → Evisceration table → Chill cooler (slow) → Fabrication room, joined by a belt and a chute each; co-products leave by the back |
 | Sell only surplus fluid | Put an Overflow valve (Fluids tab) between the pipe and a buyer: it opens above 80% full |
 | Recipe browser and planner (what makes and uses anything; plan a rate per minute: machines, fields, inputs, byproducts) | B |
 | Production stats (made / used per minute, last minute or 10 minutes) | L |
