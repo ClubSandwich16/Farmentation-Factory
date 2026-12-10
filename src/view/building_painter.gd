@@ -440,6 +440,69 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_rect(bin, Color.WHITE * tint)
 				ci.draw_rect(bin, dark, false, 1.0)
 				ci.draw_rect(bin.grow(-short * 0.03), (Color(0.78, 0.26, 0.26) if k < 3 else Color(0.96, 0.9, 0.78)) * tint)
+		&"scalder_dehairer":
+			# A long scalding tub of steaming water with a hog floating in it, then a
+			# dehairing drum with paddles, its hair chute at the back.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.86, 0.88, 0.9) * tint)
+			var tub := Rect2(body.position + body.size * Vector2(0.08, 0.12), body.size * Vector2(0.48, 0.76))
+			ci.draw_rect(tub, Color(0.6, 0.63, 0.67) * tint)
+			ci.draw_rect(tub.grow(-short * 0.03), Color(0.56, 0.76, 0.86) * tint)
+			ci.draw_rect(tub, dark, false, 1.5)
+			var hog := tub.get_center()
+			ci.draw_circle(hog + Vector2(0, -tub.size.y * 0.12), short * 0.08, Color(0.96, 0.8, 0.74) * tint)
+			ci.draw_rect(Rect2(hog + Vector2(-short * 0.08, -tub.size.y * 0.12), Vector2(short * 0.16, tub.size.y * 0.3)), Color(0.96, 0.8, 0.74) * tint)
+			for k in 3:
+				var sx := tub.position.x + tub.size.x * (k + 0.5) / 3.0
+				var wisp := PackedVector2Array()
+				for i in 5:
+					wisp.append(Vector2(sx + sin(i * 1.6 + k) * short * 0.025, tub.position.y + tub.size.y * (0.85 - i * 0.07)))
+				ci.draw_polyline(wisp, Color(1, 1, 1, 0.7) * tint, 1.2)
+			var drum_c := body.position + body.size * Vector2(0.77, 0.5)
+			ci.draw_circle(drum_c, short * 0.19, dark)
+			ci.draw_circle(drum_c, short * 0.16, Color(0.72, 0.75, 0.79) * tint)
+			for k in 6:
+				var d := Vector2.from_angle(k * TAU / 6.0 + 0.3) * short * 0.15
+				ci.draw_line(drum_c, drum_c + d, Color(0.32, 0.34, 0.37) * tint, 2.0)
+			ci.draw_circle(drum_c, short * 0.04, dark)
+		&"smokehouse":
+			# A dark wooden smokehouse: a pitched roof seen from above, a chimney with
+			# smoke, and hams hanging under the eaves.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.42, 0.3, 0.22) * tint)
+			var roof := body.grow(-short * 0.12)
+			ci.draw_rect(Rect2(roof.position, Vector2(roof.size.x, roof.size.y * 0.5)), Color(0.36, 0.25, 0.18) * tint)
+			ci.draw_rect(Rect2(roof.position + Vector2(0, roof.size.y * 0.5), Vector2(roof.size.x, roof.size.y * 0.5)), Color(0.3, 0.2, 0.15) * tint)
+			ci.draw_line(Vector2(roof.position.x, roof.get_center().y), Vector2(roof.end.x, roof.get_center().y), dark, 2.0)
+			for k in 4:
+				var y := roof.position.y + roof.size.y * (k + 0.5) / 4.0
+				ci.draw_line(Vector2(roof.position.x + 2, y), Vector2(roof.end.x - 2, y), Color(0.25, 0.17, 0.12) * tint, 1.0)
+			var chimney := Rect2(body.position + body.size * Vector2(0.62, 0.2), body.size * Vector2(0.16, 0.16))
+			ci.draw_rect(chimney, Color(0.55, 0.5, 0.48) * tint)
+			ci.draw_rect(chimney, dark, false, 1.0)
+			for k in 3:
+				ci.draw_circle(chimney.get_center() + Vector2(-short * 0.06 * k, -short * 0.07 * (k + 1)), short * (0.05 + 0.02 * k), Color(0.75, 0.75, 0.76, 0.6))
+			for k in 3:
+				var hx := roof.position.x + roof.size.x * (k + 0.5) / 3.0
+				ci.draw_circle(Vector2(hx, roof.end.y - short * 0.08), short * 0.06, Color(0.66, 0.3, 0.22) * tint)
+		&"sausage_kitchen":
+			# A white kitchen: a meat grinder (round hopper), a mixing bowl and a stuffer
+			# with a coil of sausage on the table.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.93, 0.94, 0.95) * tint)
+			var bench := Rect2(body.position + body.size * Vector2(0.1, 0.56), body.size * Vector2(0.8, 0.3))
+			ci.draw_rect(bench, Color(0.74, 0.77, 0.8) * tint)
+			ci.draw_rect(bench, dark, false, 1.0)
+			var grinder := body.position + body.size * Vector2(0.28, 0.32)
+			ci.draw_circle(grinder, short * 0.15, dark)
+			ci.draw_circle(grinder, short * 0.12, Color(0.7, 0.72, 0.76) * tint)
+			ci.draw_circle(grinder, short * 0.06, Color(0.86, 0.5, 0.48) * tint)
+			var bowl := body.position + body.size * Vector2(0.7, 0.32)
+			ci.draw_circle(bowl, short * 0.14, dark)
+			ci.draw_circle(bowl, short * 0.11, Color(0.82, 0.84, 0.86) * tint)
+			ci.draw_circle(bowl, short * 0.07, Color(0.8, 0.46, 0.4) * tint)
+			for k in 4:
+				var lc := bench.position + Vector2(bench.size.x * (k + 0.5) / 4.0, bench.size.y * 0.5)
+				ci.draw_circle(lc, short * 0.055, Color(0.72, 0.36, 0.26) * tint)
+				if k > 0:
+					ci.draw_line(lc - Vector2(bench.size.x / 4.0 - short * 0.055, 0), lc - Vector2(short * 0.055, 0), dark, 1.0)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

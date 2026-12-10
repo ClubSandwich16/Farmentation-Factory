@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"smokehouse"
+display_name = "Smokehouse"
+price = 300
+size = Vector2i(2, 2)
+color = Color(0.5, 0.36, 0.28, 1)
+category = &"meat"
+look = &"smokehouse"
+crafting_categories = Array[StringName]([&"smoking"])
+crafting_speed = 1.0

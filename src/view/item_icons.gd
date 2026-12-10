@@ -7,7 +7,7 @@ extends RefCounted
 ## Every icon shape ItemIcons can draw.
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
-	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone"]
+	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -247,6 +247,60 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 			ci.draw_line(a, b, color, line * 2.6)
 			for k in knuckles:
 				ci.draw_circle(k, r * 0.19, color)
+		&"coil":
+			# Casings: a loose coil of cleaned gut, three loops.
+			for k in 3:
+				var c := at + Vector2((k - 1) * r * 0.34, (k - 1) * r * 0.12)
+				_ellipse(ci, c, Vector2(r * 0.46, r * 0.62), OUTLINE, line)
+				_ellipse(ci, c, Vector2(r * 0.46, r * 0.62), color, 0.0)
+				_ellipse(ci, c, Vector2(r * 0.24, r * 0.38), dark, 0.0)
+				_ellipse(ci, c + Vector2(-r * 0.02, 0), Vector2(r * 0.2, r * 0.34), light.darkened(0.25), 0.0)
+		&"ham":
+			# A smoked ham: a pear-shaped joint with a white shank bone and a netted rind.
+			var bone_end := at + Vector2(r * 0.62, -r * 0.62)
+			ci.draw_line(at, bone_end, OUTLINE, line * 3.6)
+			ci.draw_line(at, bone_end, Color(0.97, 0.95, 0.88), line * 2.2)
+			ci.draw_circle(bone_end, r * 0.13, Color(0.97, 0.95, 0.88))
+			_ellipse_rot(ci, at + Vector2(-r * 0.16, r * 0.16), Vector2(r * 0.78, r * 0.56), -PI / 4.0, OUTLINE)
+			_ellipse_rot(ci, at + Vector2(-r * 0.16, r * 0.16), Vector2(r * 0.71, r * 0.49), -PI / 4.0, color)
+			_ellipse_rot(ci, at + Vector2(-r * 0.3, r * 0.3), Vector2(r * 0.34, r * 0.22), -PI / 4.0, Color(0.92, 0.6, 0.56))
+			for k in 2:
+				var o := at + Vector2(-r * 0.05, r * 0.05) + Vector2(k * r * 0.2, k * r * 0.2) - Vector2(r * 0.1, r * 0.1)
+				ci.draw_line(o + Vector2(-r * 0.2, r * 0.2), o + Vector2(r * 0.2, -r * 0.2), dark, line * 0.7)
+		&"bacon":
+			# Two wavy rashers: lean red with stripes of white fat.
+			for k in 2:
+				var y0 := (k - 0.5) * r * 0.8
+				var top := PackedVector2Array()
+				var bottom := PackedVector2Array()
+				for i in 9:
+					var x := -r * 0.9 + i * r * 0.225
+					var wave := sin(i * 1.4 + k) * r * 0.1
+					top.append(at + Vector2(x, y0 - r * 0.26 + wave))
+					bottom.append(at + Vector2(x, y0 + r * 0.26 + wave))
+				var strip := top.duplicate()
+				var back := bottom.duplicate()
+				back.reverse()
+				strip.append_array(back)
+				ci.draw_colored_polygon(strip, color)
+				var rim := strip.duplicate()
+				rim.append(strip[0])
+				ci.draw_polyline(rim, OUTLINE, line)
+				var mid := PackedVector2Array()
+				for i in 9:
+					mid.append((top[i] + bottom[i]) * 0.5)
+				ci.draw_polyline(mid, Color(0.98, 0.92, 0.86), line * 1.4)
+		&"sausage":
+			# A string of three sausage links tied together.
+			var prev := Vector2.INF
+			for k in 3:
+				var c := at + Vector2((k - 1) * r * 0.62, (r * 0.18 if k == 1 else -r * 0.06))
+				_ellipse(ci, c, Vector2(r * 0.27, r * 0.2), OUTLINE, line)
+				_ellipse(ci, c, Vector2(r * 0.27, r * 0.2), color, 0.0)
+				ci.draw_circle(c + Vector2(-r * 0.08, -r * 0.06), r * 0.06, light)
+				if prev != Vector2.INF:
+					ci.draw_line(prev + Vector2(r * 0.27, 0), c - Vector2(r * 0.27, 0), dark, line)
+				prev = c
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)

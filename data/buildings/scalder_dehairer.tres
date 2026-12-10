@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"scalder_dehairer"
+display_name = "Scalder-dehairer"
+price = 350
+size = Vector2i(3, 3)
+color = Color(0.8, 0.84, 0.86, 1)
+category = &"meat"
+look = &"scalder_dehairer"
+crafting_categories = Array[StringName]([&"scalding"])
+crafting_speed = 1.0
+fluid_ports = true
+back_output = true

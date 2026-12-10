@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/pork.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/research/beef_line.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/buildings/scalder_dehairer.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/buildings/smokehouse.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/buildings/sausage_kitchen.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/recipes/stun_hog.tres" id="y0"]
+[ext_resource type="Resource" path="res://data/recipes/scald_dehair.tres" id="y1"]
+[ext_resource type="Resource" path="res://data/recipes/eviscerate_hog.tres" id="y2"]
+[ext_resource type="Resource" path="res://data/recipes/chill_hog.tres" id="y3"]
+[ext_resource type="Resource" path="res://data/recipes/cut_hog.tres" id="y4"]
+[ext_resource type="Resource" path="res://data/recipes/smoke_ham.tres" id="y5"]
+[ext_resource type="Resource" path="res://data/recipes/smoke_bacon.tres" id="y6"]
+[ext_resource type="Resource" path="res://data/recipes/make_sausage.tres" id="y7"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("x1")
+amount = 20
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("x2")
+amount = 40
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_ia")
+item = ExtResource("x3")
+amount = 20
+
+[resource]
+script = ExtResource("1_rd")
+id = &"pork_line"
+display_name = "Pork line"
+description = "Hogs go down the meat line too. The stun box, evisceration table, chill cooler and fabrication room each learn a hog recipe (click one to switch it). New: a Scalder-dehairer (hot water by pipe, hair out the back), a Smokehouse that cures and smokes pork into hams or bacon over wood, and a Sausage kitchen that grinds pork with fat trim and stuffs it into casings."
+prerequisites = Array[Resource]([ExtResource("x4")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+points = 120
+time = 75.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("y0"), ExtResource("y1"), ExtResource("y2"), ExtResource("y3"), ExtResource("y4"), ExtResource("y5"), ExtResource("y6"), ExtResource("y7")])
