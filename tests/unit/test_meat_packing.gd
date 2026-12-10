@@ -96,6 +96,7 @@ func test_livestock_research_unlocks_the_packing_plant():
 	assert_true(r.unlocks_buildings.has(data.building(&"packing_plant")))
 	for id in [&"steer_ddgs", &"steer_corn", &"broilers_corn", &"pack_hog", &"pack_steer", &"pack_broilers"]:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
-	for id in [&"cattle_barn", &"pig_barn", &"chicken_coop", &"manure_spreader", &"packing_plant"]:
+	for id in [&"cattle_barn", &"pig_barn", &"chicken_coop", &"manure_spreader"]:
 		assert_eq(data.building(id).category, &"animals", "%s is on the Animals tab" % id)
+	assert_eq(data.building(&"packing_plant").category, &"meat", "the packing plant is on the Meat tab")
 	assert_eq(data.problems(), PackedStringArray())

@@ -117,10 +117,10 @@ func test_beef_line_research_unlocks_the_stations():
 	assert_true(r.prerequisites.has(data.research_def(&"livestock")))
 	for id: StringName in STATIONS:
 		assert_true(r.unlocks_buildings.has(data.building(id)), id)
-		assert_eq(data.building(id).category, &"animals", "%s is on the Animals tab" % id)
+		assert_eq(data.building(id).category, &"meat", "%s is on the Meat tab" % id)
 	for id: StringName in RECIPES:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
-	assert_lte(data.buildings_in(&"animals").size(), 10, "the Animals tab still fits keys 1–0")
+	assert_lte(data.buildings_in(&"meat").size(), 10, "the Meat tab still fits keys 1–0")
 	assert_gt(data.fluid(&"blood").value, 0.0, "the liquids buyer takes blood")
 	assert_eq(data.problems(), PackedStringArray())
 
