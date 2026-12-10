@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-10
+
+- **Pork line** (M12), a new research after Beef line (20 pork + 40 planks + 20 bricks, or 120 RP).
+  The beef stations learn a hog recipe each (click one to switch it), and three new buildings join:
+  | Step | Station | In → out | Time |
+  | --- | --- | --- | --- |
+  | Stun and bleed | Stun and bleed station | 1 market hog → 1 bled hog + 4 **blood** (pipe, front) | 4 s |
+  | Scald and dehair | **Scalder-dehairer** (new, 3×3, $350) | 1 bled hog + 10 **water** (pipe, back) → 1 dehaired hog + 2 **hog hair** (back) | 6 s |
+  | Eviscerate | Evisceration table | 1 dehaired hog → 1 warm hog carcass + 1 **casings** + 1 offal (back) | 6 s |
+  | Chill | Chill cooler | 1 warm hog carcass → 1 chilled hog carcass | 20 s |
+  | Cut | Fabrication room | 1 chilled hog carcass → 4 pork + 1 fat trim + 1 bone (back) | 8 s |
+  | Smoke | **Smokehouse** (new, 2×2, $300) | 4 pork + 1 log → 3 **smoked ham** (30 s), or 3 pork + 1 log → 4 **bacon** (24 s) | |
+  | Sausage | **Sausage kitchen** (new, 2×2, $300) | 2 pork + 1 fat trim + 1 casings → 5 **sausage** | 8 s |
+  A hog is worth about $58 down the line against $24 from the packing plant; smoking and sausage add
+  about half again.
+- New **Meat** tab in the build menu (after Animals): the packing plant and every meat station
+  moved there, so the Animals tab keeps barns, coop and spreader. Menu tabs are a little narrower to fit.
+- New items: bled hog, dehaired hog, warm and chilled hog carcass, hog hair ($1), casings ($2),
+  smoked ham ($26), bacon ($13), sausage ($8). New icons for casings, ham, bacon and sausage, and a
+  drawing for each new building.
+- *Know-how* now needs 30 technologies.
+- 515 tests.
+
 ## 2026-12-09
 
 - **Beef line** (M12), a new research after Livestock (20 beef + 60 planks + 30 bricks, or 150 RP).

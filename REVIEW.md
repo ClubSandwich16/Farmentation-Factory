@@ -1,64 +1,70 @@
-# Night of 2026-12-09: the beef line
+# Night of 2026-12-10: the pork line
 
 No new comments from you on the design doc. Tonight I did the next open line in the roadmap,
-**"Beef line: stun and bleed, hide puller, eviscerator, chill cooler (slow), fabrication; hides and
-offal off"**. It's ticked in the roadmap.
+**"Pork line: scald and dehair, smokehouse and sausage further processing"**. It's ticked in the roadmap.
 
 (Skipped, as before: *Tune air freight* waits for your "later", *Bad inputs* and *Transport tiers*
 wait for your pick from the options in the doc, and GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Beef line research** (after Livestock; 20 beef + 60 planks + 30 bricks, or 150 RP). It unlocks
-  five stations on the **Animals** tab, keys 6 to 0:
+- **Pork line research** (after Beef line; 20 pork + 40 planks + 20 bricks, or 120 RP).
+- **The beef stations do hogs too.** Rather than five more look-alike buildings, the stun box,
+  evisceration table, chill cooler and fabrication room each get a hog recipe. Click a station and
+  pick it under *Recipe*. A fresh station still starts on beef.
+- **Three new buildings:**
 
   | Station | In | Out the front | Out the back | Time |
   | --- | --- | --- | --- | --- |
-  | Stun and bleed station (2×2) | fed steer | bled carcass, and 10 blood by **pipe** | — | 6 s |
-  | Hide puller (2×2) | bled carcass | skinned carcass | cattle hide | 6 s |
-  | Evisceration table (2×2) | skinned carcass | warm beef sides | 3 offal | 8 s |
-  | Chill cooler (3×3) | warm beef sides | chilled beef sides | — | **30 s** |
-  | Fabrication room (3×3) | chilled beef sides | 8 beef | 2 fat trim + 2 bone | 10 s |
+  | Scalder-dehairer (3×3) | bled hog, and 10 **water by pipe** at the back | dehaired hog | 2 hog hair | 6 s |
+  | Smokehouse (2×2) | 4 pork + 1 log (hams) or 3 pork + 1 log (bacon) | 3 smoked ham, or 4 bacon | — | 30 s / 24 s |
+  | Sausage kitchen (2×2) | 2 pork + 1 fat trim + 1 casings | 5 sausage | — | 8 s |
 
-- The **cooler is the bottleneck on purpose** ("slow" in the roadmap; the real chill is 24 hours).
-  One stun box keeps about five coolers busy, so the ratio puzzle is: split the warm-sides belt
-  over several coolers.
-- One steer through the line is worth about **$142** (8 beef, hide, offal, fat, bone, blood)
-  against **$90** from the packing plant. The packing plant stays as the quick, early route.
-- **Blood** sells at the Liquids buyer for now ($0.20 a unit). If the stun box's front pipe goes
-  nowhere, it stops with "Blood can't get out", like any machine with a fluid product.
-- Fix: the **Bright ideas** achievement ("research your first technology") had been asking for
-  27 technologies since the refinery nights: each time we added research, its count was raised by
-  mistake along with *Know-how*. It unlocks on the first technology again.
+- **The whole hog route:** stun and bleed (4 s, 4 blood) → scald and dehair (6 s) → eviscerate
+  (6 s; casings and offal out the back) → chill (20 s) → cut (8 s; 4 pork, fat trim and bone).
+  About **$58** a hog against $24 from the packing plant. The cooler is again the slow step: three or
+  four coolers keep one hog line busy (the scalder and the evisceration table set the pace at 6 s).
+- **The co-products feed each other:** the casings from hog evisceration and the fat trim from
+  either line go into sausage. The logs you gather go into the smokehouse.
+- **New Meat tab** (after Animals in the build menu): the packing plant and all the meat stations
+  moved there. The Animals tab now holds only barns, coop and spreader, and the Meat tab has 9 of
+  its 10 slots in use. The tab buttons are a little narrower so 13 tabs fit.
 
 ## How to try it
 
-On a save with Livestock (F9 / Cmd+O), press **T** and research **Beef line**, then **Tab** to **Animals**.
+On a save with Beef line (F9 / Cmd+O), press **T** and research **Pork line**, then **Tab** to **Meat**.
 
-1. A **Cattle barn** set to *Finish a steer…* puts steers on a belt at its front.
-2. Lay the stations in a row, all facing the same way (R before placing). Between each pair put a
-   one-tile **belt** then a **Chute** pointing into the next station.
-3. On the stun box's front edge, next to its belt, put a **pipe** to a **Liquids buyer** (Fluids tab)
-   for the blood.
-4. Belts on the **back** edge of the hide puller, evisceration table and fabrication room carry
-   hides, offal, fat trim and bone off to a **Market stall**. Without them those stations fill up
-   and stop.
-5. Click a station to watch it work; **L** shows beef per minute, and **B** (search "Beef") shows
-   both routes from steer to beef.
+1. A **Pig barn** puts market hogs on a belt at its front.
+2. Lay the line facing one way (R before placing): Stun and bleed station → **Scalder-dehairer** →
+   Evisceration table → Chill cooler → Fabrication room. Between each pair: a belt, then a **Chute**
+   pointing into the next station.
+3. **Click the stun box, evisceration table, cooler and fabrication room** and pick the hog recipe
+   (*Stun and bleed a hog*, *Eviscerate a hog*, *Chill a hog carcass*, *Cut a hog into pork*).
+4. Pipes: blood from the stun box's front to a **Liquids buyer**; **water** from a water pump or tank
+   to the scalder's back edge.
+5. Back-edge belts on the scalder (hair), evisceration table (casings, offal) and fabrication room
+   (fat trim, bone). Send casings and fat trim to a **Sausage kitchen** with some pork.
+6. Feed pork and logs to a **Smokehouse**; click it to choose hams or bacon.
 
-Look for: hanging carcass icons on the belts, darker with the hide on, pink when skinned; red sides
-turning pale after the cooler; a brown hide and a white bone on the back belts.
+Look for: a pale hog floating in the steaming scald tub, the paddle drum beside it; the smokehouse
+chimney smoking; new icons for ham (with its bone), wavy bacon rashers, linked sausages and a coil of
+casings. **B** (search "Sausage" or "Ham") shows the whole route.
 
 ## Your calls
 
-- **Cooler speed.** 30 s per side with one side at a time. Would you rather it hold a batch
-  (say 4 sides for 2 minutes)? That looks more like a cold room, but the line then waits for four.
-- **Hides, offal, fat and bone just sell for now.** Rendering (next on the list after pork and
-  poultry) will turn fat, bone and offal into tallow and meat and bone meal, and blood into blood meal.
-  Should hides go somewhere special, like a tannery order in a town?
-- **No water or power yet.** Real plants wash and acid-spray carcasses. I could add a wash-water
-  pipe on the evisceration table if you want more plumbing.
-- Prices and times are first guesses.
+- **Shared stations or separate ones?** I reused the beef stations with a click-to-switch recipe.
+  Real plants run separate lines, and a busy player might prefer a station that takes whatever animal
+  arrives. Options: keep it (simple), make the stations pick the recipe from what the chute brings,
+  or give hogs their own stations.
+- **Scald water is cold water.** The scalder takes plain water. It could take steam from a boiler
+  instead (more plumbing, more realistic).
+- **No salt or cure yet.** Real hams and bacon are brined (salt, sugar, nitrite) before smoking. A
+  salt item would need a source (a salt contract or a mine). Logs stand in for the smoke wood.
+- **The Meat tab will fill up.** Poultry is next and needs about four stations (scald and pick,
+  eviscerate, chill, cut-up); with 9 of 10 slots used, poultry may reuse stations like the hogs did,
+  or get its own tab.
+- Prices and times are first guesses. Nothing buys ham, bacon or sausage except the market stall yet;
+  a town order for them would make a good contract.
 
 ## Still open
 
