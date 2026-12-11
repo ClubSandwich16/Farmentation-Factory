@@ -75,7 +75,7 @@ id = &"know_how"
 title = "Know-how"
 description = "Research every technology."
 goal = &"research"
-amount = 30
+amount = 31
 
 [sub_resource type="Resource" id="Ach_9"]
 script = ExtResource("1_ach")

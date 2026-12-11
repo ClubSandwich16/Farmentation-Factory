@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_def.gd" id="1_item"]
+
+[resource]
+script = ExtResource("1_item")
+id = &"chilled_broilers"
+display_name = "Chilled broiler carcasses"
+value = 18
+stack_size = 10
+color = Color(0.9, 0.86, 0.86, 1)
+icon = &"plucked"

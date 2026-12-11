@@ -148,7 +148,8 @@ func test_beef_stays_the_default_on_shared_stations():
 			[&"chill_cooler", &"chill_sides"], [&"fabrication_room", &"fabricate_beef"]]:
 		var options := data.recipes_for(data.building(pair[0]))
 		assert_eq(options[0].id, pair[1], "%s starts on beef" % pair[0])
-		assert_eq(options.size(), 2, "%s has a beef and a hog recipe" % pair[0])
+		assert_gte(options.size(), 2, "%s has a beef and a hog recipe" % pair[0])
+		assert_eq(options[1].id.ends_with("hog"), true, "%s: hog recipe second" % pair[0])
 
 
 func test_the_line_and_further_processing_pay():

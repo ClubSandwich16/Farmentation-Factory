@@ -503,6 +503,31 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_circle(lc, short * 0.055, Color(0.72, 0.36, 0.26) * tint)
 				if k > 0:
 					ci.draw_line(lc - Vector2(bench.size.x / 4.0 - short * 0.055, 0), lc - Vector2(short * 0.055, 0), dark, 1.0)
+		&"immersion_chiller":
+			# A long steel trough of ice water with an auger turning birds through it,
+			# ice chips floating and the drive motor at the outlet end.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.84, 0.87, 0.9) * tint)
+			var trough := body.grow(-short * 0.13)
+			ci.draw_rect(trough, Color(0.6, 0.64, 0.68) * tint)
+			ci.draw_rect(trough.grow(-short * 0.03), Color(0.62, 0.82, 0.94) * tint)
+			ci.draw_rect(trough, dark, false, 1.5)
+			var long_x := trough.size.x >= trough.size.y
+			var length := trough.size.x if long_x else trough.size.y
+			var turns := 7
+			for k in turns:
+				var f := (k + 0.5) / turns
+				var mid := trough.position + (Vector2(trough.size.x * f, trough.size.y * 0.5) if long_x else Vector2(trough.size.x * 0.5, trough.size.y * f))
+				var half := (Vector2(0, trough.size.y * 0.36) if long_x else Vector2(trough.size.x * 0.36, 0))
+				var lean := (Vector2(length / turns * 0.3, 0) if long_x else Vector2(0, length / turns * 0.3))
+				ci.draw_line(mid - half - lean, mid + half + lean, Color(0.38, 0.42, 0.46) * tint, 2.0)
+				if k % 2 == 1:
+					ci.draw_circle(mid + lean * 0.6, short * 0.06, Color(0.98, 0.86, 0.78) * tint)
+			for k in 5:
+				var ice := trough.position + trough.size * Vector2(fmod(k * 0.37 + 0.12, 0.9) + 0.05, fmod(k * 0.53 + 0.2, 0.8) + 0.1)
+				ci.draw_rect(Rect2(ice - Vector2.ONE * short * 0.025, Vector2.ONE * short * 0.05), Color(1, 1, 1, 0.85) * tint)
+			var motor := trough.end - Vector2.ONE * short * 0.1
+			ci.draw_circle(motor, short * 0.09, dark)
+			ci.draw_circle(motor, short * 0.065, Color(0.3, 0.5, 0.72) * tint)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

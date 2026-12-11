@@ -7,7 +7,8 @@ extends RefCounted
 ## Every icon shape ItemIcons can draw.
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
-	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage"]
+	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
+	&"plucked", &"feather", &"wing", &"fillet"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -301,6 +302,77 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				if prev != Vector2.INF:
 					ci.draw_line(prev + Vector2(r * 0.27, 0), c - Vector2(r * 0.27, 0), dark, line)
 				prev = c
+		&"plucked":
+			# A dressed bird, breast up: a round body, two drumsticks pointing out and
+			# the folded wing tips at the sides.
+			for s in [-1.0, 1.0]:
+				var knee := at + Vector2(s * r * 0.36, r * 0.62)
+				ci.draw_line(at + Vector2(s * r * 0.2, r * 0.25), knee, OUTLINE, line * 4.4)
+				ci.draw_line(at + Vector2(s * r * 0.2, r * 0.25), knee, color.darkened(0.08), line * 3.0)
+				ci.draw_circle(knee + Vector2(s * r * 0.06, r * 0.1), r * 0.1, Color(0.98, 0.96, 0.9))
+				_ellipse(ci, at + Vector2(s * r * 0.62, -r * 0.08), Vector2(r * 0.18, r * 0.3), OUTLINE, line)
+				_ellipse(ci, at + Vector2(s * r * 0.62, -r * 0.08), Vector2(r * 0.18, r * 0.3), dark, 0.0)
+			_ellipse(ci, at + Vector2(0, -r * 0.08), Vector2(r * 0.6, r * 0.5), OUTLINE, line)
+			_ellipse(ci, at + Vector2(0, -r * 0.08), Vector2(r * 0.6, r * 0.5), color, 0.0)
+			ci.draw_line(at + Vector2(0, -r * 0.5), at + Vector2(0, r * 0.3), dark, line * 0.8)
+			_ellipse(ci, at + Vector2(-r * 0.24, -r * 0.24), Vector2(r * 0.14, r * 0.1), light, 0.0)
+		&"feather":
+			# A single feather: a curved quill with soft vanes on both sides.
+			var base := at + Vector2(-r * 0.6, r * 0.75)
+			var tip := at + Vector2(r * 0.55, -r * 0.8)
+			var axis := (tip - base).normalized()
+			var across := axis.orthogonal()
+			var vane := PackedVector2Array()
+			for i in 9:
+				var t := i / 8.0
+				vane.append(base.lerp(tip, 0.18 + t * 0.82) + across * r * 0.34 * sin(PI * (0.15 + t * 0.85)))
+			for i in range(8, -1, -1):
+				var t := i / 8.0
+				vane.append(base.lerp(tip, 0.18 + t * 0.82) - across * r * 0.3 * sin(PI * (0.15 + t * 0.85)))
+			var rim := vane.duplicate()
+			rim.append(vane[0])
+			ci.draw_colored_polygon(vane, color)
+			ci.draw_polyline(rim, OUTLINE, line)
+			ci.draw_line(base, tip, dark, line * 1.2)
+			for k in 3:
+				var o := base.lerp(tip, 0.4 + k * 0.17)
+				ci.draw_line(o, o + (across - axis) * r * 0.22, dark, line * 0.6)
+		&"wing":
+			# A chicken wing bent at its joints: plump drumette, flat and pointed tip.
+			var root := at + Vector2(-r * 0.55, r * 0.5)
+			var elbow := at + Vector2(r * 0.05, -r * 0.05)
+			var wrist := at + Vector2(r * 0.7, -r * 0.2)
+			var tip := at + Vector2(r * 0.45, -r * 0.8)
+			for pass_ in 2:
+				var c := OUTLINE if pass_ == 0 else color
+				var g := line * 1.8 if pass_ == 0 else 0.0
+				ci.draw_line(root, elbow, c, r * 0.62 + g)
+				ci.draw_circle(root, r * 0.31 + g * 0.5, c)
+				ci.draw_circle(elbow, r * 0.27 + g * 0.5, c)
+				ci.draw_line(elbow, wrist, c, r * 0.4 + g)
+				ci.draw_circle(wrist, r * 0.2 + g * 0.5, c)
+				ci.draw_line(wrist, tip, c, r * 0.2 + g)
+				ci.draw_circle(tip, r * 0.1 + g * 0.5, c)
+			ci.draw_circle(root + Vector2(r * 0.05, -r * 0.1), r * 0.12, light)
+			ci.draw_line(elbow + Vector2(r * 0.05, r * 0.02), wrist - Vector2(r * 0.1, 0), dark, line * 0.6)
+		&"fillet":
+			# A boneless breast fillet: a teardrop of pale meat with a seam down it.
+			var pts := PackedVector2Array()
+			for i in 24:
+				var a := TAU * i / 24.0
+				var bulge := 1.0 + 0.35 * cos(a)
+				pts.append(at + Vector2(cos(a) * r * 0.82, sin(a) * r * 0.5 * bulge).rotated(-0.35))
+			var outer := PackedVector2Array()
+			for v in pts:
+				outer.append(at + (v - at) * 1.1)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(pts, color)
+			var seam := PackedVector2Array()
+			for i in 6:
+				var x := -r * 0.55 + i * r * 0.22
+				seam.append(at + Vector2(x, sin(i * 0.9) * r * 0.06).rotated(-0.35))
+			ci.draw_polyline(seam, dark, line * 0.8)
+			ci.draw_circle(at + Vector2(r * 0.3, -r * 0.25).rotated(-0.35), r * 0.12, light)
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)

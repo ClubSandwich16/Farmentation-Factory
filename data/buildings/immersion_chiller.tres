@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"immersion_chiller"
+display_name = "Immersion chiller"
+price = 350
+size = Vector2i(2, 3)
+color = Color(0.72, 0.84, 0.92, 1)
+category = &"meat"
+look = &"immersion_chiller"
+crafting_categories = Array[StringName]([&"immersion_chilling"])
+crafting_speed = 1.0
+fluid_ports = true
