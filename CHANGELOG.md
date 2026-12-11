@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-11
+
+- **Poultry line** (M12), a new research after Pork line (40 chicken + 40 planks + 20 bricks, or 100 RP).
+  The stun box, scalder-dehairer, evisceration table and fabrication room each learn a broiler recipe
+  (click a station to switch it), and one new building joins:
+  | Step | Station | In → out | Time |
+  | --- | --- | --- | --- |
+  | Stun and bleed | Stun and bleed station | 1 crate of broilers → 1 bled broilers + 2 **blood** (pipe, front) | 3 s |
+  | Scald and pick | Scalder-dehairer | 1 bled broilers + 6 **water** (pipe, back) → 1 picked broilers + 2 **feathers** (back) | 4 s |
+  | Eviscerate | Evisceration table | 1 picked broilers → 1 warm broiler carcasses + 1 **giblets** + 1 offal (back) | 4 s |
+  | Chill | **Immersion chiller** (new, 2×3, $350) | 1 warm broiler carcasses + 5 **water** (pipe, back) → 1 chilled broiler carcasses | 10 s |
+  | Cut up | Fabrication room | 1 chilled broiler carcasses → 2 **chicken breast** (front) + 2 **chicken legs** + 2 **chicken wings** + 1 **chicken frames** (back) | 6 s |
+  | Franks | Sausage kitchen | 4 chicken frames + 1 casings → 4 **chicken franks** | 6 s |
+  A crate is worth about $25 down the line against $18 from the packing plant; franks turn $6 of
+  frames and casings into $16.
+- New items: bled broilers, picked broilers, warm and chilled broiler carcasses, feathers ($1),
+  giblets ($2), chicken breast ($4), chicken legs ($3), chicken wings ($2), chicken frames ($1),
+  chicken franks ($4). New icons for a dressed bird, a feather, a wing and a breast fillet, and a
+  drawing for the immersion chiller (an ice-water trough with an auger turning birds through it).
+- The Meat tab is now full (10 buildings, keys 1–0).
+- *Know-how* now needs 31 technologies.
+- 523 tests.
+
 ## 2026-12-10
 
 - **Pork line** (M12), a new research after Beef line (20 pork + 40 planks + 20 bricks, or 120 RP).
