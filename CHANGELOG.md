@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-12
+
+- **Rendering** (M12), a new research after Beef line (40 offal + 40 planks + 30 bricks, or 120 RP), and
+  a new **Rendering** tab after Meat. Four buildings turn the meat line's leftovers into products, all
+  with steam piped in:
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Rendering cooker** | 3×3, $500 | 4 offal + 6 steam (back) → 2 **greaves** (front belt) + 4 **tallow** (front pipe); or 2 fat trim + 2 bone + 6 steam → 2 greaves + 8 tallow (click to pick) | 10 s |
+  | **Crackling press** | 2×2, $300 | 2 greaves → 2 **meat and bone meal** + 3 tallow (front pipe) | 4 s |
+  | **Blood dryer** | 2×3, $400 | 20 blood (back) + 6 steam (right side) → 2 **blood meal** | 6 s |
+  | **Feather hydrolyzer** | 2×2, $350 | 6 feathers + 6 steam (back) → 3 **feather meal** (10 s); or 6 hog hair → 3 feather meal (12 s) | |
+  Four offal ($8) become about $13 of meal and tallow, 20 blood ($4) becomes $10 of blood meal, and six
+  feathers ($6) become $12 of feather meal.
+- New fluid **tallow** ($0.40 a unit at the Liquids buyer). New items greaves ($3), meat and bone meal
+  ($5), blood meal ($5), feather meal ($4). A drawing for each building: a steam-jacketed cooker drum
+  with its tallow pan, a screw press and hammer mill, a ring dryer, a bolted pressure vessel.
+- Menu tab buttons are a little narrower so the 14 tabs fit.
+- *Know-how* now needs 32 technologies.
+- 533 tests.
+
 ## 2026-12-11
 
 - **Poultry line** (M12), a new research after Pork line (40 chicken + 40 planks + 20 bricks, or 100 RP).
