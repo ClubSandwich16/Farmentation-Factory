@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ResearchDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/research_def.gd" id="1_rd"]
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="2_ia"]
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="90_bd"]
+[ext_resource type="Script" path="res://src/sim/recipe_def.gd" id="91_rd"]
+[ext_resource type="Resource" path="res://data/items/offal.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/plank.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/brick.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/research/beef_line.tres" id="x4"]
+[ext_resource type="Resource" path="res://data/buildings/rendering_cooker.tres" id="b0"]
+[ext_resource type="Resource" path="res://data/buildings/crackling_press.tres" id="b1"]
+[ext_resource type="Resource" path="res://data/buildings/blood_dryer.tres" id="b2"]
+[ext_resource type="Resource" path="res://data/buildings/feather_hydrolyzer.tres" id="b3"]
+[ext_resource type="Resource" path="res://data/recipes/cook_offal.tres" id="y0"]
+[ext_resource type="Resource" path="res://data/recipes/cook_fat_and_bone.tres" id="y1"]
+[ext_resource type="Resource" path="res://data/recipes/press_greaves.tres" id="y2"]
+[ext_resource type="Resource" path="res://data/recipes/dry_blood.tres" id="y3"]
+[ext_resource type="Resource" path="res://data/recipes/hydrolyze_feathers.tres" id="y4"]
+[ext_resource type="Resource" path="res://data/recipes/hydrolyze_hog_hair.tres" id="y5"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("2_ia")
+item = ExtResource("x1")
+amount = 40
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("2_ia")
+item = ExtResource("x2")
+amount = 40
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("2_ia")
+item = ExtResource("x3")
+amount = 30
+
+[resource]
+script = ExtResource("1_rd")
+id = &"rendering"
+display_name = "Rendering"
+description = "Nothing from the meat line goes to waste. A Rendering cooker cooks offal, or fat trim and bone, with steam into greaves and tallow; a Crackling press squeezes out the last tallow and grinds the cracklings into meat and bone meal. A Blood dryer turns piped blood into blood meal, and a Feather hydrolyzer pressure-cooks feathers or hog hair into feather meal. Tallow sells at the Liquids buyer."
+prerequisites = Array[Resource]([ExtResource("x4")])
+cost = Array[ExtResource("2_ia")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+points = 120
+time = 75.0
+unlocks_buildings = Array[ExtResource("90_bd")]([ExtResource("b0"), ExtResource("b1"), ExtResource("b2"), ExtResource("b3")])
+unlocks_recipes = Array[ExtResource("91_rd")]([ExtResource("y0"), ExtResource("y1"), ExtResource("y2"), ExtResource("y3"), ExtResource("y4"), ExtResource("y5")])

@@ -51,7 +51,7 @@ func setup(data: GameData) -> void:
 	tabs.add_theme_constant_override("separation", 4)
 	column.add_child(tabs)
 	for i in GameData.CATEGORIES.size():
-		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(104, 28))
+		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(98, 28))
 		t.add_theme_font_size_override("font_size", 13)
 		t.pressed.connect(set_tab.bind(i))
 		tabs.add_child(t)

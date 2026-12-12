@@ -528,6 +528,98 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var motor := trough.end - Vector2.ONE * short * 0.1
 			ci.draw_circle(motor, short * 0.09, dark)
 			ci.draw_circle(motor, short * 0.065, Color(0.3, 0.5, 0.72) * tint)
+		&"rendering_cooker":
+			# A batch cooker: a steam-jacketed drum lying along the building with an
+			# agitator shaft and paddles, a pressure gauge on top, and the drain pan
+			# below it where hot tallow runs off the greaves.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.78, 0.76, 0.72) * tint)
+			var drum := Rect2(body.position + body.size * Vector2(0.1, 0.14), body.size * Vector2(0.8, 0.46))
+			_box.bg_color = Color(0.62, 0.64, 0.66) * tint
+			_box.border_color = dark
+			ci.draw_style_box(_box, drum)
+			var jacket := drum.grow(-short * 0.05)
+			ci.draw_rect(jacket, Color(0.5, 0.52, 0.55) * tint)
+			for k in 4:
+				var x := drum.position.x + drum.size.x * (k + 1) / 5.0
+				ci.draw_line(Vector2(x, drum.position.y), Vector2(x, drum.end.y), dark, 2.0)
+			var mid_y := drum.get_center().y
+			ci.draw_line(Vector2(drum.position.x - short * 0.04, mid_y), Vector2(drum.end.x + short * 0.04, mid_y), Color(0.3, 0.3, 0.32) * tint, 3.0)
+			for k in 5:
+				var px := jacket.position.x + jacket.size.x * (k + 0.5) / 5.0
+				var tilt := short * (0.06 if k % 2 == 0 else -0.06)
+				ci.draw_line(Vector2(px - tilt, mid_y - jacket.size.y * 0.38), Vector2(px + tilt, mid_y + jacket.size.y * 0.38), Color(0.36, 0.37, 0.4) * tint, 2.0)
+			var gauge := Vector2(drum.end.x - short * 0.1, drum.position.y + short * 0.02)
+			ci.draw_circle(gauge, short * 0.06, dark)
+			ci.draw_circle(gauge, short * 0.045, Color.WHITE * tint)
+			ci.draw_line(gauge, gauge + Vector2(short * 0.03, -short * 0.02), Color(0.8, 0.1, 0.1) * tint, 1.2)
+			var pan := Rect2(body.position + body.size * Vector2(0.18, 0.68), body.size * Vector2(0.64, 0.18))
+			ci.draw_rect(pan, Color(0.55, 0.56, 0.58) * tint)
+			ci.draw_rect(pan.grow(-short * 0.025), Color(0.94, 0.84, 0.5) * tint)
+			for k in 4:
+				var g := pan.position + pan.size * Vector2(0.15 + k * 0.22, 0.5)
+				ci.draw_circle(g, short * 0.035, Color(0.56, 0.36, 0.2) * tint)
+			ci.draw_rect(pan, dark, false, 1.2)
+		&"crackling_press":
+			# A screw press squeezing greaves (barrel with a worm, tallow dripping into a
+			# tray) and a small hammer mill that grinds the cracklings into meal.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.74, 0.7, 0.64) * tint)
+			var barrel := Rect2(body.position + body.size * Vector2(0.1, 0.16), body.size * Vector2(0.62, 0.26))
+			ci.draw_rect(barrel, Color(0.66, 0.68, 0.7) * tint)
+			for k in 7:
+				var x := barrel.position.x + (k + 0.5) * barrel.size.x / 7.0
+				ci.draw_line(Vector2(x - short * 0.03, barrel.position.y), Vector2(x + short * 0.03, barrel.end.y), dark, 1.5)
+			ci.draw_rect(barrel, dark, false, 1.2)
+			var tray := Rect2(body.position + body.size * Vector2(0.12, 0.48), body.size * Vector2(0.56, 0.1))
+			ci.draw_rect(tray, Color(0.94, 0.84, 0.5) * tint)
+			for k in 3:
+				var drip := Vector2(barrel.position.x + barrel.size.x * (k + 1) / 4.0, barrel.end.y + short * 0.04)
+				ci.draw_circle(drip, short * 0.025, Color(0.94, 0.84, 0.5) * tint)
+			var mill := body.position + body.size * Vector2(0.8, 0.68)
+			ci.draw_circle(mill, short * 0.16, dark)
+			ci.draw_circle(mill, short * 0.13, Color(0.58, 0.44, 0.3) * tint)
+			for k in 4:
+				var d := Vector2.from_angle(k * TAU / 4.0 + 0.4) * short * 0.11
+				ci.draw_line(mill, mill + d, Color(0.32, 0.3, 0.3) * tint, 2.0)
+			var heap := body.position + body.size * Vector2(0.4, 0.78)
+			ci.draw_circle(heap, short * 0.12, Color(0.58, 0.44, 0.3) * tint)
+			ci.draw_circle(heap + Vector2(-short * 0.04, -short * 0.04), short * 0.04, Color(0.7, 0.56, 0.4) * tint)
+		&"blood_dryer":
+			# A ring dryer: a loop of hot-air duct carrying blood solids round, a
+			# cyclone that drops the dry meal out, and a coagulation tank.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.8, 0.78, 0.76) * tint)
+			var ring_c := body.position + body.size * Vector2(0.5, 0.38)
+			var ring_r := short * 0.3
+			ci.draw_arc(ring_c, ring_r, 0, TAU, 40, dark, short * 0.12)
+			ci.draw_arc(ring_c, ring_r, 0, TAU, 40, Color(0.7, 0.72, 0.75) * tint, short * 0.08)
+			for k in 6:
+				var a := k * TAU / 6.0 + 0.2
+				ci.draw_circle(ring_c + Vector2.from_angle(a) * ring_r, short * 0.025, Color(0.36, 0.12, 0.1) * tint)
+			var cyc := body.position + body.size * Vector2(0.5, 0.38)
+			ci.draw_circle(cyc, short * 0.11, Color(0.6, 0.62, 0.65) * tint)
+			ci.draw_arc(cyc, short * 0.11, 0, TAU, 20, dark, 1.5)
+			ci.draw_circle(cyc, short * 0.04, Color(0.36, 0.12, 0.1) * tint)
+			var tank := body.position + body.size * Vector2(0.5, 0.8)
+			ci.draw_circle(tank, short * 0.15, dark)
+			ci.draw_circle(tank, short * 0.12, Color(0.45, 0.04, 0.06) * tint)
+			ci.draw_circle(tank + Vector2(-short * 0.04, -short * 0.04), short * 0.03, Color(0.7, 0.2, 0.2) * tint)
+		&"feather_hydrolyzer":
+			# A round pressure vessel with a bolted lid, a safety valve letting off a
+			# wisp of steam, and a feather on the hatch.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.82, 0.84, 0.86) * tint)
+			ci.draw_circle(c, short * 0.36, dark)
+			ci.draw_circle(c, short * 0.33, Color(0.68, 0.7, 0.73) * tint)
+			ci.draw_arc(c, short * 0.27, 0, TAU, 32, Color(0.5, 0.52, 0.55) * tint, 2.0)
+			for k in 12:
+				ci.draw_circle(c + Vector2.from_angle(k * TAU / 12.0) * short * 0.3, short * 0.02, dark)
+			ci.draw_circle(c, short * 0.13, Color(0.86, 0.88, 0.9) * tint)
+			ci.draw_line(c + Vector2(-short * 0.08, short * 0.06), c + Vector2(short * 0.08, -short * 0.07), Color(0.96, 0.94, 0.88) * tint, short * 0.05)
+			ci.draw_line(c + Vector2(-short * 0.08, short * 0.06), c + Vector2(short * 0.08, -short * 0.07), dark, 1.0)
+			var valve := c + Vector2(short * 0.3, -short * 0.3)
+			ci.draw_circle(valve, short * 0.05, Color(0.85, 0.2, 0.15) * tint)
+			var wisp := PackedVector2Array()
+			for i in 5:
+				wisp.append(valve + Vector2(sin(i * 1.5) * short * 0.03, -short * 0.04 - i * short * 0.035))
+			ci.draw_polyline(wisp, Color(1, 1, 1, 0.75) * tint, 1.4)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
