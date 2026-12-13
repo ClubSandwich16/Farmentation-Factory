@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-13
+
+- **Dairy** (M12, first part), a new research after Livestock (60 corn + 40 planks + 30 bricks, or
+  100 RP), and a new **Dairy** tab after Rendering. Four buildings take the cattle barn's milk by pipe:
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Cream separator** | 2×2, $350 | 20 milk (back) → 16 **skim milk** (front pipe) + 4 **cream** (left-side pipe) | 4 s |
+  | **HTST pasteurizer** | 2×3, $400 | 20 milk (back) + 2 steam (right side) → 20 **pasteurized milk** (front pipe) | 3 s |
+  | **Cheese vat** | 3×3, $500 | 40 pasteurized milk (back) → 4 **cheese** (front belt) + 36 **whey** (front pipe) | 30 s |
+  | **Butter churn** | 2×2, $300 | 20 cream (back) → 5 **butter** (front belt) + 15 **buttermilk** (front pipe) | 12 s |
+  20 milk ($30) separates into $43 of skim and cream; 40 pasteurized milk ($88) becomes $119 of cheese
+  and whey; 20 cream ($120) becomes $148 of butter and buttermilk.
+- New fluids skim milk ($1.20), cream ($6), pasteurized milk ($2.20), whey ($0.20) and buttermilk
+  ($0.50), all sold at the Liquids buyer. New items cheese ($28, a new cheese-wheel icon) and butter
+  ($28). A drawing for each building: a disc-stack centrifuge, a plate heat exchanger with its holding
+  tube and diversion valve, a double-O vat with curd knives and a draining table, a churn drum.
+- Menu tab buttons are a little narrower again so the 15 tabs fit.
+- *Know-how* now needs 33 technologies.
+
 ## 2026-12-12
 
 - **Rendering** (M12), a new research after Beef line (40 offal + 40 planks + 30 bricks, or 120 RP), and

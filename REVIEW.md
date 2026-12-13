@@ -1,61 +1,59 @@
-# Night of 2026-12-12: rendering
+# Night of 2026-12-13: dairy, first part
 
-No new comments from you on the design doc. Tonight I did the next open line in the roadmap,
-**"Rendering: cooker and press to tallow and meat and bone meal; blood meal and feather meal"**.
-It's ticked in the roadmap.
+No new comments from you on the design doc. Tonight I started the next open line in the roadmap,
+**"Dairy: separator, HTST pasteurizer, cheese vat and whey, butter churn, UF and spray dryer"**.
+It was too big for one night, so I did the separator, pasteurizer, cheese vat and butter churn, ticked
+that part off, and added **"Dairy, part 2: UF and spray dryer (milk powder, whey protein)"** as a new
+unchecked line right under it.
 
 (Skipped, as before: *Tune air freight* waits for your "later", *Bad inputs* and *Transport tiers*
 wait for your pick from the options in the doc, and GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Rendering research** (after Beef line; 40 offal + 40 planks + 30 bricks, or 120 RP).
-- **A new Rendering tab** after Meat, since the Meat tab was full. I went with the separate tab I
-  suggested last night; the tab buttons are a little narrower so all 14 fit across 1600 px.
-- **Four buildings**, every one taking **steam** by pipe (from a Boiler):
-  1. **Rendering cooker** (3×3, $500, key 1). Steam at the back. Two recipes, click to switch:
-     *Cook offal* (4 offal → 2 greaves + 4 tallow) or *Cook fat trim and bone* (2 + 2 → 2 greaves
-     + 8 tallow). Greaves go on a belt at the front; tallow goes into a pipe at the front.
-  2. **Crackling press** (2×2, $300, key 2): 2 greaves → 2 **meat and bone meal** + 3 tallow.
-     The hammer mill is built in, so there's no separate "cracklings" item.
-  3. **Blood dryer** (2×3, $400, key 3): blood by pipe at the **back**, steam on the **right side**
-     → 2 **blood meal** per 20 blood. The stun box's blood finally has somewhere better to go than
-     the Liquids buyer.
-  4. **Feather hydrolyzer** (2×2, $350, key 4), steam at the back: 6 feathers → 3 **feather meal**,
-     or switch it to hog hair (6 → 3).
-- **Tallow** is a new fluid; it sells at the Liquids buyer ($0.40 a unit). The meals sell at a Market stall.
+- **Dairy research** (after Livestock; 60 corn + 40 planks + 30 bricks, or 100 RP).
+- **A new Dairy tab** after Rendering. Tab buttons are a little narrower again so all 15 fit across
+  1600 px.
+- **Four buildings**, all taking milk by pipe at the back:
+  1. **Cream separator** (2×2, $350, key 1): 20 milk → 16 **skim milk** out the **front** and 4
+     **cream** out the **left side**. Pure liquids, no belts.
+  2. **HTST pasteurizer** (2×3, $400, key 2): 20 milk + 2 steam on its **right side** → 20
+     **pasteurized milk**. (HTST = "high temperature, short time": 72 °C for 15 seconds.)
+  3. **Cheese vat** (3×3, $500, key 3): 40 pasteurized milk → 4 **cheese** on a belt and 36
+     **whey** in a pipe, both at the front. Slow: 30 s a batch. It refuses raw milk.
+  4. **Butter churn** (2×2, $300, key 4): 20 cream → 5 **butter** on a belt and 15 **buttermilk**
+     in a pipe, both at the front.
+- Every dairy liquid sells at the Liquids buyer; cheese and butter ($28 each) sell at a Market stall.
 
 ## How to try it
 
-On a save with Beef line (F9 / Cmd+O), press **T** and research **Rendering**, then **Tab** to **Rendering**.
+On a save with Livestock (F9 / Cmd+O), press **T** and research **Dairy**, then **Tab** to **Dairy**.
 
-1. Put a **Boiler** (Fluids tab) on water and logs; pipe its steam to the back edge of a **Rendering
-   cooker** (R before placing so its notch faces where you want the greaves to go).
-2. Belt the evisceration table's back output (offal) into the cooker with a **Chute**. Or click the
-   cooker, pick *Cook fat trim and bone*, and feed it the fabrication room's back belt.
-3. At the cooker's front: a belt and chute into a **Crackling press**, and a pipe to a **Liquids
-   buyer** for the tallow. The press's front gets a belt (meal) and a pipe (more tallow).
-4. **Blood dryer:** pipe the stun box's blood into its back, steam into its right side.
-5. **Feather hydrolyzer:** steam at the back, the scalder's feather belt (poultry) or hair belt (hogs)
-   in by chute; click it to switch between feathers and hair.
+1. Give a **Cattle barn** water and feed and set it to milk; pipe the milk from its front.
+2. **Butter:** pipe milk into the back of a **Cream separator**. Put a pipe on its **left side**
+   (as it faces; R before placing) into the back of a **Butter churn**; a belt at the churn's front
+   takes the butter, a pipe takes the buttermilk to a **Liquids buyer**. Pipe the separator's
+   front (skim) to a buyer too, or it stops when the skim has nowhere to go.
+3. **Cheese:** pipe milk into an **HTST pasteurizer**, steam from a **Boiler** into its right side,
+   and its front into a **Cheese vat**. Belt the cheese off the front; pipe the whey to a buyer.
 
-Look for: the cooker's steel drum with its agitator, pressure gauge and the yellow tallow pan with
-greaves in it; the press's dripping tray and hammer mill; the blood dryer's ring duct over a dark-red
-coagulation tank; the hydrolyzer's bolted lid letting off steam. **B** (search "tallow" or "meal")
-shows every route; **L** shows tallow made per minute.
+Look for: the separator's disc stack with a cream spout and a skim spout; the pasteurizer's plate pack,
+coiled holding tube and green diversion valve; the vat's two curd wells with knives and a row of
+cheese wheels; the churn drum with butter blocks. **B** (search "cream" or "cheese") shows the routes;
+**L** shows rates.
 
 ## Your calls
 
-- **Prerequisite:** I hung Rendering off **Beef line**, not Poultry line, because beef alone gives
-  offal, fat trim, bone and blood. The feather hydrolyzer just sits idle until you have poultry or
-  hogs. Say if you'd rather it came after Poultry line, as the roadmap order suggests.
-- **Hog hair makes "feather meal".** Real plants hydrolyze hair and feathers together; I didn't add a
-  separate "hair meal" item. Easy to split if you want.
-- **One tallow for all species.** Real rendering keeps tallow (beef), choice white grease (pork) and
-  poultry fat apart. I kept one fluid for now; splitting it would need per-species cooker recipes.
-- **The meals only sell for now.** The design doc says rendering feeds the feed mill (and biodiesel).
-  The M13 feed mill line is the natural place to make meat and bone meal, blood meal and feather
-  meal into feed ingredients, and tallow a fat source for feed or a biodiesel feedstock later.
+- **Raw milk into the separator.** Real plants usually separate warm raw milk, then pasteurize cream
+  and skim separately. I kept one pasteurizer recipe (whole milk) so the cheese chain is short. Say if
+  you want the pasteurizer to also take cream or skim.
+- **No rennet or culture.** The cheese vat runs on milk alone. Rennet is a nice tie-in (most of it is
+  now made by fermentation, so it could come from the Enzymes line), but that would put cheese behind
+  the whole fermentation tree. Easy to add as a small item input if you'd like.
+- **Whey and buttermilk are cheap for now** ($0.20, $0.50). Tomorrow's UF and spray dryer are what
+  make whey worth something (whey protein concentrate, milk powder), as in real dairies.
+- **Own tab.** I gave Dairy its own tab rather than crowding Animals. The remaining Eggs line could
+  share it later ("Dairy & eggs") so the tab count stops growing.
 - Prices and times are first guesses.
 
 ## Still open
