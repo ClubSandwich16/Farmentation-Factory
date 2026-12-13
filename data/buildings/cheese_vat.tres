@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"cheese_vat"
+display_name = "Cheese vat"
+price = 500
+size = Vector2i(3, 3)
+color = Color(0.8, 0.78, 0.7, 1)
+category = &"dairy"
+look = &"cheese_vat"
+crafting_categories = Array[StringName]([&"cheesemaking"])
+crafting_speed = 1.0
+fluid_ports = true

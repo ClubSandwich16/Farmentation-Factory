@@ -620,6 +620,98 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			for i in 5:
 				wisp.append(valve + Vector2(sin(i * 1.5) * short * 0.03, -short * 0.04 - i * short * 0.035))
 			ci.draw_polyline(wisp, Color(1, 1, 1, 0.75) * tint, 1.4)
+		&"cream_separator":
+			# A disc-stack centrifuge from above: a steel bowl with its stack of
+			# conical discs, milk in at the middle, cream and skim spouts at the rim.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.88, 0.9) * tint)
+			ci.draw_circle(c, short * 0.36, dark)
+			ci.draw_circle(c, short * 0.33, Color(0.74, 0.77, 0.8) * tint)
+			for k in 3:
+				ci.draw_arc(c, short * (0.28 - k * 0.07), 0, TAU, 32, Color(0.56, 0.6, 0.64) * tint, 1.6)
+			for k in 8:
+				var a := k * TAU / 8.0
+				ci.draw_line(c + Vector2.from_angle(a) * short * 0.1, c + Vector2.from_angle(a + 0.35) * short * 0.28, Color(0.6, 0.64, 0.68) * tint, 1.2)
+			ci.draw_circle(c, short * 0.08, Color(0.98, 0.98, 0.96) * tint)
+			ci.draw_arc(c, short * 0.08, 0, TAU, 16, dark, 1.2)
+			var cream_spout := c + Vector2(-short * 0.36, -short * 0.2)
+			ci.draw_circle(cream_spout, short * 0.07, Color(0.99, 0.93, 0.72) * tint)
+			ci.draw_arc(cream_spout, short * 0.07, 0, TAU, 12, dark, 1.2)
+			var skim_spout := c + Vector2(short * 0.36, short * 0.2)
+			ci.draw_circle(skim_spout, short * 0.07, Color(0.84, 0.9, 0.96) * tint)
+			ci.draw_arc(skim_spout, short * 0.07, 0, TAU, 12, dark, 1.2)
+		&"pasteurizer":
+			# An HTST skid: a plate heat exchanger (a pack of thin plates in a
+			# frame), the coiled holding tube where milk sits 15 seconds at 72 °C,
+			# and a flow-diversion valve with its thermometer.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.84, 0.86, 0.88) * tint)
+			var long_x := body.size.x >= body.size.y
+			var frame := Rect2(body.position + body.size * Vector2(0.1, 0.1), body.size * (Vector2(0.48, 0.8) if long_x else Vector2(0.8, 0.48)))
+			ci.draw_rect(frame, Color(0.4, 0.44, 0.5) * tint)
+			var plates := 11
+			for k in plates:
+				var t := (k + 0.5) / plates
+				var col := Color(0.82, 0.85, 0.88) * tint if k % 2 == 0 else Color(0.66, 0.7, 0.75) * tint
+				if long_x:
+					var x := frame.position.x + frame.size.x * t
+					ci.draw_line(Vector2(x, frame.position.y + short * 0.05), Vector2(x, frame.end.y - short * 0.05), col, maxf(1.5, frame.size.x / plates * 0.7))
+				else:
+					var y := frame.position.y + frame.size.y * t
+					ci.draw_line(Vector2(frame.position.x + short * 0.05, y), Vector2(frame.end.x - short * 0.05, y), col, maxf(1.5, frame.size.y / plates * 0.7))
+			ci.draw_rect(frame, dark, false, 1.5)
+			var coil_c := body.position + body.size * (Vector2(0.78, 0.36) if long_x else Vector2(0.36, 0.78))
+			for k in 3:
+				ci.draw_arc(coil_c, short * (0.18 - k * 0.045), 0, TAU, 28, Color(0.7, 0.72, 0.76) * tint, short * 0.035)
+				ci.draw_arc(coil_c, short * (0.18 - k * 0.045), 0, TAU, 28, dark, 1.0)
+			var valve := body.position + body.size * (Vector2(0.78, 0.78) if long_x else Vector2(0.78, 0.78))
+			ci.draw_circle(valve, short * 0.08, dark)
+			ci.draw_circle(valve, short * 0.06, Color(0.28, 0.62, 0.36) * tint)
+			var therm := valve + Vector2(0, -short * 0.16)
+			ci.draw_circle(therm, short * 0.055, dark)
+			ci.draw_circle(therm, short * 0.042, Color.WHITE * tint)
+			ci.draw_line(therm, therm + Vector2(short * 0.025, -short * 0.02), Color(0.8, 0.1, 0.1) * tint, 1.2)
+		&"cheese_vat":
+			# An open double-O cheese vat: two round wells of curd and whey with
+			# stirring knives, and a draining table of fresh cheese wheels.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.82, 0.8, 0.74) * tint)
+			var well_r := short * 0.2
+			var wells := [body.position + body.size * Vector2(0.3, 0.36), body.position + body.size * Vector2(0.7, 0.36)]
+			_box.bg_color = Color(0.7, 0.72, 0.75) * tint
+			_box.border_color = dark
+			var shell := Rect2(wells[0] - Vector2(well_r + short * 0.04, well_r + short * 0.04), Vector2(wells[1].x - wells[0].x + (well_r + short * 0.04) * 2.0, (well_r + short * 0.04) * 2.0))
+			ci.draw_style_box(_box, shell)
+			for k in 2:
+				var wc: Vector2 = wells[k]
+				ci.draw_circle(wc, well_r, Color(0.88, 0.88, 0.66) * tint)
+				for j in 5:
+					var curd := wc + Vector2.from_angle(j * 1.3 + k) * well_r * (0.3 + 0.1 * (j % 3))
+					ci.draw_rect(Rect2(curd - Vector2.ONE * short * 0.025, Vector2.ONE * short * 0.05), Color(0.98, 0.95, 0.82) * tint)
+				var arm := Vector2.from_angle(0.7 + k * 1.6) * well_r * 0.9
+				ci.draw_line(wc - arm, wc + arm, Color(0.38, 0.4, 0.44) * tint, 2.5)
+				ci.draw_circle(wc, short * 0.03, Color(0.3, 0.3, 0.32) * tint)
+			var table := Rect2(body.position + body.size * Vector2(0.12, 0.7), body.size * Vector2(0.76, 0.18))
+			ci.draw_rect(table, Color(0.6, 0.62, 0.65) * tint)
+			ci.draw_rect(table, dark, false, 1.2)
+			for k in 4:
+				var wheel := table.position + table.size * Vector2(0.14 + k * 0.24, 0.5)
+				ci.draw_circle(wheel, short * 0.06, Color(0.78, 0.6, 0.22) * tint)
+				ci.draw_circle(wheel, short * 0.045, Color(0.96, 0.78, 0.3) * tint)
+		&"butter_churn":
+			# A big stainless churn drum on its frame, its paddles inside, with a
+			# small sight glass and a tray of butter blocks.
+			ci.draw_rect(body.grow(-short * 0.06), Color(0.66, 0.54, 0.4) * tint)
+			ci.draw_circle(c + Vector2(0, -short * 0.06), short * 0.32, dark)
+			ci.draw_circle(c + Vector2(0, -short * 0.06), short * 0.29, Color(0.8, 0.82, 0.85) * tint)
+			for k in 3:
+				var a := k * TAU / 3.0 + 0.3
+				ci.draw_line(c + Vector2(0, -short * 0.06), c + Vector2(0, -short * 0.06) + Vector2.from_angle(a) * short * 0.25, Color(0.55, 0.58, 0.62) * tint, 2.5)
+			ci.draw_circle(c + Vector2(0, -short * 0.06), short * 0.05, Color(0.4, 0.42, 0.45) * tint)
+			var glass := c + Vector2(short * 0.18, -short * 0.2)
+			ci.draw_circle(glass, short * 0.05, dark)
+			ci.draw_circle(glass, short * 0.035, Color(0.99, 0.93, 0.7) * tint)
+			for k in 3:
+				var pat := Rect2(body.position + body.size * Vector2(0.18 + k * 0.23, 0.78), body.size * Vector2(0.18, 0.1))
+				ci.draw_rect(pat, Color(0.99, 0.88, 0.45) * tint)
+				ci.draw_rect(pat, dark, false, 1.0)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

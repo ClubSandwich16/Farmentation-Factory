@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -373,6 +373,24 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				seam.append(at + Vector2(x, sin(i * 0.9) * r * 0.06).rotated(-0.35))
 			ci.draw_polyline(seam, dark, line * 0.8)
 			ci.draw_circle(at + Vector2(r * 0.3, -r * 0.25).rotated(-0.35), r * 0.12, light)
+		&"wheel":
+			# A cheese wheel from above with a wedge cut out, a darker rind and a few eyes.
+			var cut := 0.55  # wedge width, radians, opening to the lower right
+			var rind := PackedVector2Array([at])
+			var paste := PackedVector2Array([at])
+			for i in 29:
+				var a := cut * 0.5 + (TAU - cut) * i / 28.0
+				rind.append(at + Vector2.from_angle(a + 0.6) * r * 0.95)
+				paste.append(at + Vector2.from_angle(a + 0.6) * r * 0.78)
+			var outer := PackedVector2Array()
+			for v in rind:
+				outer.append(at + (v - at) * 1.08)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(rind, dark)
+			ci.draw_colored_polygon(paste, color)
+			for e in [Vector2(-0.35, -0.2), Vector2(0.1, -0.45), Vector2(-0.15, 0.35), Vector2(-0.5, 0.15)]:
+				ci.draw_circle(at + e * r, r * 0.09, color.darkened(0.18))
+			ci.draw_circle(at + Vector2(-r * 0.2, -r * 0.5), r * 0.1, light)
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)
