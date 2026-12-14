@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"ultrafilter"
+display_name = "Ultrafiltration skid"
+price = 450
+size = Vector2i(2, 3)
+color = Color(0.7, 0.78, 0.82, 1)
+category = &"dairy"
+look = &"ultrafilter"
+crafting_categories = Array[StringName]([&"ultrafiltering"])
+crafting_speed = 1.0
+fluid_ports = true
+side_fluid_port = true

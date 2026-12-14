@@ -712,6 +712,72 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var pat := Rect2(body.position + body.size * Vector2(0.18 + k * 0.23, 0.78), body.size * Vector2(0.18, 0.1))
 				ci.draw_rect(pat, Color(0.99, 0.88, 0.45) * tint)
 				ci.draw_rect(pat, dark, false, 1.0)
+		&"ultrafilter":
+			# An ultrafiltration skid: a rack of long membrane housings side by
+			# side, joined by a feed manifold at one end and a permeate header at
+			# the other, with a pressure gauge and a sight glass of pale permeate.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.8, 0.84, 0.86) * tint)
+			var along_x := body.size.x >= body.size.y
+			var tubes := 4
+			var rack := body.grow(-short * 0.16)
+			for k in tubes:
+				var t := (k + 0.5) / tubes
+				var a: Vector2
+				var b: Vector2
+				if along_x:
+					a = Vector2(rack.position.x, rack.position.y + rack.size.y * t)
+					b = Vector2(rack.end.x, a.y)
+				else:
+					a = Vector2(rack.position.x + rack.size.x * t, rack.position.y)
+					b = Vector2(a.x, rack.end.y)
+				var thick := (rack.size.y if along_x else rack.size.x) / tubes * 0.7
+				ci.draw_line(a, b, dark, thick + 2.0)
+				ci.draw_line(a, b, Color(0.9, 0.92, 0.94) * tint, thick)
+				ci.draw_line(a.lerp(b, 0.04), b.lerp(a, 0.04), Color(1, 1, 1, 0.5) * tint, maxf(1.0, thick * 0.2))
+			var m0 := Rect2(rack.position - Vector2.ONE * short * 0.05, Vector2(short * 0.1, rack.size.y + short * 0.1)) if along_x \
+				else Rect2(rack.position - Vector2.ONE * short * 0.05, Vector2(rack.size.x + short * 0.1, short * 0.1))
+			var m1 := Rect2(Vector2(rack.end.x - short * 0.05, rack.position.y - short * 0.05), m0.size) if along_x \
+				else Rect2(Vector2(rack.position.x - short * 0.05, rack.end.y - short * 0.05), m0.size)
+			ci.draw_rect(m0, Color(0.5, 0.54, 0.6) * tint)
+			ci.draw_rect(m0, dark, false, 1.2)
+			ci.draw_rect(m1, Color(0.5, 0.54, 0.6) * tint)
+			ci.draw_rect(m1, dark, false, 1.2)
+			var gauge := m0.get_center()
+			ci.draw_circle(gauge, short * 0.07, dark)
+			ci.draw_circle(gauge, short * 0.055, Color.WHITE * tint)
+			ci.draw_line(gauge, gauge + Vector2(short * 0.035, -short * 0.025), Color(0.8, 0.1, 0.1) * tint, 1.2)
+			var glass := m1.get_center()
+			ci.draw_circle(glass, short * 0.065, dark)
+			ci.draw_circle(glass, short * 0.05, Color(0.88, 0.92, 0.8) * tint)
+		&"spray_dryer":
+			# A spray dryer from above: the tall drying chamber with its cone and
+			# the atomizer wheel at the top, a cyclone that catches fine powder,
+			# and a row of filled powder bags.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.86, 0.86, 0.84) * tint)
+			var ch := body.position + body.size * Vector2(0.42, 0.42)
+			var ch_r := short * 0.3
+			ci.draw_circle(ch, ch_r + 2.0, dark)
+			ci.draw_circle(ch, ch_r, Color(0.92, 0.93, 0.94) * tint)
+			for k in 3:
+				ci.draw_arc(ch, ch_r * (0.8 - k * 0.22), 0, TAU, 36, Color(0.74, 0.76, 0.78) * tint, 1.4)
+			for k in 8:
+				var a := k * TAU / 8.0
+				ci.draw_line(ch + Vector2.from_angle(a) * ch_r * 0.2, ch + Vector2.from_angle(a) * ch_r * 0.95, Color(0.8, 0.82, 0.84) * tint, 1.0)
+			ci.draw_circle(ch, short * 0.07, Color(0.45, 0.48, 0.52) * tint)
+			for k in 6:
+				var a := k * TAU / 6.0
+				ci.draw_line(ch, ch + Vector2.from_angle(a) * short * 0.065, Color(0.82, 0.84, 0.86) * tint, 1.2)
+			var cyc := body.position + body.size * Vector2(0.84, 0.2)
+			ci.draw_line(ch + Vector2(ch_r * 0.7, -ch_r * 0.5), cyc, dark, short * 0.06)
+			ci.draw_line(ch + Vector2(ch_r * 0.7, -ch_r * 0.5), cyc, Color(0.7, 0.72, 0.75) * tint, short * 0.04)
+			ci.draw_circle(cyc, short * 0.09, dark)
+			ci.draw_circle(cyc, short * 0.075, Color(0.78, 0.8, 0.82) * tint)
+			ci.draw_arc(cyc, short * 0.045, 0.0, TAU * 0.8, 16, dark, 1.2)
+			for k in 3:
+				var bag := Rect2(body.position + body.size * Vector2(0.14 + k * 0.24, 0.82), body.size * Vector2(0.18, 0.11))
+				ci.draw_rect(bag, Color(0.96, 0.94, 0.86) * tint)
+				ci.draw_rect(bag, dark, false, 1.0)
+				ci.draw_line(bag.position + Vector2(bag.size.x * 0.2, bag.size.y * 0.5), bag.position + Vector2(bag.size.x * 0.8, bag.size.y * 0.5), Color(0.3, 0.5, 0.75) * tint, 1.2)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
