@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-14
+
+- **Milk powders** (M12, dairy part 2), a new research after Dairy (20 cheese + 40 planks + 30 bricks,
+  or 120 RP). Two buildings join the **Dairy** tab (keys 5 and 6):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Ultrafiltration skid** | 2×3, $450 | 40 whey (back) → 8 **whey concentrate** (front pipe) + 32 **permeate** (left-side pipe) | 6 s |
+  | **Spray dryer** | 3×3, $600 | 40 skim milk (back) + 6 steam (right side) → 4 **milk powder** (front belt); or 20 whey concentrate + 6 steam → 2 **whey protein** (click to pick) | 8 s |
+  40 whey ($8) filters into about $14 of concentrate and permeate; 40 skim milk ($48) dries into $64 of
+  milk powder; 20 whey concentrate ($30) dries into $48 of whey protein.
+- New fluids whey concentrate ($1.50) and permeate ($0.05), both sold at the Liquids buyer. New items
+  milk powder ($16) and whey protein ($24), sold at a Market stall. A drawing for each building: a rack
+  of membrane housings between two manifolds, and a drying chamber with its atomizer wheel, a cyclone
+  and powder bags.
+- *Know-how* now needs 34 technologies.
+- 553 tests.
+
 ## 2026-12-13
 
 - **Dairy** (M12, first part), a new research after Livestock (60 corn + 40 planks + 30 bricks, or

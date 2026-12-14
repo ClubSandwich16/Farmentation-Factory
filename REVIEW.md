@@ -1,59 +1,50 @@
-# Night of 2026-12-13: dairy, first part
+# Night of 2026-12-14: dairy, part 2 (milk powders)
 
-No new comments from you on the design doc. Tonight I started the next open line in the roadmap,
-**"Dairy: separator, HTST pasteurizer, cheese vat and whey, butter churn, UF and spray dryer"**.
-It was too big for one night, so I did the separator, pasteurizer, cheese vat and butter churn, ticked
-that part off, and added **"Dairy, part 2: UF and spray dryer (milk powder, whey protein)"** as a new
-unchecked line right under it.
+No new comments from you on the design doc. Tonight I did the next open line in the roadmap,
+**"Dairy, part 2: UF and spray dryer (milk powder, whey protein concentrate)"**, and ticked it off.
 
 (Skipped, as before: *Tune air freight* waits for your "later", *Bad inputs* and *Transport tiers*
 wait for your pick from the options in the doc, and GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Dairy research** (after Livestock; 60 corn + 40 planks + 30 bricks, or 100 RP).
-- **A new Dairy tab** after Rendering. Tab buttons are a little narrower again so all 15 fit across
-  1600 px.
-- **Four buildings**, all taking milk by pipe at the back:
-  1. **Cream separator** (2×2, $350, key 1): 20 milk → 16 **skim milk** out the **front** and 4
-     **cream** out the **left side**. Pure liquids, no belts.
-  2. **HTST pasteurizer** (2×3, $400, key 2): 20 milk + 2 steam on its **right side** → 20
-     **pasteurized milk**. (HTST = "high temperature, short time": 72 °C for 15 seconds.)
-  3. **Cheese vat** (3×3, $500, key 3): 40 pasteurized milk → 4 **cheese** on a belt and 36
-     **whey** in a pipe, both at the front. Slow: 30 s a batch. It refuses raw milk.
-  4. **Butter churn** (2×2, $300, key 4): 20 cream → 5 **butter** on a belt and 15 **buttermilk**
-     in a pipe, both at the front.
-- Every dairy liquid sells at the Liquids buyer; cheese and butter ($28 each) sell at a Market stall.
+- **Milk powders research** (after Dairy; 20 cheese + 40 planks + 30 bricks, or 120 RP).
+- **Two new buildings on the Dairy tab:**
+  1. **Ultrafiltration skid** (2×3, $450, key 5): 40 whey in the back → 8 **whey concentrate** out
+     the **front** and 32 **permeate** out the **left side**, both by pipe. (UF pushes whey through
+     membranes: the protein stays behind, water and milk sugar pass through as "permeate".)
+  2. **Spray dryer** (3×3, $600, key 6): steam on its **right side**. Click it to pick:
+     40 skim milk → 4 **milk powder**, or 20 whey concentrate → 2 **whey protein**. The powder
+     comes out the front on a belt.
+- Whey is now worth processing: the cheese vat's whey can go all the way to whey protein.
 
 ## How to try it
 
-On a save with Livestock (F9 / Cmd+O), press **T** and research **Dairy**, then **Tab** to **Dairy**.
+On a save with Dairy (F9 / Cmd+O), press **T** and research **Milk powders**, then **Tab** to **Dairy**.
 
-1. Give a **Cattle barn** water and feed and set it to milk; pipe the milk from its front.
-2. **Butter:** pipe milk into the back of a **Cream separator**. Put a pipe on its **left side**
-   (as it faces; R before placing) into the back of a **Butter churn**; a belt at the churn's front
-   takes the butter, a pipe takes the buttermilk to a **Liquids buyer**. Pipe the separator's
-   front (skim) to a buyer too, or it stops when the skim has nowhere to go.
-3. **Cheese:** pipe milk into an **HTST pasteurizer**, steam from a **Boiler** into its right side,
-   and its front into a **Cheese vat**. Belt the cheese off the front; pipe the whey to a buyer.
+1. **Milk powder:** pipe milk into a **Cream separator**. Pipe its front (skim) into the back of a
+   **Spray dryer**, pipe steam from a **Boiler** into the dryer's right side (R before placing to turn
+   it), and put a belt on its front. Pipe the separator's cream (left side) to a Butter churn or a
+   Liquids buyer so the separator doesn't stop.
+2. **Whey protein:** pipe a **Cheese vat**'s whey into an **Ultrafiltration skid**. Pipe its front
+   (concentrate) into a second Spray dryer, click the dryer and pick *Spray-dry whey concentrate*.
+   Pipe the skid's left side (permeate) to a Liquids buyer.
 
-Look for: the separator's disc stack with a cream spout and a skim spout; the pasteurizer's plate pack,
-coiled holding tube and green diversion valve; the vat's two curd wells with knives and a row of
-cheese wheels; the churn drum with butter blocks. **B** (search "cream" or "cheese") shows the routes;
-**L** shows rates.
+Look for: the skid's row of white membrane tubes between a gauge and a sight glass; the dryer's round
+chamber with its atomizer wheel, a duct to a small cyclone, and three powder bags. **B** (search
+"powder" or "whey") shows the routes; **L** shows rates.
 
 ## Your calls
 
-- **Raw milk into the separator.** Real plants usually separate warm raw milk, then pasteurize cream
-  and skim separately. I kept one pasteurizer recipe (whole milk) so the cheese chain is short. Say if
-  you want the pasteurizer to also take cream or skim.
-- **No rennet or culture.** The cheese vat runs on milk alone. Rennet is a nice tie-in (most of it is
-  now made by fermentation, so it could come from the Enzymes line), but that would put cheese behind
-  the whole fermentation tree. Easy to add as a small item input if you'd like.
-- **Whey and buttermilk are cheap for now** ($0.20, $0.50). Tomorrow's UF and spray dryer are what
-  make whey worth something (whey protein concentrate, milk powder), as in real dairies.
-- **Own tab.** I gave Dairy its own tab rather than crowding Animals. The remaining Eggs line could
-  share it later ("Dairy & eggs") so the tab count stops growing.
+- **Permeate is nearly worthless ($0.05).** In real dairies it is lactose, which gets crystallised
+  or fermented. It could feed the fermenters later (lactose → ethanol or lactic acid) so it isn't just
+  a drain. Say if you want that.
+- **A separate research.** I made Milk powders its own technology after Dairy, paid in cheese, so it
+  is a step up rather than more buttons in the same tech. Easy to fold into Dairy if you'd rather.
+- **No evaporator.** Real plants concentrate milk in an evaporator before the spray dryer. I left it
+  out to keep the chain short; the dryer's steam stands in for both.
+- **The Dairy tab now has six buildings.** The Eggs line (next on the roadmap) would make it eight if
+  it shares the tab ("Dairy & eggs"), or a 16th tab if not. Your preference?
 - Prices and times are first guesses.
 
 ## Still open
