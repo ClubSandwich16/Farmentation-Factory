@@ -9,4 +9,4 @@ display_name = "Eggs"
 value = 3
 stack_size = 50
 color = Color(0.98, 0.94, 0.84, 1)
-icon = &"pellets"
+icon = &"egg"

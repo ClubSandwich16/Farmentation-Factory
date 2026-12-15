@@ -778,6 +778,78 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				ci.draw_rect(bag, Color(0.96, 0.94, 0.86) * tint)
 				ci.draw_rect(bag, dark, false, 1.0)
 				ci.draw_line(bag.position + Vector2(bag.size.x * 0.2, bag.size.y * 0.5), bag.position + Vector2(bag.size.x * 0.8, bag.size.y * 0.5), Color(0.3, 0.5, 0.75) * tint, 1.2)
+		&"washer_candler":
+			# An egg washer-candler: rows of eggs riding on rollers through a
+			# spray hood with brushes, then over a bright candling light.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.82, 0.86, 0.88) * tint)
+			var hood := Rect2(body.position + body.size * Vector2(0.1, 0.1), body.size * Vector2(0.8, 0.38))
+			ci.draw_rect(hood, Color(0.62, 0.7, 0.76) * tint)
+			ci.draw_rect(hood, dark, false, 1.2)
+			for k in 4:
+				var bx := hood.position.x + hood.size.x * (k + 0.5) / 4.0
+				ci.draw_circle(Vector2(bx, hood.get_center().y), short * 0.06, Color(0.3, 0.45, 0.7) * tint)
+				for j in 6:
+					var a := j * TAU / 6.0
+					ci.draw_line(Vector2(bx, hood.get_center().y), Vector2(bx, hood.get_center().y) + Vector2.from_angle(a) * short * 0.08, Color(0.25, 0.35, 0.55) * tint, 1.0)
+			var lamp := Rect2(body.position + body.size * Vector2(0.1, 0.56), body.size * Vector2(0.8, 0.32))
+			ci.draw_rect(lamp, Color(1.0, 0.92, 0.55) * tint)
+			ci.draw_rect(lamp, dark, false, 1.2)
+			for row in 2:
+				for col in 5:
+					var e := lamp.position + Vector2(lamp.size.x * (col + 0.5) / 5.0, lamp.size.y * (row + 0.5) / 2.0)
+					var cracked := row == 1 and col == 3
+					ci.draw_circle(e, short * 0.05, dark)
+					ci.draw_circle(e, short * 0.04, (Color(0.9, 0.6, 0.3) if cracked else Color(1.0, 0.85, 0.5)) * tint)
+		&"egg_breaker":
+			# An egg breaker from above: a carousel of cracking cups around a hub,
+			# a yolk-yellow collecting trough and a chute of white shells.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.84, 0.84, 0.82) * tint)
+			var hub := body.position + body.size * Vector2(0.4, 0.45)
+			var ring := short * 0.3
+			ci.draw_circle(hub, ring + 2.0, dark)
+			ci.draw_circle(hub, ring, Color(0.7, 0.72, 0.74) * tint)
+			for k in 8:
+				var cup := hub + Vector2.from_angle(k * TAU / 8.0) * ring * 0.75
+				ci.draw_circle(cup, short * 0.05, dark)
+				ci.draw_circle(cup, short * 0.038, (Color(0.98, 0.78, 0.25) if k % 3 == 0 else Color(0.96, 0.95, 0.9)) * tint)
+			ci.draw_circle(hub, short * 0.08, Color(0.45, 0.48, 0.52) * tint)
+			var trough := Rect2(body.position + body.size * Vector2(0.78, 0.18), body.size * Vector2(0.14, 0.64))
+			ci.draw_rect(trough, Color(0.98, 0.8, 0.3) * tint)
+			ci.draw_rect(trough, dark, false, 1.2)
+			for k in 5:
+				var bit := body.position + body.size * Vector2(0.18 + k * 0.11, 0.88)
+				ci.draw_circle(bit, short * 0.03, Color(0.97, 0.96, 0.92) * tint)
+		&"egg_pasteurizer":
+			# An egg pasteurizer: a compact plate pack, a long gentle holding tube
+			# (egg sets if it gets too hot) and a yellow balance tank.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.86, 0.84, 0.78) * tint)
+			var long_x := body.size.x >= body.size.y
+			var tank_c := body.position + body.size * (Vector2(0.2, 0.3) if long_x else Vector2(0.3, 0.2))
+			ci.draw_circle(tank_c, short * 0.16, dark)
+			ci.draw_circle(tank_c, short * 0.14, Color(0.98, 0.82, 0.34) * tint)
+			ci.draw_circle(tank_c + Vector2(-short * 0.04, -short * 0.04), short * 0.04, Color(1, 1, 1, 0.5) * tint)
+			var pack := Rect2(body.position + body.size * (Vector2(0.08, 0.6) if long_x else Vector2(0.6, 0.08)), body.size * (Vector2(0.3, 0.3) if long_x else Vector2(0.3, 0.3)))
+			ci.draw_rect(pack, Color(0.4, 0.44, 0.5) * tint)
+			for k in 7:
+				var t := (k + 0.5) / 7.0
+				var x := pack.position.x + pack.size.x * t
+				ci.draw_line(Vector2(x, pack.position.y + 2.0), Vector2(x, pack.end.y - 2.0), Color(0.8, 0.83, 0.86) * tint, maxf(1.0, pack.size.x / 7.0 * 0.6))
+			ci.draw_rect(pack, dark, false, 1.2)
+			var tube := PackedVector2Array()
+			var lanes := 4
+			var zone := Rect2(body.position + body.size * (Vector2(0.45, 0.12) if long_x else Vector2(0.12, 0.45)), body.size * (Vector2(0.47, 0.76) if long_x else Vector2(0.76, 0.47)))
+			for k in lanes:
+				var t := (k + 0.5) / lanes
+				if long_x:
+					var x := zone.position.x + zone.size.x * t
+					tube.append(Vector2(x, zone.position.y if k % 2 == 0 else zone.end.y))
+					tube.append(Vector2(x, zone.end.y if k % 2 == 0 else zone.position.y))
+				else:
+					var y := zone.position.y + zone.size.y * t
+					tube.append(Vector2(zone.position.x if k % 2 == 0 else zone.end.x, y))
+					tube.append(Vector2(zone.end.x if k % 2 == 0 else zone.position.x, y))
+			ci.draw_polyline(tube, dark, short * 0.07)
+			ci.draw_polyline(tube, Color(0.82, 0.84, 0.86) * tint, short * 0.045)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

@@ -130,7 +130,7 @@ func test_milk_powders_research_and_tab():
 		assert_true(data.building(id).fluid_ports, "%s takes liquid by pipe" % id)
 	for id: StringName in RECIPES:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
-	assert_eq(data.buildings_in(&"dairy").size(), 6)
+	assert_eq(data.buildings_in(&"dairy").size(), 9)
 	assert_eq(data.problems(), PackedStringArray())
 
 

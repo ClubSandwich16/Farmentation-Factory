@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet", &"wheel"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -373,6 +373,53 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				seam.append(at + Vector2(x, sin(i * 0.9) * r * 0.06).rotated(-0.35))
 			ci.draw_polyline(seam, dark, line * 0.8)
 			ci.draw_circle(at + Vector2(r * 0.3, -r * 0.25).rotated(-0.35), r * 0.12, light)
+		&"egg":
+			# A single egg, upright: wider at the bottom, with a soft highlight.
+			var pts := _egg_points(at, r)
+			var outer := PackedVector2Array()
+			for v in pts:
+				outer.append(at + (v - at) * 1.1)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(pts, color)
+			ci.draw_circle(at + Vector2(-r * 0.22, -r * 0.3), r * 0.14, light)
+		&"cracked":
+			# An egg with a zigzag crack across its middle and a drip of yolk.
+			var pts := _egg_points(at, r)
+			var outer := PackedVector2Array()
+			for v in pts:
+				outer.append(at + (v - at) * 1.1)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(pts, color)
+			var crack := PackedVector2Array()
+			for i in 7:
+				crack.append(at + Vector2(-r * 0.55 + i * r * 0.18, (r * 0.12 if i % 2 == 0 else -r * 0.08)))
+			ci.draw_polyline(crack, OUTLINE, line * 1.1)
+			ci.draw_circle(at + Vector2(r * 0.2, r * 0.32), r * 0.13, Color(0.98, 0.72, 0.16))
+		&"shell":
+			# Two jagged half shells lying open, pale inside.
+			for side in [-1.0, 1.0]:
+				var c := at + Vector2(side * r * 0.42, r * 0.1)
+				var cup := PackedVector2Array()
+				for i in 9:
+					var a := PI * i / 8.0
+					cup.append(c + Vector2(cos(a) * r * 0.42, sin(a) * r * 0.5))
+				for i in 5:
+					var x := r * 0.42 - i * r * 0.21
+					cup.append(c + Vector2(-x, -r * (0.12 if i % 2 == 0 else 0.0)))
+				ci.draw_colored_polygon(cup, color)
+				ci.draw_polyline(cup + PackedVector2Array([cup[0]]), OUTLINE, line)
+				ci.draw_line(c + Vector2(-r * 0.25, r * 0.12), c + Vector2(r * 0.25, r * 0.12), color.darkened(0.12), line)
+		&"carton":
+			# An open egg carton from above: a grey pulp tray with two rows of three eggs.
+			var tray := Rect2(at - Vector2(r * 0.95, r * 0.65), Vector2(r * 1.9, r * 1.3))
+			ci.draw_rect(tray.grow(line), OUTLINE)
+			ci.draw_rect(tray, Color(0.72, 0.7, 0.66))
+			for row in 2:
+				for col in 3:
+					var e := tray.position + Vector2(tray.size.x * (col + 0.5) / 3.0, tray.size.y * (row + 0.5) / 2.0)
+					ci.draw_circle(e, r * 0.28, OUTLINE)
+					ci.draw_circle(e, r * 0.24, color)
+					ci.draw_circle(e + Vector2(-r * 0.07, -r * 0.07), r * 0.07, light)
 		&"wheel":
 			# A cheese wheel from above with a wedge cut out, a darker rind and a few eyes.
 			var cut := 0.55  # wedge width, radians, opening to the lower right
@@ -394,6 +441,17 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 		_:
 			ci.draw_circle(at, r + 1.0, OUTLINE)
 			ci.draw_circle(at, r, color)
+
+
+## Outline of an upright egg centred on `at`, about `r` from centre to edge.
+static func _egg_points(at: Vector2, r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		var y := sin(a)
+		var wide := 0.68 * (1.0 + 0.16 * y)
+		pts.append(at + Vector2(cos(a) * r * wide, y * r * 0.9 + r * 0.04))
+	return pts
 
 
 ## A texture holding every item's icon in a grid of CELL px cells, drawn by

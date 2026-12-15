@@ -147,7 +147,7 @@ func test_dairy_research_and_its_tab():
 		assert_true(data.building(id).fluid_ports, "%s takes milk by pipe" % id)
 	for id: StringName in RECIPES:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
-	assert_eq(data.buildings_in(&"dairy").size(), 6, "four from Dairy, two from Milk powders")
+	assert_eq(data.buildings_in(&"dairy").size(), 9, "four from Dairy, two from Milk powders, three from Egg products")
 	var tabs: Array = []
 	for t in GameData.CATEGORIES:
 		tabs.append(t[0])
