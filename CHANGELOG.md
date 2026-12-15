@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-15
+
+- **Egg products** (M12, eggs), a new research after Milk powders (60 eggs + 40 planks + 30 bricks, or
+  120 RP). The Dairy tab is now **Dairy & eggs**, with three new buildings (keys 7, 8 and 9):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Egg washer-candler** | 2×2, $300 | 12 eggs + 4 water (back pipe) → 10 **graded eggs** (front belt) + 2 **cracked eggs** (back belt) | 4 s |
+  | **Egg breaker** | 2×2, $350 | 6 cracked eggs → 12 **liquid egg** (front pipe) + 1 **eggshells** (front belt); or 6 whole eggs, same out (click to pick) | 3 s |
+  | **Egg pasteurizer** | 2×3, $400 | 20 liquid egg (back) + 2 steam (right side) → 20 **pasteurized egg** (front pipe) | 3 s |
+  The **Spray dryer** learns *Spray-dry liquid egg*: 40 pasteurized egg + 6 steam → 4 **egg powder** (8 s).
+  The **Chicken coop** learns *Feed the hens corn and shell grit*: 4 corn + 1 eggshells + 5 water → 5 eggs
+  + 1 manure (plain corn gives 4 eggs).
+- 12 loose eggs ($36) grade into $42 of cartons and cracked eggs; 20 cracked eggs ($20) end up as $80 of
+  egg powder.
+- New fluids liquid egg ($0.60) and pasteurized egg ($1), both sold at the Liquids buyer. New items graded
+  eggs ($4), cracked eggs ($1), eggshells ($1) and egg powder ($20). New icons for an egg (Eggs now use
+  it), an egg carton, a cracked egg and eggshells, and a drawing for each building: a spray hood with
+  brushes over a candling light, a carousel of cracking cups beside a yolk trough, and a balance tank with
+  a plate pack and a long holding tube.
+- *Know-how* now needs 35 technologies.
+- 565 tests.
+
 ## 2026-12-14
 
 - **Milk powders** (M12, dairy part 2), a new research after Dairy (20 cheese + 40 planks + 30 bricks,
