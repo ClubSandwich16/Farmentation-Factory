@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"pellet_screener"
+display_name = "Pellet screener"
+price = 200
+size = Vector2i(2, 2)
+color = Color(0.66, 0.62, 0.5, 1)
+category = &"animals"
+look = &"pellet_screener"
+crafting_categories = Array[StringName]([&"pellet_screening"])
+crafting_speed = 1.0
+back_output = true

@@ -850,6 +850,128 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 					tube.append(Vector2(zone.end.x if k % 2 == 0 else zone.position.x, y))
 			ci.draw_polyline(tube, dark, short * 0.07)
 			ci.draw_polyline(tube, Color(0.82, 0.84, 0.86) * tint, short * 0.045)
+		&"hammermill":
+			# A hammermill from above: a round grinding chamber with swinging
+			# hammers on a rotor, the perforated screen round it, and a grain
+			# hopper on one corner.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.5, 0.56, 0.62) * tint)
+			var mc := body.position + body.size * Vector2(0.45, 0.55)
+			var mr := short * 0.32
+			ci.draw_circle(mc, mr + 2.0, dark)
+			ci.draw_circle(mc, mr, Color(0.72, 0.76, 0.8) * tint)
+			ci.draw_arc(mc, mr * 0.86, PI * 0.1, PI * 0.9, 16, dark, 1.0)
+			for k in 10:
+				var a := PI * (0.12 + k * 0.08)
+				ci.draw_circle(mc + Vector2.from_angle(a) * mr * 0.86, 1.0, dark)
+			for k in 4:
+				var a := k * TAU / 4.0 + 0.4
+				var tip := mc + Vector2.from_angle(a) * mr * 0.72
+				ci.draw_line(mc, tip, Color(0.3, 0.32, 0.36) * tint, short * 0.06)
+				ci.draw_circle(tip, short * 0.045, Color(0.86, 0.6, 0.2) * tint)
+			ci.draw_circle(mc, short * 0.07, Color(0.3, 0.32, 0.36) * tint)
+			var hop := PackedVector2Array([
+				body.position + body.size * Vector2(0.62, 0.08), body.position + body.size * Vector2(0.92, 0.08),
+				body.position + body.size * Vector2(0.84, 0.32), body.position + body.size * Vector2(0.7, 0.32)])
+			ci.draw_colored_polygon(hop, Color(0.9, 0.78, 0.3) * tint)
+			ci.draw_polyline(hop + PackedVector2Array([hop[0]]), dark, 1.2)
+		&"batch_mixer":
+			# A batch mixer: a long trough with a ribbon screw inside (seen from
+			# above as diagonal ribbon strokes), fed by a row of weigh hoppers.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.62, 0.66, 0.56) * tint)
+			var long_x := body.size.x >= body.size.y
+			var trough := Rect2(body.position + body.size * (Vector2(0.06, 0.48) if long_x else Vector2(0.48, 0.06)), body.size * (Vector2(0.88, 0.4) if long_x else Vector2(0.4, 0.88)))
+			ci.draw_rect(trough, Color(0.78, 0.8, 0.76) * tint)
+			ci.draw_rect(trough, dark, false, 1.4)
+			var shaft_a := trough.position + (Vector2(0, trough.size.y * 0.5) if long_x else Vector2(trough.size.x * 0.5, 0))
+			var shaft_b := shaft_a + (Vector2(trough.size.x, 0) if long_x else Vector2(0, trough.size.y))
+			ci.draw_line(shaft_a, shaft_b, Color(0.35, 0.38, 0.4) * tint, 2.0)
+			for k in 7:
+				var t := (k + 0.5) / 7.0
+				if long_x:
+					var x := trough.position.x + trough.size.x * t
+					ci.draw_line(Vector2(x - trough.size.y * 0.25, trough.position.y + 2.0), Vector2(x + trough.size.y * 0.25, trough.end.y - 2.0), Color(0.45, 0.5, 0.55) * tint, 1.6)
+				else:
+					var y := trough.position.y + trough.size.y * t
+					ci.draw_line(Vector2(trough.position.x + 2.0, y - trough.size.x * 0.25), Vector2(trough.end.x - 2.0, y + trough.size.x * 0.25), Color(0.45, 0.5, 0.55) * tint, 1.6)
+			var fills := [Color(0.92, 0.8, 0.4), Color(0.82, 0.68, 0.42), Color(0.9, 0.86, 0.7)]
+			for k in 3:
+				var hc := body.position + body.size * (Vector2(0.2 + k * 0.3, 0.24) if long_x else Vector2(0.24, 0.2 + k * 0.3))
+				ci.draw_circle(hc, short * 0.15, dark)
+				ci.draw_circle(hc, short * 0.13, fills[k] * tint)
+				ci.draw_circle(hc, short * 0.04, Color(0.35, 0.38, 0.4) * tint)
+		&"pellet_mill":
+			# A pellet mill: a long steam conditioner barrel with paddles feeding a
+			# round ring die full of holes, two press rollers inside it, and a
+			# steam line onto the conditioner.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.58, 0.52, 0.44) * tint)
+			var long_x := body.size.x >= body.size.y
+			var barrel := Rect2(body.position + body.size * (Vector2(0.06, 0.2) if long_x else Vector2(0.2, 0.06)), body.size * (Vector2(0.48, 0.3) if long_x else Vector2(0.3, 0.48)))
+			ci.draw_rect(barrel, Color(0.76, 0.78, 0.8) * tint)
+			ci.draw_rect(barrel, dark, false, 1.2)
+			for k in 5:
+				var t := (k + 0.5) / 5.0
+				var p := barrel.position + (Vector2(barrel.size.x * t, barrel.size.y * 0.5) if long_x else Vector2(barrel.size.x * 0.5, barrel.size.y * t))
+				ci.draw_line(p - Vector2(short * 0.05, short * 0.05), p + Vector2(short * 0.05, short * 0.05), Color(0.45, 0.48, 0.52) * tint, 1.4)
+			var steam := barrel.position + (Vector2(barrel.size.x * 0.3, 0) if long_x else Vector2(0, barrel.size.y * 0.3))
+			ci.draw_circle(steam, short * 0.05, dark)
+			ci.draw_circle(steam, short * 0.035, Color(0.9, 0.92, 0.96) * tint)
+			var die := body.position + body.size * (Vector2(0.74, 0.5) if long_x else Vector2(0.5, 0.74))
+			var dr := short * 0.36
+			ci.draw_circle(die, dr + 2.0, dark)
+			ci.draw_circle(die, dr, Color(0.5, 0.5, 0.52) * tint)
+			ci.draw_circle(die, dr * 0.72, Color(0.62, 0.62, 0.64) * tint)
+			for k in 18:
+				ci.draw_circle(die + Vector2.from_angle(k * TAU / 18.0) * dr * 0.86, 1.1, Color(0.2, 0.16, 0.1) * tint)
+			for k in 2:
+				var rc := die + Vector2.from_angle(PI * 0.25 + k * PI) * dr * 0.36
+				ci.draw_circle(rc, dr * 0.3, dark)
+				ci.draw_circle(rc, dr * 0.26, Color(0.78, 0.8, 0.82) * tint)
+			ci.draw_circle(die, short * 0.05, Color(0.3, 0.32, 0.36) * tint)
+		&"pellet_cooler":
+			# A counterflow pellet cooler: a square bin with air louvres down two
+			# sides, cooling pellets inside and the exhaust fan on top.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.6, 0.68, 0.74) * tint)
+			var bin := body.grow(-short * 0.16)
+			ci.draw_rect(bin, Color(0.48, 0.42, 0.3) * tint)
+			ci.draw_rect(bin, dark, false, 1.4)
+			for row in 5:
+				for col in 6:
+					var jitter := Vector2(fposmod((row * 7 + col * 3) * 0.37, 0.5) - 0.25, fposmod((row * 5 + col * 11) * 0.29, 0.5) - 0.25)
+					var uv := (Vector2(col, row) + Vector2(0.5, 0.5) + jitter) / Vector2(6.0, 5.0)
+					ci.draw_circle(bin.position + bin.size * uv, 1.4, Color(0.7, 0.58, 0.34) * tint)
+			for k in 4:
+				var y := bin.position.y + bin.size.y * (k + 0.5) / 4.0
+				ci.draw_line(Vector2(body.position.x + short * 0.06, y - 2.0), Vector2(bin.position.x - 1.0, y + 2.0), dark, 1.4)
+				ci.draw_line(Vector2(bin.end.x + 1.0, y - 2.0), Vector2(body.end.x - short * 0.06, y + 2.0), dark, 1.4)
+			var fan := bin.get_center()
+			ci.draw_circle(fan, short * 0.16, dark)
+			ci.draw_circle(fan, short * 0.14, Color(0.78, 0.84, 0.88) * tint)
+			for k in 4:
+				var a := k * TAU / 4.0 + 0.3
+				ci.draw_line(fan, fan + Vector2.from_angle(a) * short * 0.12, Color(0.4, 0.46, 0.52) * tint, short * 0.05)
+			ci.draw_circle(fan, short * 0.03, dark)
+		&"pellet_screener":
+			# A pellet screener: a sloping sieve deck (a mesh) with whole pellets
+			# riding over it and fine dust falling into a pan below one end.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.66, 0.62, 0.5) * tint)
+			var deck := body.grow(-short * 0.12)
+			deck.size.y *= 0.72
+			ci.draw_rect(deck, Color(0.84, 0.84, 0.8) * tint)
+			for k in 7:
+				var x := deck.position.x + deck.size.x * (k + 0.5) / 7.0
+				ci.draw_line(Vector2(x, deck.position.y), Vector2(x, deck.end.y), Color(0.6, 0.62, 0.62) * tint, 1.0)
+			for k in 5:
+				var y := deck.position.y + deck.size.y * (k + 0.5) / 5.0
+				ci.draw_line(Vector2(deck.position.x, y), Vector2(deck.end.x, y), Color(0.6, 0.62, 0.62) * tint, 1.0)
+			ci.draw_rect(deck, dark, false, 1.4)
+			for k in 9:
+				var p := deck.position + deck.size * Vector2(0.1 + fposmod(k * 0.37, 0.8), 0.15 + fposmod(k * 0.53, 0.7))
+				ci.draw_rect(Rect2(p - Vector2(2.5, 1.2), Vector2(5.0, 2.4)), Color(0.56, 0.44, 0.24) * tint)
+			var pan := Rect2(Vector2(deck.position.x, deck.end.y + short * 0.04), Vector2(deck.size.x, short * 0.14))
+			ci.draw_rect(pan, Color(0.5, 0.48, 0.42) * tint)
+			ci.draw_rect(pan, dark, false, 1.0)
+			for k in 12:
+				ci.draw_circle(pan.position + pan.size * Vector2(0.05 + k * 0.08, 0.5), 0.9, Color(0.82, 0.72, 0.48) * tint)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
