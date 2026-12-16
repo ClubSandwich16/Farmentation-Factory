@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-16
+
+- **Feed mill** (M13), a new research after Livestock (60 corn meal + 40 planks + 30 bricks, or
+  100 RP). The Animals tab is now **Animals & feed**, with five new buildings (keys 5 to 9):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Hammermill** | 2×2, $250 | 5 corn → 5 **corn meal** (no bran) | 2 s |
+  | **Batch mixer** | 3×2, $350 | 4 corn meal + 2 gluten feed → 6 **cattle mash**; or 4 corn meal + 2 soybean meal → 6 **hog mash**; or 3 corn meal + 2 wheat + 1 soybean meal → 6 **poultry mash** (click to pick) | 4 s |
+  | **Pellet mill** | 2×3, $450 | 6 mash + 2 steam (back pipe) → 6 **hot pellets** of that kind | 3 s |
+  | **Pellet cooler** | 2×2, $250 | 6 hot pellets → 6 **cooled pellets** | 4 s |
+  | **Pellet screener** | 2×2, $200 | 6 cooled pellets → 5 **feed** (front) + 1 mash of fines (back belt, back to the pellet mill) | 2 s |
+- Species feeds for the barns (the grain recipes stay the default; click a barn to switch):
+  | Barn | Recipe | Time |
+  | --- | --- | --- |
+  | Cattle barn | 3 cattle feed + 20 water → 36 milk + 2 manure (premium feed gives 30 from 4) | 20 s |
+  | Cattle barn | 6 cattle feed + 40 water → 1 steer + 6 manure (corn and gluten feed take 60 s) | 40 s |
+  | Pig barn | 3 hog feed + 10 water → 1 market hog + 2 manure (corn and soy meal take 30 s) | 20 s |
+  | Chicken coop | 3 poultry feed + 5 water → 6 eggs + 1 manure (corn gives 4) | 15 s |
+  | Chicken coop | 2 poultry feed + 5 water → 1 broilers + 1 manure (corn and soy meal take 20 s) | 15 s |
+- Twelve new items: cattle, hog and poultry mash ($3), hot pellets ($4), cooled pellets ($4) and feed ($5).
+  A drawing for each building: a hammer rotor in a screened chamber with a grain hopper, a ribbon-mixer
+  trough under three weigh hoppers, a steam conditioner barrel beside a ring die with two rollers, a
+  louvred cooling bin with its fan, and a mesh sieve deck over a fines pan.
+- *Know-how* now needs 36 technologies.
+- 577 tests.
+
 ## 2026-12-15
 
 - **Egg products** (M12, eggs), a new research after Milk powders (60 eggs + 40 planks + 30 bricks, or

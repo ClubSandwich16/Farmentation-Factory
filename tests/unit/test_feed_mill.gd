@@ -1,5 +1,5 @@
 extends GutTest
-## Feed mill (M13, first part): a hammermill grinds corn into meal; a batch
+## Feed mill (M13): a hammermill grinds corn into meal; a batch
 ## mixer makes cattle, hog or poultry mash; the pellet mill conditions mash with
 ## steam (back pipe) into hot pellets; a pellet cooler hardens them; a pellet
 ## screener sifts out the fines, which leave by the back as mash so they can be
