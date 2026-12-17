@@ -972,6 +972,69 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_rect(pan, dark, false, 1.0)
 			for k in 12:
 				ci.draw_circle(pan.position + pan.size * Vector2(0.05 + k * 0.08, 0.5), 0.9, Color(0.82, 0.72, 0.48) * tint)
+		&"tempering_bin":
+			# A tempering bin from above: a round steel bin of damp wheat with a
+			# water spray ring round its rim and a dampening screw across the top.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.56, 0.62, 0.7) * tint)
+			var tc := body.get_center()
+			var bin_r := short * 0.4
+			ci.draw_circle(tc, bin_r + 2.0, dark)
+			ci.draw_circle(tc, bin_r, Color(0.74, 0.78, 0.82) * tint)
+			ci.draw_circle(tc, bin_r * 0.78, Color(0.8, 0.64, 0.32) * tint)
+			for k in 14:
+				var jit := Vector2(fposmod(k * 0.61, 1.0) - 0.5, fposmod(k * 0.37, 1.0) - 0.5)
+				ci.draw_circle(tc + jit * bin_r * 1.2, 1.3, Color(0.62, 0.48, 0.22) * tint)
+			ci.draw_arc(tc, bin_r * 0.9, 0.0, TAU, 28, Color(0.35, 0.6, 0.9) * tint, 1.6)
+			for k in 8:
+				ci.draw_circle(tc + Vector2.from_angle(k * TAU / 8.0) * bin_r * 0.9, 1.6, Color(0.6, 0.82, 1.0) * tint)
+			var long_x := body.size.x >= body.size.y
+			var screw_a := tc - (Vector2(bin_r, 0) if long_x else Vector2(0, bin_r))
+			var screw_b := tc + (Vector2(bin_r, 0) if long_x else Vector2(0, bin_r))
+			ci.draw_line(screw_a, screw_b, Color(0.35, 0.38, 0.42) * tint, short * 0.07)
+			ci.draw_circle(tc, short * 0.06, Color(0.3, 0.32, 0.36) * tint)
+		&"break_rolls", &"reduction_rolls":
+			# A roll stand from above: two pairs of rolls side by side under a
+			# feed hopper. Break rolls are fluted (ridged); reduction rolls are
+			# smooth and polished.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var fluted := def.look == &"break_rolls"
+			var steel := Color(0.78, 0.8, 0.82) * tint
+			for pair in 2:
+				for k in 2:
+					var roll := Rect2(body.position + body.size * Vector2(0.1 + pair * 0.44, 0.2 + k * 0.32), body.size * Vector2(0.36, 0.26))
+					ci.draw_rect(roll, steel)
+					if fluted:
+						for j in 7:
+							var x := roll.position.x + roll.size.x * (j + 0.5) / 7.0
+							ci.draw_line(Vector2(x - 2.0, roll.position.y + 1.0), Vector2(x + 2.0, roll.end.y - 1.0), Color(0.45, 0.47, 0.5) * tint, 1.2)
+					else:
+						ci.draw_line(roll.position + Vector2(2.0, roll.size.y * 0.3), Vector2(roll.end.x - 2.0, roll.position.y + roll.size.y * 0.3), Color(1, 1, 1, 0.7) * tint, 1.5)
+					ci.draw_rect(roll, dark, false, 1.3)
+			var feed := Rect2(body.position + body.size * Vector2(0.1, 0.06), body.size * Vector2(0.8, 0.1))
+			ci.draw_rect(feed, Color(0.9, 0.8, 0.5) * tint if fluted else Color(0.95, 0.92, 0.82) * tint)
+			ci.draw_rect(feed, dark, false, 1.0)
+			ci.draw_rect(Rect2(body.position + body.size * Vector2(0.1, 0.84), body.size * Vector2(0.8, 0.08)), dark)
+		&"plansifter":
+			# A plansifter from above: a square box of stacked sieves hung on
+			# rods, swinging in circles (the arcs), with sieve frames showing as
+			# nested squares and flour dust at the outlets.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.78, 0.72, 0.6) * tint)
+			var box := body.grow(-short * 0.14)
+			ci.draw_rect(box, Color(0.9, 0.86, 0.76) * tint)
+			for k in 3:
+				var frame := box.grow(-short * (0.04 + k * 0.08))
+				ci.draw_rect(frame, Color(0.6, 0.52, 0.4) * tint, false, 1.2)
+			var mesh := box.grow(-short * 0.28)
+			for k in 5:
+				var x := mesh.position.x + mesh.size.x * (k + 0.5) / 5.0
+				var y := mesh.position.y + mesh.size.y * (k + 0.5) / 5.0
+				ci.draw_line(Vector2(x, mesh.position.y), Vector2(x, mesh.end.y), Color(0.7, 0.68, 0.64) * tint, 0.8)
+				ci.draw_line(Vector2(mesh.position.x, y), Vector2(mesh.end.x, y), Color(0.7, 0.68, 0.64) * tint, 0.8)
+			ci.draw_rect(box, dark, false, 1.4)
+			for k in 4:
+				var corner := box.position + box.size * Vector2(0.0 if k % 2 == 0 else 1.0, 0.0 if k < 2 else 1.0)
+				ci.draw_circle(corner, short * 0.05, Color(0.35, 0.32, 0.28) * tint)
+			ci.draw_arc(box.get_center(), short * 0.1, 0.3, 4.6, 12, Color(0.45, 0.4, 0.34) * tint, 1.4)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)

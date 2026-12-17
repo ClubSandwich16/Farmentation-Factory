@@ -48,11 +48,13 @@ func setup(data: GameData) -> void:
 	var tabs := HBoxContainer.new()
 	tabs.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tabs.alignment = BoxContainer.ALIGNMENT_CENTER
-	tabs.add_theme_constant_override("separation", 4)
+	tabs.add_theme_constant_override("separation", 3)
 	column.add_child(tabs)
 	for i in GameData.CATEGORIES.size():
-		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(92, 28))
-		t.add_theme_font_size_override("font_size", 13)
+		# Sized so all the tabs fit across a 1600 px wide window.
+		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(80, 28))
+		t.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		t.add_theme_font_size_override("font_size", 12)
 		t.pressed.connect(set_tab.bind(i))
 		tabs.add_child(t)
 		_tab_buttons.append(t)
