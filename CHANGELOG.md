@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-17
+
+- **Flour mill** (M13), a new research after Pipes and pumps (60 flour + 40 planks + 30 bricks, or
+  80 RP), and a new **Mills** tab after Crush with four buildings (keys 1 to 4):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Tempering bin** | 2×2, $200 | 10 wheat + 5 water (back pipe) → 10 **tempered wheat** | 4 s |
+  | **Break roll stand** | 2×2, $300 | 5 tempered wheat → 5 **break stock** (fluted rolls) | 2 s |
+  | **Plansifter** | 2×2, $250 | 10 break stock → 9 **middlings** (front) + 1 bran (back); or 9 reduced stock → 8 flour (front) + 1 **millfeed** (back) (click to pick) | 2 s |
+  | **Reduction roll stand** | 2×2, $300 | 9 middlings → 9 **reduced stock** (smooth rolls) | 3 s |
+  10 wheat makes 8 flour, 1 bran and 1 millfeed ($27); the Grinder gets 7.5 flour and 2.5 bran ($25).
+- The **Cattle barn** learns *Feed the cows millfeed*: 8 millfeed + 20 water → 20 milk + 2 manure (20 s).
+- Five new items: tempered wheat ($1), break stock, middlings, reduced stock and millfeed ($2). A drawing
+  for each building: a round bin with a water spray ring, roll stands with fluted (break) or smooth
+  (reduction) rolls, and a square sieve stack hung from four rods.
+- Building-menu tabs are a little narrower so all 16 fit across the window (Storage was cut off).
+- *Know-how* now needs 37 technologies.
+- 586 tests.
+
 ## 2026-12-16
 
 - **Feed mill** (M13), a new research after Livestock (60 corn meal + 40 planks + 30 bricks, or
