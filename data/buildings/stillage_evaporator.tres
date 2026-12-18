@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="BuildingDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/building_def.gd" id="1_bdef"]
+
+[resource]
+script = ExtResource("1_bdef")
+id = &"stillage_evaporator"
+display_name = "Stillage evaporator"
+price = 500
+size = Vector2i(2, 3)
+color = Color(0.62, 0.58, 0.52, 1)
+category = &"fermentation"
+look = &"evaporator"
+crafting_categories = Array[StringName]([&"stillage_evaporating"])
+crafting_speed = 1.0
+fluid_ports = true
+side_fluid_in = true

@@ -1035,6 +1035,62 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 				var corner := box.position + box.size * Vector2(0.0 if k % 2 == 0 else 1.0, 0.0 if k < 2 else 1.0)
 				ci.draw_circle(corner, short * 0.05, Color(0.35, 0.32, 0.28) * tint)
 			ci.draw_arc(box.get_center(), short * 0.1, 0.3, 4.6, 12, Color(0.45, 0.4, 0.34) * tint, 1.4)
+		&"slurry_tank":
+			# A slurry tank from above: an open round tank of creamy corn mash
+			# with a mixer bridge across it, and a meal hopper beside it.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var long_x := body.size.x >= body.size.y
+			var tank_c := body.get_center() + (Vector2(body.size.x * 0.12, 0) if long_x else Vector2(0, body.size.y * 0.12))
+			var tank_r := short * 0.4
+			ci.draw_circle(tank_c, tank_r + 2.0, dark)
+			ci.draw_circle(tank_c, tank_r, Color(0.86, 0.76, 0.46) * tint)
+			for k in 3:
+				ci.draw_arc(tank_c, tank_r * (0.3 + k * 0.2), TAU * k / 3.0, TAU * k / 3.0 + PI * 0.9, 14, Color(0.7, 0.6, 0.34) * tint, 1.3)
+			var bridge := Vector2(0, tank_r) if long_x else Vector2(tank_r, 0)
+			ci.draw_line(tank_c - bridge, tank_c + bridge, Color(0.4, 0.42, 0.44) * tint, short * 0.08)
+			ci.draw_circle(tank_c, short * 0.08, Color(0.3, 0.32, 0.34) * tint)
+			var hop_c := body.get_center() - (Vector2(body.size.x * 0.32, 0) if long_x else Vector2(0, body.size.y * 0.32))
+			var hop := Rect2(hop_c - Vector2.ONE * short * 0.16, Vector2.ONE * short * 0.32)
+			ci.draw_rect(hop, Color(0.92, 0.84, 0.56) * tint)
+			ci.draw_rect(hop, dark, false, 1.2)
+			ci.draw_line(hop.position, hop.end, dark, 1.0)
+			ci.draw_line(Vector2(hop.end.x, hop.position.y), Vector2(hop.position.x, hop.end.y), dark, 1.0)
+		&"decanter":
+			# A decanter centrifuge from above: a long tapered bowl on a skid
+			# with a motor at one end and the cake chute at the narrow end.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var along_x := body.size.x >= body.size.y
+			var ax := Vector2(1, 0) if along_x else Vector2(0, 1)
+			var across := Vector2(0, 1) if along_x else Vector2(1, 0)
+			var length := (body.size.x if along_x else body.size.y) * 0.6
+			var start := body.get_center() - ax * (length * 0.5 - short * 0.1)
+			var wide := short * 0.32
+			var narrow := short * 0.16
+			var bowl := PackedVector2Array([start + across * wide, start + ax * length * 0.7 + across * wide,
+					start + ax * length + across * narrow, start + ax * length - across * narrow,
+					start + ax * length * 0.7 - across * wide, start - across * wide])
+			ci.draw_colored_polygon(bowl, light)
+			bowl.append(bowl[0])
+			ci.draw_polyline(bowl, dark, 1.5)
+			for k in 5:
+				var p := start + ax * length * (0.12 + k * 0.13)
+				ci.draw_line(p + across * wide * 0.8, p - across * wide * 0.8, Color(0.5, 0.52, 0.56) * tint, 1.0)
+			var motor := start - ax * short * 0.2
+			ci.draw_rect(Rect2(motor - Vector2.ONE * short * 0.12, Vector2.ONE * short * 0.24), Color(0.3, 0.42, 0.6) * tint)
+			ci.draw_circle(start + ax * length + ax * short * 0.05, short * 0.07, Color(0.58, 0.42, 0.22) * tint)
+		&"oil_skimmer":
+			# A disc-stack centrifuge from above: a domed bowl with a ring of
+			# stacked discs and a golden drop of corn oil at its outlet.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			ci.draw_circle(c, short * 0.36, dark)
+			ci.draw_circle(c, short * 0.33, light)
+			for k in 12:
+				var a := k * TAU / 12.0
+				ci.draw_line(c + Vector2.from_angle(a) * short * 0.12, c + Vector2.from_angle(a + 0.4) * short * 0.3, Color(0.55, 0.56, 0.6) * tint, 1.2)
+			ci.draw_circle(c, short * 0.1, Color(0.42, 0.28, 0.14) * tint)
+			var drop := c + Vector2(BuildingDef.left_of(facing)) * short * 0.36
+			ci.draw_circle(drop, short * 0.09, Color(0.95, 0.8, 0.2) * tint)
+			ci.draw_arc(drop, short * 0.09, 0, TAU, 12, dark, 1.0)
 		&"spreader":
 			# A cart with a heap of manure and spinning discs at the back.
 			ci.draw_rect(body.grow(-short * 0.14), Color(0.5, 0.38, 0.26) * tint)
