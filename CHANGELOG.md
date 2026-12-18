@@ -1,5 +1,29 @@
 # Changelog
 
+## 2026-12-18
+
+- **Dry-grind ethanol** (M13, first part of the corn dry mill line), a new research after Fermentation
+  (60 distillers grains + 40 planks + 40 bricks, or 150 RP). Four new buildings on the Fermentation tab
+  (keys 6 to 9):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Slurry tank** | 3×2, $300 | 10 corn meal + 20 water (back) → 20 **corn mash**; or 10 corn meal + 12 water + 8 **thin stillage** (backset, right side) → 20 corn mash (click to pick) | 3 s |
+  | **Decanter centrifuge** | 3×2, $450 | 20 whole stillage → 3 **wet cake** (front belt) + 16 thin stillage (front pipe) | 2 s |
+  | **Stillage evaporator** | 2×3, $500 | 20 thin stillage + 6 steam (right side) → 6 **stillage syrup** | 4 s |
+  | **Corn oil centrifuge** | 2×2, $350 | 10 stillage syrup → 9 **de-oiled syrup** (front) + 1 crude corn oil (left side) | 2 s |
+  Existing machines learn the rest (click to pick): the **Jet cooker** *Cook corn mash* (20 mash + 4 steam →
+  20 **liquefied mash**, 1 s), the **Fermenter** *Ferment corn mash* (20 liquefied mash → 20 beer + 10 CO2,
+  20 s) and the **Dryer** *Dry wet cake with syrup* (3 wet cake + 4 de-oiled syrup → 4 distillers grains, 3 s).
+- 20 whole stillage now makes 4 distillers grains and about 0.5 crude corn oil through the decanter line,
+  against 2 distillers grains from drying it whole.
+- One new item (wet distillers grains, $2, sells at a Market stall) and five new fluids (corn mash,
+  liquefied mash, thin stillage, stillage syrup, de-oiled syrup; de-oiled syrup sells at the Liquids buyer).
+  Drawings for the slurry tank (mash tank with a mixer bridge and meal hopper), decanter (tapered bowl
+  with a motor) and corn oil centrifuge (disc stack with a drop of oil); the evaporator reuses the
+  evaporator drawing.
+- *Know-how* now needs 38 technologies.
+- 600 tests.
+
 ## 2026-12-17
 
 - **Flour mill** (M13), a new research after Pipes and pumps (60 flour + 40 planks + 30 bricks, or

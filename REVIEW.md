@@ -1,65 +1,77 @@
-# Night of 2026-12-17: flour mill
+# Night of 2026-12-18: dry-grind ethanol
 
-No new comments from you on the design doc. Tonight I did the next open line in the roadmap, M13's
-**"Wheat flour mill: tempering, break and reduction rolls with sifters, millfeed"**. All of it is in, and
-I ticked it off.
+No new comments from you on the design doc. The next open roadmap line was M13's **"Corn dry mill and
+dry-grind ethanol with backset, decanter, stillage evaporator and corn oil"**. That's two plants, so I
+split it. Tonight I built **dry-grind ethanol** with all four named parts: backset, decanter, stillage
+evaporator and corn oil. The **corn dry mill** (degerminator, grits, corn flour) is now its own unchecked
+line right below in the doc.
 
 (Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
 for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Flour mill research** (after Pipes and pumps; 60 flour + 40 planks + 30 bricks, or 80 RP).
-- A new **Mills** tab (after Crush) with four buildings, keys 1 to 4:
-  1. **Tempering bin** (2×2, $200): 10 wheat + 5 water → 10 tempered wheat. Water by pipe at the back.
-     Damp wheat has tougher bran, which peels off in big flakes instead of shattering into the flour.
-  2. **Break roll stand** (2×2, $300): fluted rolls crack the tempered wheat into break stock.
-  3. **Plansifter** (2×2, $250): click it to pick one of two jobs.
-     - Break stock: 9 **middlings** come out the front and 1 bran out the back.
-     - Reduced stock: 8 **flour** comes out the front and 1 **millfeed** out the back.
-  4. **Reduction roll stand** (2×2, $300): smooth rolls grind middlings into reduced stock.
-- From 10 wheat the mill makes **8 flour + 1 bran + 1 millfeed**. The Grinder makes 7.5 flour and
-  2.5 bran from the same wheat, so the mill is worth building.
-- **Millfeed feeds cows:** click a Cattle barn and pick *Feed the cows millfeed* (8 millfeed + 20 water →
-  20 milk). It's cheaper than corn gluten feed but gives the same milk.
-- The tab row was too wide with 16 tabs. Storage fell off the right edge of a 1600 px window. The tab
-  buttons are a little narrower now, so all of them fit.
+- **Dry-grind ethanol research** (after Fermentation; 60 distillers grains + 40 planks + 40 bricks, or 150 RP).
+- Four new buildings on the **Fermentation** tab, keys 6 to 9:
+  6. **Slurry tank** (3×2, $300): corn meal by chute + water by pipe at the back → corn mash out the front.
+     Click it and pick *backset*: it then uses less fresh water and takes 8 thin stillage on its right side.
+  7. **Decanter centrifuge** (3×2, $450): whole stillage in the back. Wet cake comes out the front on a belt
+     and thin stillage out the front by pipe.
+  8. **Stillage evaporator** (2×3, $500): thin stillage at the back + steam on the right → stillage syrup.
+  9. **Corn oil centrifuge** (2×2, $350): syrup in → de-oiled syrup out the front, crude corn oil out the left.
+- Machines you already have learn new recipes (click to pick):
+  - **Jet cooker**: *Cook corn mash* with steam into liquefied mash.
+  - **Fermenter**: *Ferment corn mash* into the same beer the column already distils.
+  - **Dryer**: *Dry wet cake with syrup* into distillers grains.
+- The whole loop: corn → Grinder or Hammermill → Slurry tank → Jet cooker → Fermenter → Distillation column
+  → Decanter → (thin stillage: some back to the slurry tank, the rest to the evaporator → oil centrifuge)
+  → Dryer with the wet cake.
+- 20 whole stillage now makes **4 distillers grains + about 0.5 crude corn oil**, against 2 distillers
+  grains if you dry it whole. The corn oil goes into the oil chain you already have.
 
 ## How to try it
 
-Press **T** and research **Flour mill** (or press F9 / Cmd+O to load a save that has Pipes). Then press
-**Tab** until you reach **Mills**.
+Press **T** and research **Dry-grind ethanol** (or press F9 / Cmd+O to load a save that has Fermentation).
+You'll need a Boiler for steam.
 
-1. **Temper:** place a **Tempering bin** (1). Pipe water into one back tile and put a belt with a Chute
-   into the other back tile. Belt your wheat in.
-2. **Break:** belt the bin's front through a Chute into a **Break roll stand** (2), and its front into a
-   **Plansifter** (3) the same way. Put a belt on the sifter's back to catch the bran.
-3. **Reduce:** belt the middlings into a **Reduction roll stand** (4), then into a second **Plansifter**.
-   Click the second sifter and pick *Sift reduced stock into flour*.
-4. Flour comes out the front, ready for the Oven or a flour contract. Belt the millfeed off the back to a
-   Cattle barn and click the barn to pick *millfeed*.
+1. **Mash:** grind corn into corn meal with a Grinder. Belt it through a Chute into the back of a **Slurry
+   tank** (Fermentation tab, 6), and pipe water into another back tile. Corn mash comes out the front.
+2. **Cook and ferment:** pipe the mash into a Jet cooker (steam on its right side). Click the cooker and pick
+   *Cook corn mash*. Then pipe it into a Fermenter, click it, and pick *Ferment corn mash*. Then pipe it
+   into a Distillation column, as before.
+3. **Stillage:** pipe the column's left-side whole stillage into a **Decanter** (7). Put a belt on one front
+   tile for the wet cake and a pipe on another for the thin stillage.
+4. **Backset:** run a branch of the thin-stillage pipe to the Slurry tank's right side, then click the tank
+   and pick *backset*.
+5. **Syrup and oil:** pipe the rest into a **Stillage evaporator** (8, steam on its right) and on into a
+   **Corn oil centrifuge** (9). Pipe the corn oil from its left side to a tank or the Liquids buyer.
+6. **Dry:** click a Dryer, pick *Dry wet cake with syrup*, chute in the wet cake and pipe the de-oiled syrup
+   into its back.
 
-Look for: the bin's blue spray ring over damp grain; the ridged rolls on the break stand and the shiny
-smooth ones on the reduction stand; the sifter's nested sieve frames and corner hanging rods. **B**
-(search "flour" or "middlings") shows the routes; **L** shows rates.
+What to look for:
+- The slurry tank: a creamy round tank with a mixer bridge and a yellow meal hopper.
+- The decanter: a long tapered bowl with a blue motor at one end and brown cake at the narrow end.
+- The oil centrifuge: a disc stack with a gold drop of oil on its left side, where the oil leaves.
+
+**B** (search "mash" or "stillage") shows the routes, and **L** shows rates.
 
 ## Your calls
 
-- **80 % flour is generous.** Real roller mills get about 72–76 % flour from wheat. I used 80 % so the
-  mill clearly beats the Grinder's 75 %. Another way to reward the mill would be a better flour (e.g.
-  "bread flour" that bakes more bread), keeping real yields. Tell me if you'd prefer that.
-- **One sifter building, two jobs.** You click the second Plansifter to switch it to flour, the same way
-  you set up the feed-mill line. If you'd rather sifters pick their job from whatever arrives, that
-  change would fit both mills.
-- **A new Mills tab.** I didn't use Production because it would go past ten buildings. The plan is to
-  put the corn dry mill (the next roadmap line) here too. To fit 16 tabs across the window I made the tab
-  buttons narrower (80 px, 12 pt text). On a narrow window it may be time for two rows of tabs or a dropdown.
-- **Already there before tonight:** on the Logistics tab, the building row plus the Hoe and Plant buttons
-  are wider than the window. The Airport button reaches the edge and Hoe/Plant go past it. I left that
-  alone, but it's worth a look.
-- **Gated behind Pipes, not Livestock**, so bakers can build the mill before they have animals.
-  Millfeed only matters once you have a Cattle barn. Until then it sells at a Market stall.
-- Prices and times are first guesses.
+- **Backset's reward is small.** It saves 8 fresh water per batch and takes load off the evaporator, so you
+  need less steam. But less syrup means some wet cake can't be dried; that cake sells at a Market stall
+  ($2). Real plants recycle backset mainly for water and nutrients. If you'd like a clearer prize (e.g.
+  backset mash ferments faster), say so.
+- **No condensate.** The real evaporator gives back clean water. I left that out so an unpiped water
+  outlet can't jam the evaporator. Tell me if you'd rather have it as a second output that you pipe back
+  to the slurry tank.
+- **Three click-to-pick steps** (jet cooker, fermenter, dryer) reuse machines you already have instead of
+  adding three more buildings. The Fermentation tab now has 9 of its 10 slots filled. The alternative is
+  separate "dry-grind" buildings, which would need their own tab.
+- **Same beer, same column.** Corn mash beer joins the wet-mill beer. The column still makes 6 ethanol per
+  20 beer either way.
+- Crude corn oil from the syrup is the same fluid as the corn oil from germ. In real life it's lower grade
+  (sold mostly for biodiesel and feed). It could become its own fluid later.
+- Prices, times and yields are first guesses.
 
 ## Still open
 
