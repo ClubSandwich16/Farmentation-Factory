@@ -1,5 +1,26 @@
 # Changelog
 
+## 2026-12-19
+
+- **Corn dry mill** (M13), a new research after Flour mill (60 corn meal + 40 planks + 30 bricks, or
+  90 RP). Two new buildings on the **Mills** tab (keys 5 and 6):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Degerminator** | 2×3, $400 | 10 tempered corn → 7 **tail stock** (front) + 3 **through stock** (back) | 3 s |
+  | **Gravity table** | 2×2, $250 | 6 through stock → 2 germ (front) + 4 **hominy feed** (back) | 3 s |
+  Machines you already have learn the rest (click to pick): the **Tempering bin** *Temper corn* (10 corn +
+  3 water → 10 **tempered corn**, 4 s), the **Plansifter** *Sift tail stock* (7 tail stock → 5 **corn grits**
+  front + 2 **corn flour** back, 2 s), the **Reduction rolls** *Grind grits into corn flour* (5 → 5, 3 s) and
+  the **Cattle barn** *Feed the cows hominy feed* (8 hominy feed + 20 water → 22 milk + 2 manure, 20 s).
+- 10 corn makes 5 grits, 2 corn flour, 1 germ and 2 hominy feed ($38), against $30 through the
+  Hammermill and $25 through the Grinder. The germ is the same germ the wet mill makes, so it goes on
+  to the Dryer and the screw press for corn oil.
+- Six new items: tempered corn ($1), tail stock ($2), through stock ($1), corn grits ($5), corn flour ($3)
+  and hominy feed ($2). Drawings for the degerminator (a screened drum with a cone rotor, motor at the
+  back, tail gate at the front) and the gravity table (a tilted riffled deck, germ gathering on one side).
+- *Know-how* now needs 39 technologies.
+- 611 tests.
+
 ## 2026-12-18
 
 - **Dry-grind ethanol** (M13, first part of the corn dry mill line), a new research after Fermentation
