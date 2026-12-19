@@ -186,7 +186,8 @@ func test_flour_mill_research_and_tab():
 	assert_eq(r.unlocks_recipes.size(), 6)
 	assert_true(data.building(&"tempering_bin").fluid_ports, "water by pipe")
 	assert_true(data.building(&"plansifter").back_output, "bran and millfeed out the back")
-	assert_eq(data.buildings_in(&"mills").size(), 4)
+	for id: StringName in BUILDINGS:
+		assert_true(data.buildings_in(&"mills").has(data.building(id)), "%s on the Mills tab" % id)
 	var titles := []
 	for t in GameData.CATEGORIES:
 		titles.append(t[1])

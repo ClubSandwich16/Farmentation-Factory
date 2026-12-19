@@ -1078,6 +1078,59 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var motor := start - ax * short * 0.2
 			ci.draw_rect(Rect2(motor - Vector2.ONE * short * 0.12, Vector2.ONE * short * 0.24), Color(0.3, 0.42, 0.6) * tint)
 			ci.draw_circle(start + ax * length + ax * short * 0.05, short * 0.07, Color(0.58, 0.42, 0.22) * tint)
+		&"degerminator":
+			# A degerminator from above: a long screened drum with a cone-shaped
+			# rotor inside (the ridges), a motor at one end and a tail gate at the
+			# other, where the big endosperm pieces come out.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			# The drum runs back to front, so the tail gate is on the front edge.
+			var dg_ax := Vector2(Facing.to_vector(facing))
+			var dg_across := Vector2(absf(dg_ax.y), absf(dg_ax.x))
+			var dg_len := absf(body.size.dot(dg_ax)) * 0.66
+			var dg_start := body.get_center() - dg_ax * dg_len * 0.5
+			var drum_half := short * 0.3
+			var drum := PackedVector2Array([dg_start + dg_across * drum_half, dg_start + dg_ax * dg_len + dg_across * drum_half,
+					dg_start + dg_ax * dg_len - dg_across * drum_half, dg_start - dg_across * drum_half])
+			ci.draw_colored_polygon(drum, Color(0.74, 0.78, 0.82) * tint)
+			# Screen perforations.
+			for k in 9:
+				for j in 3:
+					var p := dg_start + dg_ax * dg_len * (0.08 + k * 0.105) + dg_across * drum_half * (j - 1) * 0.62
+					ci.draw_circle(p, 0.9, Color(0.48, 0.5, 0.54) * tint)
+			# The cone rotor: ridges that widen toward the tail end.
+			for k in 6:
+				var p := dg_start + dg_ax * dg_len * (0.12 + k * 0.15)
+				var half := drum_half * (0.35 + k * 0.1)
+				ci.draw_line(p + dg_across * half, p - dg_across * half + dg_ax * short * 0.06, Color(0.36, 0.38, 0.42) * tint, 1.6)
+			drum.append(drum[0])
+			ci.draw_polyline(drum, dark, 1.5)
+			var dg_motor := dg_start - dg_ax * short * 0.14
+			ci.draw_rect(Rect2(dg_motor - Vector2.ONE * short * 0.12, Vector2.ONE * short * 0.24), Color(0.3, 0.42, 0.6) * tint)
+			var gate := dg_start + dg_ax * (dg_len + short * 0.08)
+			ci.draw_circle(gate, short * 0.1, Color(0.98, 0.86, 0.42) * tint)
+			ci.draw_arc(gate, short * 0.1, 0.0, TAU, 14, dark, 1.2)
+		&"gravity_table":
+			# A gravity table from above: a tilted, shaking deck with diagonal
+			# riffles. Heavy golden germ walks to one corner; light brown bran and
+			# fines slide off the other side.
+			ci.draw_rect(body.grow(-short * 0.05), Color(0.6, 0.66, 0.58) * tint)
+			var deck := body.grow(-short * 0.13)
+			var tilt := PackedVector2Array([deck.position + Vector2(deck.size.x * 0.08, 0.0), Vector2(deck.end.x, deck.position.y),
+					deck.end - Vector2(deck.size.x * 0.08, 0.0), Vector2(deck.position.x, deck.end.y)])
+			ci.draw_colored_polygon(tilt, Color(0.86, 0.84, 0.76) * tint)
+			for k in 7:
+				var t := (k + 0.5) / 7.0
+				var a := deck.position + Vector2(deck.size.x * t, 0.0)
+				ci.draw_line(a, a + Vector2(-deck.size.x * 0.2, deck.size.y * 0.55), Color(0.62, 0.6, 0.54) * tint, 1.0)
+			for k in 8:
+				var jit := Vector2(fposmod(k * 0.61, 1.0), fposmod(k * 0.37, 1.0))
+				ci.draw_circle(deck.position + deck.size * Vector2(0.62 + jit.x * 0.3, 0.55 + jit.y * 0.35), 1.6, Color(0.95, 0.74, 0.24) * tint)
+				ci.draw_circle(deck.position + deck.size * Vector2(0.08 + jit.x * 0.3, 0.08 + jit.y * 0.3), 1.2, Color(0.6, 0.44, 0.24) * tint)
+			tilt.append(tilt[0])
+			ci.draw_polyline(tilt, dark, 1.4)
+			var drive := Vector2(deck.end.x, deck.get_center().y)
+			ci.draw_circle(drive, short * 0.07, Color(0.3, 0.32, 0.36) * tint)
+			ci.draw_arc(drive, short * 0.11, -1.2, 1.2, 8, Color(0.3, 0.32, 0.36) * tint, 1.2)
 		&"oil_skimmer":
 			# A disc-stack centrifuge from above: a domed bowl with a ring of
 			# stacked discs and a golden drop of corn oil at its outlet.
