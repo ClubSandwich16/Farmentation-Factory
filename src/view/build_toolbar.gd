@@ -34,6 +34,9 @@ func setup(data: GameData) -> void:
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	column.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	# Stay centred if a row is ever wider than the window, so it can't push the
+	# tabs off the right edge.
+	column.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	column.offset_bottom = -14
 	column.add_theme_constant_override("separation", 6)
 	add_child(column)
@@ -51,8 +54,8 @@ func setup(data: GameData) -> void:
 	tabs.add_theme_constant_override("separation", 3)
 	column.add_child(tabs)
 	for i in GameData.CATEGORIES.size():
-		# Sized so all the tabs fit across a 1600 px wide window.
-		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(80, 28))
+		# Sized so all 17 tabs fit across a 1600 px wide window.
+		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(78, 28))
 		t.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.add_theme_font_size_override("font_size", 12)
 		t.pressed.connect(set_tab.bind(i))
@@ -111,6 +114,9 @@ func set_tab(i: int) -> void:
 	for k in _defs.size():
 		var def := _defs[k]
 		var b := _make_button("%s  %s  $%d" % [_key_name(k), def.display_name, def.price], Vector2(120, 40))
+		if _defs.size() > 8:
+			# A full tab: smaller text so all ten buttons and the hoe and planter fit.
+			b.add_theme_font_size_override("font_size", 12)
 		b.icon = _swatch(def.color)
 		var tip := PackedStringArray(["%s (%dx%d)  ·  costs $%d (refunded when removed)" % [def.display_name, def.size.x, def.size.y, def.price]])
 		if research and not research.is_building_unlocked(def):
