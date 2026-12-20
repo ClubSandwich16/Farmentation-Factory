@@ -74,6 +74,17 @@ func _draw_plant(crop: CropDef, stage: int, base: Vector2, height: float, color:
 			draw_line(top, head, dark, 1.5)
 			draw_circle(head, 2.8, Color(0.86, 0.66, 0.16))
 			draw_circle(head, 2.2, Color(0.34, 0.22, 0.12))
+	elif crop.id == &"sugar_beet":
+		# A low rosette of broad, glossy leaves; once ripe the pale shoulder of
+		# the root shows at the soil line.
+		for k in 5:
+			var a := -PI * 0.5 + (k - 2) * 0.55
+			var tip := base + Vector2.from_angle(a) * height * 1.1
+			draw_line(base, tip, dark, 1.0)
+			draw_circle(base.lerp(tip, 0.7), 1.6 + stage * 0.45, color)
+		if stage == CropSystem.STAGES - 1:
+			draw_circle(base + Vector2(0, 1.0), 2.6, Color(0.92, 0.88, 0.74))
+			draw_circle(base + Vector2(-0.8, 0.2), 0.9, Color(0.98, 0.96, 0.88))
 	elif crop.id == &"corn":
 		if stage >= 2:
 			draw_line(top, top + Vector2(-2.5, 3), color, 1.5)

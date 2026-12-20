@@ -135,4 +135,4 @@ func test_format_5_save_gets_starting_seeds():
 
 func test_crop_data_is_valid():
 	assert_eq(data.problems().size(), 0, "\n".join(data.problems()))
-	assert_eq(data.crops.size(), 5, "wheat, corn, soybeans, canola and sunflowers")
+	assert_eq(data.crops.size(), 6, "wheat, corn, soybeans, canola, sunflowers and sugar beets")

@@ -1131,6 +1131,111 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var drive := Vector2(deck.end.x, deck.get_center().y)
 			ci.draw_circle(drive, short * 0.07, Color(0.3, 0.32, 0.36) * tint)
 			ci.draw_arc(drive, short * 0.11, -1.2, 1.2, 8, Color(0.3, 0.32, 0.36) * tint, 1.2)
+		&"beet_slicer":
+			# A beet washer-slicer from above: a wash flume at the back with water
+			# sprays and bobbing beets, and a round slicing drum with knife blocks
+			# at the front, where the cossettes drop out.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var bs_back := c - fwd * short * 0.22
+			var flume := Rect2(bs_back - Vector2.ONE * short * 0.3, Vector2.ONE * short * 0.6)
+			ci.draw_rect(flume, Color(0.42, 0.62, 0.8) * tint)
+			ci.draw_rect(flume, dark, false, 1.2)
+			for k in 4:
+				var jit := Vector2(fposmod(k * 0.53, 1.0) - 0.5, fposmod(k * 0.81, 1.0) - 0.5)
+				ci.draw_circle(bs_back + jit * short * 0.4, short * 0.07, Color(0.92, 0.88, 0.74) * tint)
+			for k in 3:
+				var spray := bs_back + Vector2(-fwd.y, fwd.x) * short * (k - 1) * 0.2 - fwd * short * 0.3
+				ci.draw_line(spray, spray + fwd * short * 0.12, Color(0.8, 0.92, 1.0) * tint, 1.2)
+			var drum_at := c + fwd * short * 0.24
+			ci.draw_circle(drum_at, short * 0.22, dark)
+			ci.draw_circle(drum_at, short * 0.2, Color(0.78, 0.8, 0.82) * tint)
+			for k in 6:
+				var a := k * TAU / 6.0
+				ci.draw_line(drum_at + Vector2.from_angle(a) * short * 0.07, drum_at + Vector2.from_angle(a + 0.4) * short * 0.19, Color(0.38, 0.4, 0.44) * tint, 1.6)
+			ci.draw_circle(drum_at, short * 0.05, dark)
+		&"diffuser":
+			# A slope (DdS-style) diffuser from above: a long trough with twin screw
+			# flights carrying cossettes from the back to the front, while hot water
+			# runs the other way and turns brown with sugar as it goes.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var df_across := Vector2(absf(fwd.y), absf(fwd.x))
+			var df_len := absf(body.size.dot(fwd)) * 0.84
+			var df_start := c - fwd * df_len * 0.5
+			var df_half := short * 0.34
+			var trough := PackedVector2Array([df_start + df_across * df_half, df_start + fwd * df_len + df_across * df_half,
+					df_start + fwd * df_len - df_across * df_half, df_start - df_across * df_half])
+			ci.draw_colored_polygon(trough, Color(0.5, 0.66, 0.8) * tint)
+			# Juice darkens toward the back, where it leaves.
+			for k in 6:
+				var t := k / 6.0
+				var seg_a := df_start + fwd * df_len * t
+				var seg := PackedVector2Array([seg_a + df_across * df_half, seg_a + fwd * df_len / 6.0 + df_across * df_half,
+						seg_a + fwd * df_len / 6.0 - df_across * df_half, seg_a - df_across * df_half])
+				ci.draw_colored_polygon(seg, Color(0.62, 0.5, 0.36, 0.85 - t * 0.75) * tint)
+			# Two screws: zigzag flights side by side.
+			for side: float in [-1.0, 1.0]:
+				var axis := df_start + df_across * df_half * 0.5 * side
+				var flight := PackedVector2Array()
+				for k in 15:
+					flight.append(axis + fwd * df_len * (0.03 + k * 0.067) + df_across * df_half * 0.38 * (1.0 if k % 2 == 0 else -1.0))
+				ci.draw_polyline(flight, Color(0.34, 0.36, 0.4) * tint, 1.4)
+				ci.draw_line(axis + fwd * df_len * 0.02, axis + fwd * df_len * 0.98, Color(0.28, 0.3, 0.34) * tint, 1.8)
+			for k in 10:
+				var jit := Vector2(fposmod(k * 0.43, 1.0), fposmod(k * 0.71, 1.0))
+				var p := df_start + fwd * df_len * (0.1 + jit.x * 0.8) + df_across * df_half * (jit.y - 0.5) * 1.6
+				ci.draw_line(p, p + df_across * 3.0 + fwd * 1.5, Color(0.94, 0.9, 0.76) * tint, 1.4)
+			trough.append(trough[0])
+			ci.draw_polyline(trough, dark, 1.5)
+			var df_motor := df_start + fwd * (df_len + short * 0.02)
+			ci.draw_rect(Rect2(df_motor - Vector2.ONE * short * 0.1, Vector2.ONE * short * 0.2), Color(0.3, 0.42, 0.6) * tint)
+		&"pulp_press":
+			# A vertical screw press from above: a round perforated basket with the
+			# screw's spiral flight inside, squeezing water out through the holes.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var pp := c
+			ci.draw_circle(pp, short * 0.36, dark)
+			ci.draw_circle(pp, short * 0.34, Color(0.72, 0.74, 0.76) * tint)
+			for k in 16:
+				var a := k * TAU / 16.0
+				ci.draw_circle(pp + Vector2.from_angle(a) * short * 0.3, 1.0, Color(0.46, 0.48, 0.52) * tint)
+			ci.draw_circle(pp, short * 0.25, Color(0.72, 0.66, 0.5) * tint)
+			var spiral := PackedVector2Array()
+			for k in 25:
+				var a := k * 0.42
+				spiral.append(pp + Vector2.from_angle(a) * short * (0.04 + k * 0.008))
+			ci.draw_polyline(spiral, Color(0.34, 0.36, 0.4) * tint, 1.6)
+			ci.draw_circle(pp, short * 0.05, Color(0.3, 0.42, 0.6) * tint)
+			for k in 3:
+				var drip := pp + Vector2.from_angle(k * TAU / 3.0 + 0.5) * short * 0.4
+				ci.draw_circle(drip, 1.3, Color(0.7, 0.8, 0.9) * tint)
+		&"pulp_dryer":
+			# A rotary drum dryer from above: a long drum across the building on
+			# two riding rings, a burner hood with a flame at the back end, and
+			# dried pulp tumbling inside.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var pd_ax := Vector2(absf(fwd.y), absf(fwd.x))
+			var pd_len := absf(body.size.dot(pd_ax)) * 0.8
+			var pd_start := c - pd_ax * pd_len * 0.5
+			var pd_half := short * 0.28
+			var pd_drum := PackedVector2Array([pd_start + fwd * pd_half, pd_start + pd_ax * pd_len + fwd * pd_half,
+					pd_start + pd_ax * pd_len - fwd * pd_half, pd_start - fwd * pd_half])
+			ci.draw_colored_polygon(pd_drum, Color(0.66, 0.6, 0.52) * tint)
+			# A shaded band shows it's round.
+			var shade := PackedVector2Array([pd_start - fwd * pd_half * 0.2, pd_start + pd_ax * pd_len - fwd * pd_half * 0.2,
+					pd_start + pd_ax * pd_len - fwd * pd_half, pd_start - fwd * pd_half])
+			ci.draw_colored_polygon(shade, Color(0.5, 0.44, 0.38) * tint)
+			for k in 2:
+				var ring := pd_start + pd_ax * pd_len * (0.25 + k * 0.5)
+				ci.draw_line(ring + fwd * (pd_half + 2.0), ring - fwd * (pd_half + 2.0), Color(0.3, 0.3, 0.32) * tint, 3.0)
+			for k in 7:
+				var jit := fposmod(k * 0.61, 1.0)
+				ci.draw_circle(pd_start + pd_ax * pd_len * (0.1 + k * 0.12) + fwd * pd_half * (jit - 0.5), 1.4, Color(0.5, 0.4, 0.26) * tint)
+			pd_drum.append(pd_drum[0])
+			ci.draw_polyline(pd_drum, dark, 1.4)
+			var hood := pd_start - pd_ax * short * 0.06
+			ci.draw_rect(Rect2(hood - Vector2.ONE * short * 0.16, Vector2.ONE * short * 0.32), Color(0.4, 0.4, 0.42) * tint)
+			ci.draw_circle(hood, short * 0.08, Color(1.0, 0.56, 0.18) * tint)
+			ci.draw_circle(hood, short * 0.04, Color(1.0, 0.86, 0.4) * tint)
 		&"oil_skimmer":
 			# A disc-stack centrifuge from above: a domed bowl with a ring of
 			# stacked discs and a golden drop of corn oil at its outlet.

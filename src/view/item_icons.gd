@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -409,6 +409,27 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				ci.draw_colored_polygon(cup, color)
 				ci.draw_polyline(cup + PackedVector2Array([cup[0]]), OUTLINE, line)
 				ci.draw_line(c + Vector2(-r * 0.25, r * 0.12), c + Vector2(r * 0.25, r * 0.12), color.darkened(0.12), line)
+		&"beet":
+			# A sugar beet: a fat, pale, tapering root with a green leafy crown.
+			var leaf := Color(0.36, 0.6, 0.28)
+			for k in 3:
+				var tip := at + Vector2((k - 1) * r * 0.45, -r * 0.95)
+				_poly(ci, [at + Vector2(-r * 0.1, -r * 0.4), tip + Vector2(-r * 0.12, 0), tip + Vector2(r * 0.12, 0), at + Vector2(r * 0.1, -r * 0.4)], leaf.darkened(0.1 * k))
+			var root := PackedVector2Array()
+			for i in 13:
+				var a := PI * i / 12.0
+				root.append(at + Vector2(cos(a) * r * 0.55, -r * 0.35 - sin(a) * r * 0.1))
+			root.reverse()
+			root.append(at + Vector2(r * 0.08, r * 0.95))
+			root.append(at + Vector2(-r * 0.08, r * 0.95))
+			var outer := PackedVector2Array()
+			for v in root:
+				outer.append(at + (v - at) * 1.08)
+			ci.draw_colored_polygon(outer, OUTLINE)
+			ci.draw_colored_polygon(root, color)
+			ci.draw_line(at + Vector2(-r * 0.25, 0), at + Vector2(-r * 0.05, r * 0.02), dark, line * 0.7)
+			ci.draw_line(at + Vector2(r * 0.12, r * 0.35), at + Vector2(r * 0.28, r * 0.3), dark, line * 0.7)
+			ci.draw_circle(at + Vector2(-r * 0.22, -r * 0.2), r * 0.1, light)
 		&"carton":
 			# An open egg carton from above: a grey pulp tray with two rows of three eggs.
 			var tray := Rect2(at - Vector2(r * 0.95, r * 0.65), Vector2(r * 1.9, r * 1.3))
