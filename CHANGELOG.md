@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-20
+
+- **Sugar beets** (M13, first part of the beet sugar line), a new research after Refining (60 flour +
+  40 planks + 30 bricks, or 100 RP; comes with 20 sugar beets to plant).
+- **Sugar beets are a sixth crop** (P to pick): 6 beets a tile at 50% fertility (corn gives 4), 110 s to
+  ripen (corn 90 s), best in moist soil, fastest in summer, dormant in winter. Drawn as a low rosette of
+  broad leaves; the pale shoulder of the root shows when ripe. New beet icon.
+- A new **Sugar** tab (after Mills) with four buildings (keys 1 to 4):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Beet washer-slicer** | 2×2, $250 | 10 sugar beets + 4 water (back pipe) → 10 **cossettes** | 3 s |
+  | **Diffuser** | 2×4, $500 | 10 cossettes + 12 water → 16 **raw juice** (front pipe) + 6 **wet pulp** (front belt); or 10 cossettes + 6 water + 6 **press water** (right side) → 18 raw juice + 6 wet pulp (click to pick) | 4 s |
+  | **Pulp press** | 2×2, $300 | 6 wet pulp → 3 **pressed pulp** (front belt) + 6 press water (front pipe) | 2 s |
+  | **Pulp dryer** | 3×2, $400 | 3 pressed pulp + 2 steam (back pipe) → 2 **dried beet pulp** | 3 s |
+- The **Cattle barn** learns *Feed the cows beet pulp* (8 dried beet pulp + 20 water → 22 milk + 2 manure, 20 s).
+- Raw juice sells at the Liquids buyer for $0.30 a unit until the sugar end (lime, carbonation,
+  evaporators, vacuum pans, centrifugals) arrives. 10 beets with press water recycled make 18 raw juice
+  and 2 dried beet pulp ($11.40), against $10 for the beets.
+- Five new items (sugar beets $1, cossettes $1, wet beet pulp $1, pressed beet pulp $1, dried beet pulp $3)
+  and two fluids (raw beet juice, pulp press water). Drawings for each building: a wash flume and slicing
+  drum, a long twin-screw trough with juice browning toward the back, a round screw-press basket, and a
+  rotary drum dryer with a burner.
+- **Building menu fix:** on a tab with ten buildings (Logistics) the row was wider than the window and
+  pushed the menu right, so Storage and the Hoe and Plant buttons were off screen. The menu now stays
+  centred, full tabs use slightly smaller button text, and all 17 tabs fit.
+- *Know-how* now needs 40 technologies.
+- 622 tests.
+
 ## 2026-12-19
 
 - **Corn dry mill** (M13), a new research after Flour mill (60 corn meal + 40 planks + 30 bricks, or

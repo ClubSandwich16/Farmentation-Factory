@@ -1,69 +1,78 @@
-# Night of 2026-12-19: corn dry mill
+# Night of 2026-12-20: sugar beets, part one
 
-No new comments from you on the design doc. The next open roadmap line was M13's **"Corn dry mill:
-tempering, degerminator, grits, corn flour and germ"** (the half I split off last night). I built all
-five parts tonight.
+No new comments from you on the design doc. The next open roadmap line was M13's **"Sugar beets:
+diffuser, lime kiln and carbonation, evaporators, vacuum pans, centrifugals, pulp dryer"**. That is two
+nights of work, so I split it. Tonight: the beet crop and the front of the factory (slicing, diffusion,
+pulp). I added the rest as a new unchecked line under it: *lime kiln and carbonation, evaporators,
+vacuum pans, centrifugals; white sugar and molasses*.
 
 (Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
 for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Corn dry mill research** (after Flour mill; 60 corn meal + 40 planks + 30 bricks, or 90 RP).
-- Two new buildings on the **Mills** tab, keys 5 and 6:
-  5. **Degerminator** (2×3, $400): 10 tempered corn → 7 **tail stock** out the front (clean endosperm
-     pieces) + 3 **through stock** out the back (germ and hull that fell through the screen).
-  6. **Gravity table** (2×2, $250): 6 through stock → 2 **germ** out the front + 4 **hominy feed** out the back.
-- Machines you already have from the flour mill learn new recipes (click to pick):
-  - **Tempering bin**: *Temper corn* (10 corn + 3 water by pipe → 10 tempered corn).
-  - **Plansifter**: *Sift tail stock* → 5 **corn grits** out the front, 2 **corn flour** out the back.
-  - **Reduction rolls**: *Grind grits into corn flour* (5 → 5), if you'd rather have flour than grits.
-  - **Cattle barn**: *Feed the cows hominy feed* (8 + 20 water → 22 milk + 2 manure).
-- The whole line: corn → Tempering bin → Degerminator → (front) Plansifter → grits + corn flour;
-  (back) Gravity table → germ to the Dryer and Screw press for corn oil, hominy feed to the cows or market.
-- 10 corn now makes **$38** of products (5 grits, 2 corn flour, 1 germ, 2 hominy feed), against $30
-  through the Hammermill and $25 through the Grinder.
+- **Sugar beets, a sixth crop.** P cycles to them. 6 beets a tile (corn gives 4) but 110 s to ripen
+  (corn 90 s). They like moist soil, grow fastest in summer and stop in winter. On the field they're a
+  low rosette of broad leaves, and the pale top of the root shows when they're ripe.
+- **Sugar beets research** (after Refining; 60 flour + 40 planks + 30 bricks, or 100 RP). It comes with
+  20 beets to plant.
+- A new **Sugar** tab after Mills, keys 1–4:
+  1. **Beet washer-slicer** (2×2, $250): 10 beets + 4 water (pipe, back) → 10 **cossettes** (thin strips).
+  2. **Diffuser** (2×4, $500): 10 cossettes + 12 water (back) → 16 **raw juice** by pipe at the front, and
+     6 **wet pulp** on a belt at the front.
+  3. **Pulp press** (2×2, $300): 6 wet pulp → 3 **pressed pulp** (belt, front) + 6 **press water** (pipe, front).
+  4. **Pulp dryer** (3×2, $400): 3 pressed pulp + 2 steam (back) → 2 **dried beet pulp**.
+- **Press water recycle:** click the Diffuser and pick *with press water*. It then takes 6 water at the
+  back and 6 press water on its **right side** and makes **18** juice instead of 16. That's how real
+  factories do it: press water still holds sugar.
+- **Cattle barn** learns *Feed the cows beet pulp*.
+- Raw juice sells at a **Liquids buyer** ($0.30) until the sugar end exists.
+- **Menu fix:** on the Logistics tab the ten building buttons were wider than the window, so the menu slid
+  right and Storage, Hoe and Plant were off screen. The menu now stays centred and everything fits,
+  including the new 17th tab.
 
 ## How to try it
 
-Press **T** and research **Corn dry mill** (it needs Flour mill first; or load a save that has it with
-F9 / Cmd+O).
+Press **T** and research **Sugar beets** (or load a save with everything unlocked).
 
-1. **Temper:** place a Tempering bin (Mills tab, 1), click it and pick *Temper corn*. Pipe water into one
-   back tile and chute corn into the other.
-2. **Degerminate:** belt the tempered corn through a Chute into a **Degerminator** (Mills tab, 5). Put a
-   belt on its front for tail stock and another on its back for through stock.
-3. **Sift:** chute the tail stock into a Plansifter (3), click it and pick *Sift tail stock*. Grits come out
-   the front, corn flour out the back.
-4. **Germ:** chute the through stock into a **Gravity table** (6). Germ comes out the front: belt it to a
-   Dryer, then a Screw press for corn oil. Hominy feed comes out the back.
-5. Optional: click Reduction rolls (4), pick *Grind grits into corn flour*, and feed it grits.
+1. **Grow:** H to hoe a field, P until it says *Sugar beets*, plant, wait (or 4x speed with +), harvest.
+2. **Slice:** place a Beet washer-slicer (Sugar tab, 1). Pipe water into one back tile and chute beets into
+   the other.
+3. **Diffuse:** belt the cossettes through a Chute into a **Diffuser** (2), with water piped into its back.
+   Put a belt on one front tile (wet pulp) and a pipe or tank on the other (raw juice), then pipe the juice
+   to a Liquids buyer.
+4. **Pulp:** chute the wet pulp into a **Pulp press** (3). Belt the pressed pulp into a **Pulp dryer** (4)
+   with steam piped into its back (Boiler). Pipe the press water back to the Diffuser's right side and
+   click the Diffuser to pick *with press water*.
 
 What to look for:
-- The degerminator: a long grey screened drum with dark ridges (the cone rotor), a blue motor at the
-  back and a yellow tail gate at the front, where the tail stock leaves. It turns with R.
-- The gravity table: a pale tilted deck with diagonal riffles, gold germ gathering in one corner and brown
-  bran in the other, with a little drive wheel on the side.
+- The diffuser: a long trough with two zigzag screws. The liquid goes from blue at the front (fresh water)
+  to brown at the back (sweet juice), with cossette strips riding the screws.
+- The washer-slicer: a blue wash flume with bobbing beets, and a round slicing drum at the front.
+- The pulp press: a round, perforated basket with a spiral screw. The dryer: a rotary drum on two rings,
+  with a burner flame at one end.
+- On the Logistics tab, all ten buttons plus Hoe and Plant now fit, and Storage is visible again.
 
-**B** (search "grits" or "tail stock") shows the routes, and **L** shows rates.
+**B** (search "beet" or "raw juice") shows the routes, and **L** shows rates.
 
 ## Your calls
 
-- **Grits at $5.** At my first guess ($4) the four-machine line beat the one-machine Hammermill by only
-  10%, so I raised grits to $5. Grits sell at the Market stall only for now. A brewery order for
-  brewer's grits (or a town that buys corn flour) would give the line a real customer. Want one?
-- **Germ is the wet mill's germ.** Real dry-mill germ is drier and is usually pressed, not solvent
-  extracted. I reused the existing germ item so it joins the Dryer → Screw press line you already have.
-  It could become its own "dry-milled germ" that skips the Dryer.
-- **One grits size.** Real dry mills sort flaking grits, brewer's grits, coarse meal, fine meal and
-  flour. I kept two products (grits and corn flour) so the Plansifter stays one click. More sizes could
-  come later as extra Plansifter recipes.
-- **Through stock goes straight to the table.** Real mills dry, cool and aspirate the stock first. I
-  folded that into the Gravity table so the line stays at two new buildings. The Mills tab now has 6 of
-  its 10 slots filled.
+- **The diffuser's juice runs out the front.** In a real slope diffuser the juice leaves at the back
+  (where the cossettes go in) and the pulp leaves at the front. The game's ports put fluid out at the front
+  only, so juice and pulp both leave at the front. I can add a "fluid out the back" port if you'd like it
+  to be true to life.
+- **Raw juice is cheap on purpose.** The line only beats selling beets by about 14% today ($11.40 vs $10 per
+  10 beets). It should pay properly once raw juice becomes white sugar and molasses next time. If you'd like
+  beets to pay more now, I can raise raw juice to $0.40.
+- **Washing and slicing are one building.** Real factories have a beet washer, stone catcher and slicer. I
+  combined them, like the egg washer-candler. Tare soil and beet tails are left out.
+- **What's next:** the lime kiln (limestone → lime and CO2), carbonation tanks (juice + milk of lime + CO2 →
+  thin juice + lime mud), evaporators (reuse the existing Evaporator?), vacuum pans and centrifugals (white
+  sugar + molasses). Molasses could feed the Fermenter or the cows. Do you want limestone as a new rock
+  deposit, or bought in?
 - Prices, times and yields are first guesses.
 
 ## Still open
 
 The unit test run still prints "ObjectDB instances leaked" and "resources still in use" at exit. It only
-happens in tests and is harmless (it was there before tonight). The game's smoke run is clean.
+happens in tests and is harmless (it was there before). The game's smoke run is clean.
