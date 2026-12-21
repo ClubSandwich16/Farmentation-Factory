@@ -209,7 +209,7 @@ func test_sugar_beets_research_and_tab():
 	for id: StringName in RECIPES:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
 	assert_true(data.building(&"diffuser").side_fluid_in, "press water on the right")
-	assert_eq(data.buildings_in(&"sugar").size(), 4)
+	assert_eq(data.buildings_in(&"sugar").slice(0, 4).map(func(b: BuildingDef) -> StringName: return b.id), BUILDINGS, "the beet front end comes first on the tab")
 	var titles := []
 	for t in GameData.CATEGORIES:
 		titles.append(t[1])
