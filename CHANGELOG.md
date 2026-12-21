@@ -1,5 +1,31 @@
 # Changelog
 
+## 2026-12-21
+
+- **Beet sugar** (M13, second part of the beet sugar line), a new research after Sugar beets (60 dried
+  beet pulp + 40 planks + 40 bricks, or 140 RP). Five new buildings on the **Sugar** tab (keys 5 to 9):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Lime kiln** | 2×3, $400 | 4 stone + 1 log → 2 **quicklime** (front belt) + 6 CO2 (front pipe; vents if not piped) | 5 s |
+  | **Carbonation tank** | 2×3, $500 | 20 raw juice (back) + 6 CO2 (right side) + 2 quicklime → 20 **thin juice** (front pipe) + 2 **lime cake** (front belt) | 3 s |
+  | **Juice evaporator** | 2×3, $500 | 20 thin juice + 8 steam (right side) → 8 **thick juice** (front) + 12 water (left side) | 3 s |
+  | **Vacuum pan** | 2×2, $600 | 8 thick juice + 4 steam (right side) → 8 **massecuite** | 5 s |
+  | **Sugar centrifugal** | 2×2, $450 | 8 massecuite → 4 **white sugar** (front belt) + 3 **molasses** (front pipe) | 2 s |
+- One kiln burn makes exactly the lime and CO2 for one carbonation.
+- The **Fermenter** learns *Ferment molasses* (20 molasses → 20 beer + 10 CO2, 16 s).
+- 10 beets (with press water recycled) now make about 3.6 white sugar, 2.7 molasses and 2 dried pulp
+  (about $25), against $11.40 selling the raw juice and $10 selling the beets.
+- Three new items (quicklime $2, lime cake $1, white sugar $5, with a new sugar-cube icon) and four
+  fluids (thin juice, thick juice, massecuite, molasses $0.40 at the Liquids buyer). Drawings for the
+  lime kiln (stone shaft with a glowing burning zone and a charging hopper), carbonation tank (two
+  tanks, muddy to clear, with CO2 bubbles), vacuum pan (domed pan of golden massecuite with crystals
+  and a sight glass) and sugar centrifugal (perforated basket with a white sugar wall); the juice
+  evaporator reuses the evaporator drawing.
+- **Fix:** the Evaporator drawing now turns with the building (its three effects stayed upright when it
+  faced east or west).
+- *Know-how* now needs 41 technologies.
+- 633 tests.
+
 ## 2026-12-20
 
 - **Sugar beets** (M13, first part of the beet sugar line), a new research after Refining (60 flour +

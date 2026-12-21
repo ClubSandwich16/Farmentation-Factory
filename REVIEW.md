@@ -1,75 +1,78 @@
-# Night of 2026-12-20: sugar beets, part one
+# Night of 2026-12-21: beet sugar, part two
 
-No new comments from you on the design doc. The next open roadmap line was M13's **"Sugar beets:
-diffuser, lime kiln and carbonation, evaporators, vacuum pans, centrifugals, pulp dryer"**. That is two
-nights of work, so I split it. Tonight: the beet crop and the front of the factory (slicing, diffusion,
-pulp). I added the rest as a new unchecked line under it: *lime kiln and carbonation, evaporators,
-vacuum pans, centrifugals; white sugar and molasses*.
+No new comments from you on the design doc. The next open roadmap line was M13's **"Beet sugar: lime
+kiln and carbonation, evaporators, vacuum pans, centrifugals; white sugar and molasses"** (the second half
+of last night's split). It's all done tonight, so the beet line now runs from the field to white sugar.
 
 (Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
 for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Sugar beets, a sixth crop.** P cycles to them. 6 beets a tile (corn gives 4) but 110 s to ripen
-  (corn 90 s). They like moist soil, grow fastest in summer and stop in winter. On the field they're a
-  low rosette of broad leaves, and the pale top of the root shows when they're ripe.
-- **Sugar beets research** (after Refining; 60 flour + 40 planks + 30 bricks, or 100 RP). It comes with
-  20 beets to plant.
-- A new **Sugar** tab after Mills, keys 1–4:
-  1. **Beet washer-slicer** (2×2, $250): 10 beets + 4 water (pipe, back) → 10 **cossettes** (thin strips).
-  2. **Diffuser** (2×4, $500): 10 cossettes + 12 water (back) → 16 **raw juice** by pipe at the front, and
-     6 **wet pulp** on a belt at the front.
-  3. **Pulp press** (2×2, $300): 6 wet pulp → 3 **pressed pulp** (belt, front) + 6 **press water** (pipe, front).
-  4. **Pulp dryer** (3×2, $400): 3 pressed pulp + 2 steam (back) → 2 **dried beet pulp**.
-- **Press water recycle:** click the Diffuser and pick *with press water*. It then takes 6 water at the
-  back and 6 press water on its **right side** and makes **18** juice instead of 16. That's how real
-  factories do it: press water still holds sugar.
-- **Cattle barn** learns *Feed the cows beet pulp*.
-- Raw juice sells at a **Liquids buyer** ($0.30) until the sugar end exists.
-- **Menu fix:** on the Logistics tab the ten building buttons were wider than the window, so the menu slid
-  right and Storage, Hoe and Plant were off screen. The menu now stays centred and everything fits,
-  including the new 17th tab.
+- A **Beet sugar** research after Sugar beets (60 dried beet pulp + 40 planks + 40 bricks, or 140 RP).
+- Five new buildings on the **Sugar** tab, keys 5–9:
+  5. **Lime kiln** (2×3, $400): 4 stone + 1 log → 2 **quicklime** on a belt at the front, and 6 CO2 by pipe
+     at the front. With no pipe, the CO2 just goes up the stack and the kiln keeps running.
+  6. **Carbonation tank** (2×3, $500): 20 raw juice (pipe, back) + 6 CO2 (pipe, **right side**) + 2 quicklime
+     (chute) → 20 **thin juice** (pipe, front) + 2 **lime cake** (belt, front). One kiln burn feeds exactly
+     one carbonation.
+  7. **Juice evaporator** (2×3, $500): 20 thin juice (back) + 8 steam (right) → 8 **thick juice** (front) +
+     12 **water** (left side). That water is clean, so you can pipe it back to the Diffuser or the slicer.
+  8. **Vacuum pan** (2×2, $600): 8 thick juice (back) + 4 steam (right) → 8 **massecuite** (front).
+  9. **Sugar centrifugal** (2×2, $450): 8 massecuite (back) → 4 **white sugar** (belt, front) + 3 **molasses**
+     (pipe, front).
+- The **Fermenter** learns *Ferment molasses* (20 molasses → 20 beer + 10 CO2, 16 s), so molasses can go on
+  to ethanol through the column you already have.
+- **What it pays:** 10 beets now make about 3.6 white sugar ($5 each), 2.7 molasses ($0.40 at a Liquids
+  buyer) and 2 dried pulp: about $25, against $11.40 for raw juice and $10 for the beets.
+- **Evaporator drawing fix:** the refinery's Evaporator (and the new juice evaporator) now turns with the
+  building. Before, its three effects stayed upright when it faced east or west.
 
 ## How to try it
 
-Press **T** and research **Sugar beets** (or load a save with everything unlocked).
+Press **T** and research **Sugar beets**, then **Beet sugar** (or load a save with everything unlocked).
+Build last night's front end (slicer → diffuser) so you have raw juice in a pipe, plus a Boiler for steam.
 
-1. **Grow:** H to hoe a field, P until it says *Sugar beets*, plant, wait (or 4x speed with +), harvest.
-2. **Slice:** place a Beet washer-slicer (Sugar tab, 1). Pipe water into one back tile and chute beets into
-   the other.
-3. **Diffuse:** belt the cossettes through a Chute into a **Diffuser** (2), with water piped into its back.
-   Put a belt on one front tile (wet pulp) and a pipe or tank on the other (raw juice), then pipe the juice
-   to a Liquids buyer.
-4. **Pulp:** chute the wet pulp into a **Pulp press** (3). Belt the pressed pulp into a **Pulp dryer** (4)
-   with steam piped into its back (Boiler). Pipe the press water back to the Diffuser's right side and
-   click the Diffuser to pick *with press water*.
+1. **Lime:** quarry some stone and chop logs, and put them in a **Lime kiln** (Sugar tab, 5) by chute or
+   drag-and-drop. Belt the quicklime away from the front; put a pipe on the other front tile for the CO2.
+2. **Carbonate:** a **Carbonation tank** (6) with raw juice piped into its back, the kiln's CO2 piped into
+   its **right side**, and the quicklime chuted into the other back tile. Thin juice comes out the front
+   by pipe; lime cake on a belt.
+3. **Evaporate:** a **Juice evaporator** (7): thin juice at the back, steam on the right, thick juice out
+   the front. Pipe the water from its **left side** somewhere (a tank, or back to the Diffuser), or it
+   stops when full.
+4. **Boil and spin:** a **Vacuum pan** (8) with thick juice at the back and steam on the right, then a
+   **Sugar centrifugal** (9). Belt the sugar to a Market stall and pipe molasses to a Liquids buyer, or
+   click a Fermenter and pick *Ferment molasses*.
 
 What to look for:
-- The diffuser: a long trough with two zigzag screws. The liquid goes from blue at the front (fresh water)
-  to brown at the back (sweet juice), with cossette strips riding the screws.
-- The washer-slicer: a blue wash flume with bobbing beets, and a round slicing drum at the front.
-- The pulp press: a round, perforated basket with a spiral screw. The dryer: a rotary drum on two rings,
-  with a burner flame at one end.
-- On the Logistics tab, all ten buttons plus Hoe and Plant now fit, and Storage is visible again.
+- The lime kiln: a round stone shaft with white lumps glowing orange, and the charging hopper at the back.
+- The carbonation tank: two round tanks, muddy brown at the back and clear gold at the front, with CO2
+  bubbles and an agitator bridge across each.
+- The vacuum pan: a domed pan of golden massecuite with little white crystals, a vapour line and a
+  blue sight glass. The centrifugal: a basket lined with a white wall of sugar, molasses dark at the rim.
+- Grey right-side stubs (steam, CO2) and the amber left-side stub on the juice evaporator.
+- White sugar on belts shows as three little sugar cubes.
 
-**B** (search "beet" or "raw juice") shows the routes, and **L** shows rates.
+**B** (search "sugar" or "molasses") shows the routes, and **L** shows rates.
 
 ## Your calls
 
-- **The diffuser's juice runs out the front.** In a real slope diffuser the juice leaves at the back
-  (where the cossettes go in) and the pulp leaves at the front. The game's ports put fluid out at the front
-  only, so juice and pulp both leave at the front. I can add a "fluid out the back" port if you'd like it
-  to be true to life.
-- **Raw juice is cheap on purpose.** The line only beats selling beets by about 14% today ($11.40 vs $10 per
-  10 beets). It should pay properly once raw juice becomes white sugar and molasses next time. If you'd like
-  beets to pay more now, I can raise raw juice to $0.40.
-- **Washing and slicing are one building.** Real factories have a beet washer, stone catcher and slicer. I
-  combined them, like the egg washer-candler. Tare soil and beet tails are left out.
-- **What's next:** the lime kiln (limestone → lime and CO2), carbonation tanks (juice + milk of lime + CO2 →
-  thin juice + lime mud), evaporators (reuse the existing Evaporator?), vacuum pans and centrifugals (white
-  sugar + molasses). Molasses could feed the Fermenter or the cows. Do you want limestone as a new rock
-  deposit, or bought in?
+- **Limestone is plain stone for now.** You asked last time whether limestone should be a new rock
+  deposit or bought in; you hadn't answered, so the Lime kiln burns the stone you already quarry. That
+  means stone (and the kiln's log) are hand-gathered, about 0.8 stone a second for one carbonation line.
+  Options: (a) a **Limestone** deposit on the map plus a quarry machine, (b) a **lime supply** you buy
+  in (like the hexane supply tank), or (c) leave it. I lean to (b) for now and (a) when quarries come.
+- **The juice evaporator is its own building** in the Sugar tab, not the refinery Evaporator. Research
+  can only gate a building once, so reusing it would have meant Beet sugar either needs Syrup refining
+  first or steals its unlock. The drawing is shared.
+- **Simplified chemistry:** quicklime goes straight into the carbonation tank (no slaking to milk of
+  lime), first and second carbonation are one step, and there's one massecuite strike (real plants boil
+  A, B and C sugars and re-melt the low grades). Happy to split any of these if you want more steps.
+- **Lime cake** only sells at a Market stall ($1). Farmers spread it on acid soils; it could raise field
+  fertility through the Manure spreader if you'd like.
+- **No sugar contract yet.** A town that buys white sugar (bakeries, a confectioner) would give the line
+  a goal. Want one?
 - Prices, times and yields are first guesses.
 
 ## Still open
