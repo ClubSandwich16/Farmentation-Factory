@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet", &"cubes"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -430,6 +430,24 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 			ci.draw_line(at + Vector2(-r * 0.25, 0), at + Vector2(-r * 0.05, r * 0.02), dark, line * 0.7)
 			ci.draw_line(at + Vector2(r * 0.12, r * 0.35), at + Vector2(r * 0.28, r * 0.3), dark, line * 0.7)
 			ci.draw_circle(at + Vector2(-r * 0.22, -r * 0.2), r * 0.1, light)
+		&"cubes":
+			# Three sugar cubes, two side by side and one on top, each with a
+			# lit top face and a shaded side face so they read as cubes.
+			for k: Vector2 in [Vector2(-0.42, 0.28), Vector2(0.42, 0.28), Vector2(0.0, -0.38)]:
+				var o := at + k * r
+				var s := r * 0.4
+				var top := PackedVector2Array([o + Vector2(-s, -s * 0.5), o + Vector2(0, -s), o + Vector2(s, -s * 0.5), o + Vector2(0, 0)])
+				var left := PackedVector2Array([o + Vector2(-s, -s * 0.5), o, o + Vector2(0, s), o + Vector2(-s, s * 0.5)])
+				var right := PackedVector2Array([o, o + Vector2(s, -s * 0.5), o + Vector2(s, s * 0.5), o + Vector2(0, s)])
+				var hull := PackedVector2Array([o + Vector2(-s, -s * 0.5), o + Vector2(0, -s), o + Vector2(s, -s * 0.5),
+						o + Vector2(s, s * 0.5), o + Vector2(0, s), o + Vector2(-s, s * 0.5)])
+				var outer := PackedVector2Array()
+				for v in hull:
+					outer.append(o + (v - o) * 1.12)
+				ci.draw_colored_polygon(outer, OUTLINE)
+				ci.draw_colored_polygon(left, color.darkened(0.12))
+				ci.draw_colored_polygon(right, color.darkened(0.25))
+				ci.draw_colored_polygon(top, light)
 		&"carton":
 			# An open egg carton from above: a grey pulp tray with two rows of three eggs.
 			var tray := Rect2(at - Vector2(r * 0.95, r * 0.65), Vector2(r * 1.9, r * 1.3))

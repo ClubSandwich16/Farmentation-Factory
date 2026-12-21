@@ -313,11 +313,14 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_circle(c + Vector2(short * 0.14, -short * 0.14), short * 0.07, Color(0.6, 0.8, 0.95) * tint)
 		&"evaporator":
 			# Three evaporator effects in a row with a vapour line over them.
+			# The row runs along the building's long side, so it turns with it.
+			var ev_along := fwd if absf(body.size.dot(fwd)) >= absf(body.size.dot(Vector2(fwd.y, fwd.x))) else Vector2(fwd.y, fwd.x)
+			var ev_across := Vector2(-ev_along.y, ev_along.x)
 			for k in 3:
-				var at := c + Vector2(0, -short * 0.32 + k * short * 0.32)
+				var at := c + ev_along * (-short * 0.32 + k * short * 0.32)
 				ci.draw_circle(at, short * 0.16, light)
 				ci.draw_arc(at, short * 0.16, 0, TAU, 20, dark, 1.5)
-			ci.draw_line(c + Vector2(short * 0.22, -short * 0.4), c + Vector2(short * 0.22, short * 0.4), Color(0.92, 0.93, 0.96) * tint, 3.0)
+			ci.draw_line(c + ev_across * short * 0.22 - ev_along * short * 0.4, c + ev_across * short * 0.22 + ev_along * short * 0.4, Color(0.92, 0.93, 0.96) * tint, 3.0)
 		&"cattle_barn", &"pig_barn", &"chicken_coop":
 			# A pen of straw with animals in it, and a red barn roof along the back.
 			ci.draw_rect(body.grow(-short * 0.06), Color(0.86, 0.76, 0.46) * tint)
@@ -1236,6 +1239,76 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_rect(Rect2(hood - Vector2.ONE * short * 0.16, Vector2.ONE * short * 0.32), Color(0.4, 0.4, 0.42) * tint)
 			ci.draw_circle(hood, short * 0.08, Color(1.0, 0.56, 0.18) * tint)
 			ci.draw_circle(hood, short * 0.04, Color(1.0, 0.86, 0.4) * tint)
+		&"lime_kiln":
+			# A shaft lime kiln from above: a round stone tower with a thick wall,
+			# white limestone lumps glowing orange in the burning zone, and a
+			# charging hopper at the back.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var lk := c + fwd * short * 0.12
+			ci.draw_circle(lk, short * 0.42, dark)
+			ci.draw_circle(lk, short * 0.4, Color(0.62, 0.56, 0.5) * tint)
+			for k in 12:
+				var a := k * TAU / 12.0
+				ci.draw_line(lk + Vector2.from_angle(a) * short * 0.3, lk + Vector2.from_angle(a) * short * 0.4, Color(0.48, 0.42, 0.38) * tint, 1.2)
+			ci.draw_circle(lk, short * 0.29, Color(0.36, 0.2, 0.12) * tint)
+			ci.draw_circle(lk, short * 0.2, Color(0.95, 0.5, 0.16) * tint)
+			ci.draw_circle(lk, short * 0.1, Color(1.0, 0.82, 0.38) * tint)
+			for k in 9:
+				var jit := Vector2(fposmod(k * 0.37, 1.0), fposmod(k * 0.83, 1.0)) - Vector2(0.5, 0.5)
+				ci.draw_circle(lk + jit * short * 0.44, short * 0.045, Color(0.95, 0.94, 0.9) * tint)
+			var hop := c - fwd * short * 0.62
+			ci.draw_rect(Rect2(hop - Vector2.ONE * short * 0.14, Vector2.ONE * short * 0.28), Color(0.4, 0.4, 0.42) * tint)
+			ci.draw_rect(Rect2(hop - Vector2.ONE * short * 0.08, Vector2.ONE * short * 0.16), Color(0.84, 0.82, 0.76) * tint)
+		&"carbonation_tank":
+			# Two carbonation tanks from above, one behind the other: muddy
+			# limed juice at the back, clearer juice at the front, CO2 bubbles
+			# rising through both, and an agitator bridge across each.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var juices := [Color(0.6, 0.5, 0.4), Color(0.84, 0.74, 0.5)]
+			for k in 2:
+				var tk := c + fwd * short * (-0.42 + k * 0.84)
+				ci.draw_circle(tk, short * 0.36, dark)
+				ci.draw_circle(tk, short * 0.33, (juices[k] as Color) * tint)
+				for b in 7:
+					var a := b * 2.3 + k
+					ci.draw_arc(tk + Vector2.from_angle(a) * short * (0.06 + fposmod(b * 0.31, 1.0) * 0.22), short * 0.03, 0, TAU, 8, Color(0.96, 0.97, 1.0, 0.9) * tint, 1.0)
+				var across := Vector2(-fwd.y, fwd.x)
+				ci.draw_line(tk - across * short * 0.36, tk + across * short * 0.36, Color(0.34, 0.36, 0.4) * tint, 2.5)
+				ci.draw_circle(tk, short * 0.06, Color(0.3, 0.42, 0.6) * tint)
+		&"vacuum_pan":
+			# A vacuum pan from above: a big round domed pan of golden massecuite
+			# with sugar crystals glinting in it, a vapour dome on top and a
+			# sight glass on the rim.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			ci.draw_circle(c, short * 0.42, dark)
+			ci.draw_circle(c, short * 0.4, Color(0.78, 0.8, 0.84) * tint)
+			ci.draw_circle(c, short * 0.32, Color(0.86, 0.74, 0.48) * tint)
+			for k in 14:
+				var jit := Vector2(fposmod(k * 0.41, 1.0), fposmod(k * 0.67, 1.0)) - Vector2(0.5, 0.5)
+				var p := c + jit * short * 0.48
+				ci.draw_rect(Rect2(p - Vector2.ONE * 1.2, Vector2.ONE * 2.4), Color(1.0, 1.0, 0.98) * tint)
+			ci.draw_circle(c, short * 0.12, Color(0.7, 0.72, 0.76) * tint)
+			ci.draw_arc(c, short * 0.12, 0, TAU, 16, dark, 1.2)
+			ci.draw_line(c, c - fwd * short * 0.46, Color(0.88, 0.9, 0.94) * tint, 3.0)
+			var glass := c + Vector2(BuildingDef.left_of(facing)) * short * 0.36
+			ci.draw_circle(glass, short * 0.06, Color(0.5, 0.7, 0.9) * tint)
+			ci.draw_arc(glass, short * 0.06, 0, TAU, 10, dark, 1.0)
+		&"sugar_centrifugal":
+			# A batch sugar centrifugal from above: a perforated basket with a
+			# wall of white sugar spun against it, dark molasses running off
+			# through the holes, and the drive on the spindle.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			ci.draw_circle(c, short * 0.4, Color(0.3, 0.18, 0.1) * tint)
+			ci.draw_circle(c, short * 0.36, dark)
+			ci.draw_circle(c, short * 0.34, Color(0.98, 0.98, 0.95) * tint)
+			ci.draw_circle(c, short * 0.2, Color(0.7, 0.72, 0.76) * tint)
+			for k in 18:
+				var a := k * TAU / 18.0
+				ci.draw_circle(c + Vector2.from_angle(a) * short * 0.355, 0.9, Color(0.4, 0.42, 0.46) * tint)
+			for k in 3:
+				var a := k * TAU / 3.0
+				ci.draw_line(c, c + Vector2.from_angle(a) * short * 0.2, Color(0.4, 0.42, 0.46) * tint, 1.6)
+			ci.draw_circle(c, short * 0.07, Color(0.3, 0.42, 0.6) * tint)
 		&"oil_skimmer":
 			# A disc-stack centrifuge from above: a domed bowl with a ring of
 			# stacked discs and a golden drop of corn oil at its outlet.
