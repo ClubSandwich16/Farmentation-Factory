@@ -74,6 +74,20 @@ func _draw_plant(crop: CropDef, stage: int, base: Vector2, height: float, color:
 			draw_line(top, head, dark, 1.5)
 			draw_circle(head, 2.8, Color(0.86, 0.66, 0.16))
 			draw_circle(head, 2.2, Color(0.34, 0.22, 0.12))
+	elif crop.id == &"potato":
+		# A bushy mound of leaflets; small white-and-yellow flowers when nearly
+		# ready, and once ripe the tops yellow and a tuber peeks out of the soil.
+		for k in 4:
+			var leaf := base.lerp(top, 0.3 + 0.2 * (k % 2)) + Vector2((k - 1.5) * 2.8, 0)
+			draw_circle(leaf, 2.0 + stage * 0.45, color)
+		if stage == 2:
+			for k in 3:
+				var fl := top + Vector2((k - 1) * 2.6, absf(k - 1) * 1.5)
+				draw_circle(fl, 1.3, Color(0.97, 0.96, 0.92))
+				draw_circle(fl, 0.5, Color(0.98, 0.82, 0.2))
+		elif stage == CropSystem.STAGES - 1:
+			draw_circle(base + Vector2(2.5, 1.2), 2.2, Color(0.62, 0.46, 0.3))
+			draw_circle(base + Vector2(2.0, 0.7), 0.6, Color(0.82, 0.68, 0.5))
 	elif crop.id == &"sugar_beet":
 		# A low rosette of broad, glossy leaves; once ripe the pale shoulder of
 		# the root shows at the soil line.

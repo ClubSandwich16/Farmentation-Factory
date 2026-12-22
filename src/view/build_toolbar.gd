@@ -54,7 +54,7 @@ func setup(data: GameData) -> void:
 	tabs.add_theme_constant_override("separation", 3)
 	column.add_child(tabs)
 	for i in GameData.CATEGORIES.size():
-		# Sized so all 17 tabs fit across a 1600 px wide window.
+		# Sized so all 18 tabs fit across a 1600 px wide window.
 		var t := _make_button(GameData.CATEGORIES[i][1], Vector2(78, 28))
 		t.alignment = HORIZONTAL_ALIGNMENT_CENTER
 		t.add_theme_font_size_override("font_size", 12)

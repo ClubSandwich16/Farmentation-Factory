@@ -1134,6 +1134,75 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			var drive := Vector2(deck.end.x, deck.get_center().y)
 			ci.draw_circle(drive, short * 0.07, Color(0.3, 0.32, 0.36) * tint)
 			ci.draw_arc(drive, short * 0.11, -1.2, 1.2, 8, Color(0.3, 0.32, 0.36) * tint, 1.2)
+		&"steam_peeler":
+			# A steam peeler from above: a fat round pressure vessel on a tilting
+			# frame, a quick-release lid with clamp lugs and a pressure gauge, and a
+			# puff of steam venting at the back where the peel blows off.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var sp_side := Vector2(-fwd.y, fwd.x)
+			ci.draw_line(c - sp_side * short * 0.42, c + sp_side * short * 0.42, Color(0.3, 0.32, 0.36) * tint, 3.0)
+			ci.draw_circle(c, short * 0.34, dark)
+			ci.draw_circle(c, short * 0.32, Color(0.74, 0.76, 0.8) * tint)
+			ci.draw_circle(c, short * 0.22, Color(0.62, 0.64, 0.68) * tint)
+			ci.draw_arc(c, short * 0.22, 0.0, TAU, 20, dark, 1.2)
+			for k in 6:
+				var lug := c + Vector2.from_angle(k * TAU / 6.0 + 0.26) * short * 0.27
+				ci.draw_circle(lug, short * 0.035, Color(0.36, 0.38, 0.42) * tint)
+			var gauge := c + fwd * short * 0.1 + sp_side * short * 0.08
+			ci.draw_circle(gauge, short * 0.06, Color(0.96, 0.96, 0.92) * tint)
+			ci.draw_line(gauge, gauge + Vector2.from_angle(-0.8) * short * 0.05, Color(0.8, 0.2, 0.16) * tint, 1.2)
+			var vent := c - fwd * short * 0.38
+			for k in 3:
+				ci.draw_circle(vent - fwd * k * short * 0.05 + sp_side * (k - 1) * short * 0.06, short * (0.06 + k * 0.015), Color(0.95, 0.96, 0.98, 0.75 - k * 0.2) * tint)
+		&"strip_cutter":
+			# A hydro cutter from above: a water tank at the back with potatoes
+			# bobbing in it, a straight pipe running to a square knife grid at the
+			# front, and strips fanning out of the grid.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var sc_side := Vector2(-fwd.y, fwd.x)
+			var sc_tank := c - fwd * short * 0.22
+			var sc_box := Rect2(sc_tank - Vector2.ONE * short * 0.24, Vector2.ONE * short * 0.48)
+			ci.draw_rect(sc_box, Color(0.42, 0.62, 0.8) * tint)
+			ci.draw_rect(sc_box, dark, false, 1.2)
+			for k in 3:
+				var jit := Vector2(fposmod(k * 0.57, 1.0) - 0.5, fposmod(k * 0.83, 1.0) - 0.5)
+				ci.draw_circle(sc_tank + jit * short * 0.3, short * 0.06, Color(0.96, 0.88, 0.6) * tint)
+			var grid_at := c + fwd * short * 0.24
+			ci.draw_line(sc_tank, grid_at, Color(0.36, 0.38, 0.42) * tint, short * 0.09)
+			var grid := Rect2(grid_at - Vector2.ONE * short * 0.13, Vector2.ONE * short * 0.26)
+			ci.draw_rect(grid, Color(0.82, 0.84, 0.86) * tint)
+			for k in 4:
+				var off := (k - 1.5) * short * 0.065
+				ci.draw_line(grid_at + sc_side * off - fwd * short * 0.13, grid_at + sc_side * off + fwd * short * 0.13, Color(0.4, 0.42, 0.46) * tint, 1.0)
+				ci.draw_line(grid_at + fwd * off - sc_side * short * 0.13, grid_at + fwd * off + sc_side * short * 0.13, Color(0.4, 0.42, 0.46) * tint, 1.0)
+			ci.draw_rect(grid, dark, false, 1.2)
+			for k in 4:
+				var from := grid_at + fwd * short * 0.15 + sc_side * (k - 1.5) * short * 0.06
+				ci.draw_line(from, from + (fwd + sc_side * (k - 1.5) * 0.25) * short * 0.14, Color(0.98, 0.92, 0.66) * tint, 1.6)
+		&"starch_cyclone":
+			# A starch cyclone from above: a row of three small hydrocyclone cones
+			# on a manifold (wide white tops narrowing to the starch outlet), and a
+			# settling tray of white starch at the front.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var cy_side := Vector2(-fwd.y, fwd.x)
+			var mani := c - fwd * short * 0.12
+			ci.draw_line(mani - cy_side * short * 0.38, mani + cy_side * short * 0.38, Color(0.42, 0.62, 0.8) * tint, short * 0.08)
+			for k in 3:
+				var cone := mani + cy_side * (k - 1) * short * 0.26
+				ci.draw_circle(cone, short * 0.12, dark)
+				ci.draw_circle(cone, short * 0.105, Color(0.86, 0.88, 0.9) * tint)
+				ci.draw_circle(cone, short * 0.065, Color(0.7, 0.72, 0.76) * tint)
+				var swirl := PackedVector2Array()
+				for i in 10:
+					swirl.append(cone + Vector2.from_angle(i * 0.7) * short * (0.09 - i * 0.007))
+				ci.draw_polyline(swirl, Color(0.42, 0.62, 0.8) * tint, 1.0)
+				ci.draw_circle(cone, short * 0.025, Color(0.97, 0.97, 0.94) * tint)
+			var tray_at := c + fwd * short * 0.26
+			var tray := PackedVector2Array([tray_at + cy_side * short * 0.36 + fwd * short * 0.1, tray_at - cy_side * short * 0.36 + fwd * short * 0.1,
+					tray_at - cy_side * short * 0.36 - fwd * short * 0.1, tray_at + cy_side * short * 0.36 - fwd * short * 0.1])
+			ci.draw_colored_polygon(tray, Color(0.97, 0.97, 0.94) * tint)
+			tray.append(tray[0])
+			ci.draw_polyline(tray, dark, 1.2)
 		&"beet_slicer":
 			# A beet washer-slicer from above: a wash flume at the back with water
 			# sprays and bobbing beets, and a round slicing drum with knife blocks

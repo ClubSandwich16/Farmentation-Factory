@@ -40,6 +40,14 @@ func _init(data: GameData) -> void:
 	_data = data
 
 
+## True if a water pump draws fluid `id` straight from the map.
+func _pumped(id: StringName) -> bool:
+	for b in _data.buildings:
+		if b.fluid_role == &"water_pump" and b.fluid_output and b.fluid_output.id == id:
+			return true
+	return false
+
+
 ## Every recipe with `id` among its products (items or fluids).
 func makers(id: StringName) -> Array[RecipeDef]:
 	var out: Array[RecipeDef] = []
@@ -58,9 +66,13 @@ func users(id: StringName) -> Array[RecipeDef]:
 	return out
 
 
-## Recipes that make `id` as their main product.
+## Recipes that make `id` as their main product. A fluid a water pump draws
+## (water) has none: it's a raw input, even where a machine gives some back
+## (the starch cyclone returns cleaned water).
 func main_makers(id: StringName) -> Array[RecipeDef]:
 	var out: Array[RecipeDef] = []
+	if _pumped(id):
+		return out
 	for r in makers(id):
 		var first_item := r.outputs[0].item.id if not r.outputs.is_empty() else &""
 		var first_fluid := r.fluid_outputs[0].fluid.id if not r.fluid_outputs.is_empty() else &""

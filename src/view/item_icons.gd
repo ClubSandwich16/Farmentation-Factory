@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet", &"cubes"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet", &"cubes", &"potato", &"strips"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -448,6 +448,31 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				ci.draw_colored_polygon(left, color.darkened(0.12))
 				ci.draw_colored_polygon(right, color.darkened(0.25))
 				ci.draw_colored_polygon(top, light)
+		&"potato":
+			# A potato: a lumpy oval tuber with a few dark eyes and a highlight.
+			var tuber := PackedVector2Array()
+			for i in 18:
+				var a := TAU * i / 18.0
+				var bump := 1.0 + 0.07 * sin(a * 3.0 + 0.6)
+				tuber.append(at + Vector2(cos(a) * r * 0.85, sin(a) * r * 0.6).rotated(-0.35) * bump)
+			var rim := PackedVector2Array()
+			for v in tuber:
+				rim.append(at + (v - at) * 1.1)
+			ci.draw_colored_polygon(rim, OUTLINE)
+			ci.draw_colored_polygon(tuber, color)
+			for e: Vector2 in [Vector2(-0.4, -0.05), Vector2(0.15, 0.22), Vector2(0.45, -0.2)]:
+				ci.draw_circle(at + e * r, r * 0.07, dark)
+			_ellipse_rot(ci, at + Vector2(-r * 0.25, -r * 0.25), Vector2(r * 0.22, r * 0.08), -0.35, light)
+		&"strips":
+			# Potato strips: a fanned bundle of long square-cut sticks.
+			for k in 5:
+				var ang := (k - 2) * 0.16
+				var dir := Vector2.UP.rotated(ang)
+				var side := Vector2(dir.y, -dir.x) * r * 0.11
+				var foot := at + Vector2((k - 2) * r * 0.12, r * 0.85)
+				var tip := foot + dir * r * (1.6 - absf(k - 2) * 0.12)
+				_poly_outlined(ci, [foot - side, tip - side, tip + side, foot + side], color if k % 2 == 0 else color.darkened(0.08), line * 0.8)
+				ci.draw_line(foot + side * 0.4, tip + side * 0.4, light, line * 0.6)
 		&"carton":
 			# An open egg carton from above: a grey pulp tray with two rows of three eggs.
 			var tray := Rect2(at - Vector2(r * 0.95, r * 0.65), Vector2(r * 1.9, r * 1.3))
