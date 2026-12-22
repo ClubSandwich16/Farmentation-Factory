@@ -1,78 +1,73 @@
-# Night of 2026-12-21: beet sugar, part two
+# Night of 2026-12-22: potatoes, part one
 
-No new comments from you on the design doc. The next open roadmap line was M13's **"Beet sugar: lime
-kiln and carbonation, evaporators, vacuum pans, centrifugals; white sugar and molasses"** (the second half
-of last night's split). It's all done tonight, so the beet line now runs from the field to white sugar.
+No new comments from you on the design doc. The next open roadmap line was M13's **"Potatoes: steam
+peeler, cutter, blancher, fryer, freezer; potato starch from cutting water"**. That's too much for one
+night, so I split it like the beet line. Tonight: the crop, the peeler, the cutter and starch recovery.
+The blancher, fryer and freezer are a new unchecked line right under it.
 
 (Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
 for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- A **Beet sugar** research after Sugar beets (60 dried beet pulp + 40 planks + 40 bricks, or 140 RP).
-- Five new buildings on the **Sugar** tab, keys 5–9:
-  5. **Lime kiln** (2×3, $400): 4 stone + 1 log → 2 **quicklime** on a belt at the front, and 6 CO2 by pipe
-     at the front. With no pipe, the CO2 just goes up the stack and the kiln keeps running.
-  6. **Carbonation tank** (2×3, $500): 20 raw juice (pipe, back) + 6 CO2 (pipe, **right side**) + 2 quicklime
-     (chute) → 20 **thin juice** (pipe, front) + 2 **lime cake** (belt, front). One kiln burn feeds exactly
-     one carbonation.
-  7. **Juice evaporator** (2×3, $500): 20 thin juice (back) + 8 steam (right) → 8 **thick juice** (front) +
-     12 **water** (left side). That water is clean, so you can pipe it back to the Diffuser or the slicer.
-  8. **Vacuum pan** (2×2, $600): 8 thick juice (back) + 4 steam (right) → 8 **massecuite** (front).
-  9. **Sugar centrifugal** (2×2, $450): 8 massecuite (back) → 4 **white sugar** (belt, front) + 3 **molasses**
-     (pipe, front).
-- The **Fermenter** learns *Ferment molasses* (20 molasses → 20 beer + 10 CO2, 16 s), so molasses can go on
-  to ethanol through the column you already have.
-- **What it pays:** 10 beets now make about 3.6 white sugar ($5 each), 2.7 molasses ($0.40 at a Liquids
-  buyer) and 2 dried pulp: about $25, against $11.40 for raw juice and $10 for the beets.
-- **Evaporator drawing fix:** the refinery's Evaporator (and the new juice evaporator) now turns with the
-  building. Before, its three effects stayed upright when it faced east or west.
+- **Potatoes**, a seventh crop (P cycles to it). 7 a tile (corn 3, beets 6), 100 s to ripen, fastest
+  in spring, dormant in winter.
+- A **Potatoes** research after Refining (50 flour + 50 planks + 30 bricks, or 100 RP). It comes with 20
+  potatoes to plant.
+- A new **Potatoes** tab (after Sugar) with three buildings, keys 1–3:
+  1. **Steam peeler** (2×2, $400): 10 potatoes + 4 steam (pipe, back) → 8 **peeled potatoes** (belt,
+     front) + 2 **potato peel** (belt, **back**). It's the first machine with a pipe *and* a belt on its
+     back, so the steam goes into one back tile and the peel comes out of the other.
+  2. **Strip cutter** (2×2, $300): 8 peeled potatoes + 8 water (pipe, back) → 8 **potato strips** (belt,
+     front) + 8 **cutting water** (pipe, front).
+  3. **Starch cyclone** (2×2, $350): 16 cutting water (back) → 1 **potato starch** (belt, front) + 14
+     **water** (pipe, front). That water is plain water, so you can pipe it back to the cutter.
+- The **Pig barn** learns *Raise a hog on corn and potato peel*.
+- **What it pays:** 10 potatoes make 8 strips ($2 each at a Market stall for now), 2 peel and half a
+  starch ($5). That's about $20.50, against $10 for the potatoes.
+- **Planner fix:** **B** no longer thinks water can be made by a machine just because the cyclone gives
+  some back. Water stays a raw input.
 
 ## How to try it
 
-Press **T** and research **Sugar beets**, then **Beet sugar** (or load a save with everything unlocked).
-Build last night's front end (slicer → diffuser) so you have raw juice in a pipe, plus a Boiler for steam.
+Press **T** and research **Potatoes** (or load a save with everything unlocked). Plant the 20 potatoes
+with **P** (press P again to cycle to Potatoes). You need a Boiler for steam and a water pump.
 
-1. **Lime:** quarry some stone and chop logs, and put them in a **Lime kiln** (Sugar tab, 5) by chute or
-   drag-and-drop. Belt the quicklime away from the front; put a pipe on the other front tile for the CO2.
-2. **Carbonate:** a **Carbonation tank** (6) with raw juice piped into its back, the kiln's CO2 piped into
-   its **right side**, and the quicklime chuted into the other back tile. Thin juice comes out the front
-   by pipe; lime cake on a belt.
-3. **Evaporate:** a **Juice evaporator** (7): thin juice at the back, steam on the right, thick juice out
-   the front. Pipe the water from its **left side** somewhere (a tank, or back to the Diffuser), or it
-   stops when full.
-4. **Boil and spin:** a **Vacuum pan** (8) with thick juice at the back and steam on the right, then a
-   **Sugar centrifugal** (9). Belt the sugar to a Market stall and pipe molasses to a Liquids buyer, or
-   click a Fermenter and pick *Ferment molasses*.
+1. **Peel:** a **Steam peeler** (Potatoes tab, 1). Pipe steam into **one** of its back tiles and put a
+   belt leading away from the **other** back tile for the peel. Chute potatoes in. Peeled potatoes go out
+   the front on a belt.
+2. **Cut:** chute the peeled potatoes into a **Strip cutter** (2) with water piped into its back. Belt
+   the strips away from one front tile and put a pipe on the other for the cutting water.
+3. **Recover starch:** pipe the cutting water into a **Starch cyclone** (3). Belt the starch away, and
+   pipe the clean water from its front back into the cutter's water line.
+4. Sell strips and starch at a **Market stall**. Click a **Pig barn** and pick *potato peel* to feed the
+   peel to the pigs.
 
 What to look for:
-- The lime kiln: a round stone shaft with white lumps glowing orange, and the charging hopper at the back.
-- The carbonation tank: two round tanks, muddy brown at the back and clear gold at the front, with CO2
-  bubbles and an agitator bridge across each.
-- The vacuum pan: a domed pan of golden massecuite with little white crystals, a vapour line and a
-  blue sight glass. The centrifugal: a basket lined with a white wall of sugar, molasses dark at the rim.
-- Grey right-side stubs (steam, CO2) and the amber left-side stub on the juice evaporator.
-- White sugar on belts shows as three little sugar cubes.
+- The crop: a bushy mound of leaves, small white-and-yellow flowers just before it's ripe, then the tops
+  yellow and a brown tuber shows at the soil.
+- The steam peeler: a round grey pressure vessel with clamp lugs, a little gauge, and a steam puff at
+  the back (where the peel comes out).
+- The strip cutter: a blue water tank with potatoes in it, a pipe to a square knife grid at the front,
+  and pale strips fanning out.
+- The starch cyclone: three small cones on a blue manifold, with a tray of white starch at the front.
+- New icons: a brown potato (peeled ones are pale yellow) and a fanned bundle of strips.
+- The tab bar now has 18 tabs. I checked it still fits at 1600×900; tell me if it's tight on your Mac.
 
-**B** (search "sugar" or "molasses") shows the routes, and **L** shows rates.
+**L** shows rates; **B** (search "potato") shows the routes.
 
 ## Your calls
 
-- **Limestone is plain stone for now.** You asked last time whether limestone should be a new rock
-  deposit or bought in; you hadn't answered, so the Lime kiln burns the stone you already quarry. That
-  means stone (and the kiln's log) are hand-gathered, about 0.8 stone a second for one carbonation line.
-  Options: (a) a **Limestone** deposit on the map plus a quarry machine, (b) a **lime supply** you buy
-  in (like the hexane supply tank), or (c) leave it. I lean to (b) for now and (a) when quarries come.
-- **The juice evaporator is its own building** in the Sugar tab, not the refinery Evaporator. Research
-  can only gate a building once, so reusing it would have meant Beet sugar either needs Syrup refining
-  first or steals its unlock. The drawing is shared.
-- **Simplified chemistry:** quicklime goes straight into the carbonation tank (no slaking to milk of
-  lime), first and second carbonation are one step, and there's one massecuite strike (real plants boil
-  A, B and C sugars and re-melt the low grades). Happy to split any of these if you want more steps.
-- **Lime cake** only sells at a Market stall ($1). Farmers spread it on acid soils; it could raise field
-  fertility through the Manure spreader if you'd like.
-- **No sugar contract yet.** A town that buys white sugar (bakeries, a confectioner) would give the line
-  a goal. Want one?
+- **The water loop needs a little fresh water.** Each loop loses about 1 water per 8 strips (it leaves with
+  the starch), so the cutter's pipe needs a small fresh supply too. A cyclone takes 16 cutting water a
+  spin and a cutter makes 8, so **the first spin waits for two cuts**, and one cyclone keeps up with two
+  cutters. Should the cyclone take smaller batches?
+- **Potato starch is its own item**, not the wet mill's corn starch. Right now it only sells at a Market
+  stall ($5, corn starch is $6). Should it count as starch for the jet cooker, or go to a buyer (paper
+  mill, a food contract)?
+- **Steam peeling only:** real plants also use abrasive (roller) peelers for small batches. I left it out.
+- **Strips are the interim product.** When the fryer arrives, strips become fries. Then the price of raw
+  strips should probably come down.
 - Prices, times and yields are first guesses.
 
 ## Still open

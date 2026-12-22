@@ -1,5 +1,33 @@
 # Changelog
 
+## 2026-12-22
+
+- **Potatoes** (M13, first part of the potato line), a new research after Refining (50 flour + 50 planks
+  + 30 bricks, or 100 RP; comes with 20 potatoes to plant).
+- **Potatoes are a seventh crop** (P to pick): 7 a tile at 50% fertility (corn gives 3), 100 s to ripen
+  (corn 90 s), like moist soil, fastest in spring, dormant in winter. Drawn as a bushy mound of leaves
+  with small white flowers before harvest and a tuber peeking out when ripe. New potato icon.
+- A new **Potatoes** tab (after Sugar) with three buildings (keys 1 to 3):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Steam peeler** | 2×2, $400 | 10 potatoes + 4 steam (back pipe) → 8 **peeled potatoes** (front belt) + 2 **potato peel** (back belt) | 3 s |
+  | **Strip cutter** | 2×2, $300 | 8 peeled potatoes + 8 water (back pipe) → 8 **potato strips** (front belt) + 8 **cutting water** (front pipe) | 2 s |
+  | **Starch cyclone** | 2×2, $350 | 16 cutting water → 1 **potato starch** (front belt) + 14 water (front pipe) | 2 s |
+- The cyclone's water can be piped back to the cutter, so a cutter needs only about 1 fresh water per 8 strips.
+  One cyclone keeps up with two cutters.
+- The **Pig barn** learns *Raise a hog on corn and potato peel* (4 corn + 8 peel + 10 water → 1 hog + 2 manure, 30 s).
+- Strips sell at a Market stall ($2) until the blancher, fryer and freezer arrive. 10 potatoes now make
+  8 strips, 2 peel and half a starch (about $20.50), against $10 selling the potatoes.
+- Five new items (potatoes $1, peeled potatoes $1, potato peel $1, potato strips $2 with a new strips icon,
+  potato starch $5) and one fluid (cutting water). Drawings: a round pressure vessel with clamp lugs, a
+  gauge and a steam puff; a water tank feeding a square knife grid with strips fanning out; three small
+  hydrocyclone cones on a manifold with a tray of white starch.
+- **Fix:** the production planner (B) treats water as a raw input even though the starch cyclone gives
+  some back.
+- The building tab bar now has 18 tabs; it still fits a 1600 px window.
+- *Know-how* now needs 42 technologies.
+- 645 tests.
+
 ## 2026-12-21
 
 - **Beet sugar** (M13, second part of the beet sugar line), a new research after Sugar beets (60 dried
