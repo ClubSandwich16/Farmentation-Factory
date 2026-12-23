@@ -1203,6 +1203,83 @@ static func draw(ci: CanvasItem, def: BuildingDef, rect: Rect2, facing: int, tin
 			ci.draw_colored_polygon(tray, Color(0.97, 0.97, 0.94) * tint)
 			tray.append(tray[0])
 			ci.draw_polyline(tray, dark, 1.2)
+		&"blancher":
+			# A steam blancher from above: a long stainless tunnel running back to
+			# front, a mesh belt inside carrying pale strips through, and puffs of
+			# steam rising from vents along its length.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var bl_side := Vector2(-fwd.y, fwd.x)
+			var bl_len := absf(fwd.x) * body.size.x + absf(fwd.y) * body.size.y
+			var bl_a := c - fwd * bl_len * 0.42
+			var bl_b := c + fwd * bl_len * 0.42
+			ci.draw_line(bl_a, bl_b, dark, short * 0.56)
+			ci.draw_line(bl_a, bl_b, Color(0.82, 0.84, 0.88) * tint, short * 0.5)
+			ci.draw_line(bl_a, bl_b, Color(0.5, 0.52, 0.56) * tint, short * 0.34)
+			for k in 9:
+				var m := bl_a.lerp(bl_b, (k + 0.5) / 9.0)
+				ci.draw_line(m - bl_side * short * 0.17, m + bl_side * short * 0.17, Color(0.4, 0.42, 0.46) * tint, 1.0)
+			for k in 6:
+				var s := bl_a.lerp(bl_b, 0.12 + k * 0.15) + bl_side * (fposmod(k * 0.37, 1.0) - 0.5) * short * 0.22
+				ci.draw_line(s - fwd * short * 0.07, s + fwd * short * 0.07, Color(0.96, 0.9, 0.7) * tint, maxf(2.0, short * 0.04))
+			for k in 3:
+				var vent := bl_a.lerp(bl_b, 0.2 + k * 0.3) + bl_side * short * 0.3
+				ci.draw_circle(vent, short * 0.05, dark)
+				ci.draw_circle(vent - bl_side * short * 0.04, short * 0.07, Color(0.95, 0.96, 0.98, 0.7) * tint)
+				ci.draw_circle(vent - bl_side * short * 0.1 + fwd * short * 0.03, short * 0.05, Color(0.95, 0.96, 0.98, 0.45) * tint)
+		&"fryer":
+			# A continuous fryer from above: a long kettle of golden oil, paddle
+			# bars that keep the strips under, bubbles, and a round exhaust stack
+			# on the hood; golden fries come out at the front.
+			ci.draw_rect(body.grow(-short * 0.05), base)
+			var fr_side := Vector2(-fwd.y, fwd.x)
+			var fr_len := absf(fwd.x) * body.size.x + absf(fwd.y) * body.size.y
+			var fr_a := c - fwd * fr_len * 0.4
+			var fr_b := c + fwd * fr_len * 0.36
+			ci.draw_line(fr_a, fr_b, dark, short * 0.62)
+			ci.draw_line(fr_a, fr_b, Color(0.72, 0.52, 0.16) * tint, short * 0.56)
+			ci.draw_line(fr_a, fr_b, Color(0.9, 0.7, 0.24) * tint, short * 0.4)
+			for k in 7:
+				var b := fr_a.lerp(fr_b, (k + 0.5) / 7.0)
+				ci.draw_circle(b + fr_side * (fposmod(k * 0.53, 1.0) - 0.5) * short * 0.32, 1.4, Color(1.0, 0.92, 0.6) * tint)
+			for k in 4:
+				var p := fr_a.lerp(fr_b, (k + 0.5) / 4.0)
+				ci.draw_line(p - fr_side * short * 0.3, p + fr_side * short * 0.3, Color(0.36, 0.38, 0.42) * tint, 2.0)
+			var stack := c - fwd * fr_len * 0.08
+			ci.draw_circle(stack, short * 0.16, dark)
+			ci.draw_circle(stack, short * 0.13, Color(0.66, 0.68, 0.72) * tint)
+			ci.draw_circle(stack, short * 0.06, Color(0.28, 0.3, 0.34) * tint)
+			var exit_at := c + fwd * fr_len * 0.42
+			for k in 4:
+				var from := exit_at + fr_side * (k - 1.5) * short * 0.12
+				ci.draw_line(from - fwd * short * 0.06, from + fwd * short * 0.06, Color(0.96, 0.78, 0.36) * tint, 2.2)
+		&"spiral_freezer":
+			# A spiral freezer from above: a white insulated box, and inside it a
+			# tall drum with a belt winding round it, fries riding the spiral,
+			# frost on the walls and a pale-blue chill fan.
+			ci.draw_rect(body.grow(-short * 0.04), Color(0.92, 0.95, 0.97) * tint)
+			ci.draw_rect(body.grow(-short * 0.04), dark, false, 1.2)
+			var sf_r := short * 0.36
+			ci.draw_circle(c, sf_r + 2.0, dark)
+			ci.draw_circle(c, sf_r, Color(0.7, 0.8, 0.88) * tint)
+			var coil := PackedVector2Array()
+			for i in 48:
+				var t := i / 47.0
+				coil.append(c + Vector2.from_angle(t * TAU * 3.0) * sf_r * (0.95 - t * 0.6))
+			ci.draw_polyline(coil, Color(0.46, 0.56, 0.66) * tint, 2.0)
+			for k in 7:
+				var t := 0.08 + k * 0.12
+				var at := c + Vector2.from_angle(t * TAU * 3.0) * sf_r * (0.95 - t * 0.6)
+				var tang := Vector2.from_angle(t * TAU * 3.0 + PI * 0.5)
+				ci.draw_line(at - tang * short * 0.05, at + tang * short * 0.05, Color(0.94, 0.8, 0.42) * tint, maxf(2.0, short * 0.035))
+			ci.draw_circle(c, short * 0.1, Color(0.4, 0.46, 0.52) * tint)
+			for k in 10:
+				var fz := c + (Vector2(fposmod(k * 0.43, 1.0), fposmod(k * 0.71, 1.0)) - Vector2(0.5, 0.5)) * body.size * 0.9
+				if fz.distance_to(c) > sf_r + 3.0:
+					ci.draw_circle(fz, 1.1, Color(1, 1, 1, 0.9) * tint)
+			var fan := c + (Vector2(BuildingDef.left_of(facing)) + fwd) * short * 0.4
+			ci.draw_circle(fan, short * 0.07, Color(0.6, 0.78, 0.92) * tint)
+			for k in 3:
+				ci.draw_line(fan, fan + Vector2.from_angle(k * TAU / 3.0) * short * 0.07, dark, 1.0)
 		&"beet_slicer":
 			# A beet washer-slicer from above: a wash flume at the back with water
 			# sprays and bobbing beets, and a round slicing drum with knife blocks

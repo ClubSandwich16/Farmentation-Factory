@@ -8,7 +8,7 @@ extends RefCounted
 const SHAPES: Array[StringName] = [&"cob", &"pod", &"drum", &"ear", &"sack", &"loaf", &"plank", &"log", &"rock", &"brick",
 	&"lump", &"tools", &"powder", &"kernel", &"strands", &"pellets", &"blob",
 	&"beast", &"bird", &"cut", &"drumstick", &"carcass", &"side", &"hide", &"bone", &"coil", &"ham", &"bacon", &"sausage",
-	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet", &"cubes", &"potato", &"strips"]
+	&"plucked", &"feather", &"wing", &"fillet", &"wheel", &"egg", &"carton", &"cracked", &"shell", &"beet", &"cubes", &"potato", &"strips", &"fries_bag"]
 ## Pixel size of one icon cell in the atlas.
 const CELL := 64
 const OUTLINE := Color(0.10, 0.08, 0.06, 0.85)
@@ -473,6 +473,23 @@ static func draw_shape(ci: CanvasItem, shape: StringName, at: Vector2, radius: f
 				var tip := foot + dir * r * (1.6 - absf(k - 2) * 0.12)
 				_poly_outlined(ci, [foot - side, tip - side, tip + side, foot + side], color if k % 2 == 0 else color.darkened(0.08), line * 0.8)
 				ci.draw_line(foot + side * 0.4, tip + side * 0.4, light, line * 0.6)
+		&"fries_bag":
+			# A bag of frozen fries: a pale-blue frosty pouch with a clear window
+			# full of golden sticks, crimped seals top and bottom and a few frost specks.
+			var bag_col := Color(0.62, 0.8, 0.94)
+			var pouch := [at + Vector2(-r * 0.75, -r * 0.8), at + Vector2(r * 0.75, -r * 0.8), at + Vector2(r * 0.85, r * 0.8), at + Vector2(-r * 0.85, r * 0.8)]
+			_poly_outlined(ci, pouch, bag_col, line)
+			ci.draw_line(at + Vector2(-r * 0.72, -r * 0.66), at + Vector2(r * 0.72, -r * 0.66), bag_col.darkened(0.25), line)
+			ci.draw_line(at + Vector2(-r * 0.82, r * 0.66), at + Vector2(r * 0.82, r * 0.66), bag_col.darkened(0.25), line)
+			var win := Rect2(at + Vector2(-r * 0.6, -r * 0.5), Vector2(r * 1.2, r * 1.06))
+			ci.draw_rect(win, Color(0.95, 0.97, 1.0))
+			for k in 5:
+				var x := win.position.x + win.size.x * (k + 0.5) / 5.0
+				var tilt := (k - 2) * r * 0.05
+				ci.draw_line(Vector2(x - tilt, win.end.y - r * 0.04), Vector2(x + tilt, win.position.y + r * (0.06 + 0.05 * (k % 2))), color, r * 0.18)
+			ci.draw_rect(win, OUTLINE, false, line * 0.6)
+			for e: Vector2 in [Vector2(-0.68, -0.58), Vector2(0.7, 0.62), Vector2(-0.72, 0.62), Vector2(0.66, -0.58)]:
+				ci.draw_circle(at + e * r, r * 0.05, Color(1, 1, 1))
 		&"carton":
 			# An open egg carton from above: a grey pulp tray with two rows of three eggs.
 			var tray := Rect2(at - Vector2(r * 0.95, r * 0.65), Vector2(r * 1.9, r * 1.3))

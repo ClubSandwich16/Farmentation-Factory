@@ -216,7 +216,7 @@ func test_potatoes_research_and_tab():
 	for id: StringName in RECIPES:
 		assert_true(r.unlocks_recipes.has(data.recipe(id)), id)
 	assert_true(data.building(&"steam_peeler").back_output, "peel out the back")
-	assert_eq(data.buildings_in(&"potato").map(func(b: BuildingDef) -> StringName: return b.id), BUILDINGS)
+	assert_eq(data.buildings_in(&"potato").map(func(b: BuildingDef) -> StringName: return b.id).slice(0, 3), BUILDINGS, "the front of the plant comes first")
 	var titles := []
 	for t in GameData.CATEGORIES:
 		titles.append(t[1])
