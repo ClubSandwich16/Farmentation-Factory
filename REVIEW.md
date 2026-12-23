@@ -1,74 +1,65 @@
-# Night of 2026-12-22: potatoes, part one
+# Night of 2026-12-23: potato fries
 
-No new comments from you on the design doc. The next open roadmap line was M13's **"Potatoes: steam
-peeler, cutter, blancher, fryer, freezer; potato starch from cutting water"**. That's too much for one
-night, so I split it like the beet line. Tonight: the crop, the peeler, the cutter and starch recovery.
-The blancher, fryer and freezer are a new unchecked line right under it.
+No new comments from you on the design doc. The next open roadmap line was M13's **"Potato fries:
+blancher, fryer, freezer; frozen fries"**, the second half of last night's potato split. It's done in one
+night, so there's no remainder line.
 
 (Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
 for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
 
 ## What's new
 
-- **Potatoes**, a seventh crop (P cycles to it). 7 a tile (corn 3, beets 6), 100 s to ripen, fastest
-  in spring, dormant in winter.
-- A **Potatoes** research after Refining (50 flour + 50 planks + 30 bricks, or 100 RP). It comes with 20
-  potatoes to plant.
-- A new **Potatoes** tab (after Sugar) with three buildings, keys 1–3:
-  1. **Steam peeler** (2×2, $400): 10 potatoes + 4 steam (pipe, back) → 8 **peeled potatoes** (belt,
-     front) + 2 **potato peel** (belt, **back**). It's the first machine with a pipe *and* a belt on its
-     back, so the steam goes into one back tile and the peel comes out of the other.
-  2. **Strip cutter** (2×2, $300): 8 peeled potatoes + 8 water (pipe, back) → 8 **potato strips** (belt,
-     front) + 8 **cutting water** (pipe, front).
-  3. **Starch cyclone** (2×2, $350): 16 cutting water (back) → 1 **potato starch** (belt, front) + 14
-     **water** (pipe, front). That water is plain water, so you can pipe it back to the cutter.
-- The **Pig barn** learns *Raise a hog on corn and potato peel*.
-- **What it pays:** 10 potatoes make 8 strips ($2 each at a Market stall for now), 2 peel and half a
-  starch ($5). That's about $20.50, against $10 for the potatoes.
-- **Planner fix:** **B** no longer thinks water can be made by a machine just because the cyclone gives
-  some back. Water stays a raw input.
+- A **Potato fries** research after Potatoes (60 potato strips + 40 planks + 40 bricks, or 120 RP).
+- Three new buildings on the **Potatoes** tab, keys 4–6:
+  4. **Blancher** (2×3, $350): 8 potato strips + 4 steam (pipe, back) → 8 **blanched strips** (belt,
+     front), 3 s.
+  5. **Fryer** (2×3, $500): 8 blanched strips + 2 **refined vegetable oil** (pipe, back) → 8
+     **par-fried fries**, 4 s. Click it and pick *beef tallow* to fry in 3 tallow from the rendering
+     cooker instead.
+  6. **Spiral freezer** (3×3, $600): 8 par-fries → 8 **frozen fries**. On its own it takes 10 s. Click it
+     and pick *liquid CO2* to freeze in 3 s with 2 liquid CO2 piped into its back.
+- **What it pays:** 8 strips ($16 at a Market stall) become 8 frozen fries ($32) for 2 oil ($1.80) and a
+  little steam. Blanched strips sell for $2 and par-fries for $3, so a half-built line still earns.
 
 ## How to try it
 
-Press **T** and research **Potatoes** (or load a save with everything unlocked). Plant the 20 potatoes
-with **P** (press P again to cycle to Potatoes). You need a Boiler for steam and a water pump.
+Press **T** and research **Potato fries** (or load a save with everything unlocked). You need the
+potato front end from last night making strips, a Boiler for steam, and either an oil refinery line
+(for refined vegetable oil) or a rendering cooker (for tallow).
 
-1. **Peel:** a **Steam peeler** (Potatoes tab, 1). Pipe steam into **one** of its back tiles and put a
-   belt leading away from the **other** back tile for the peel. Chute potatoes in. Peeled potatoes go out
-   the front on a belt.
-2. **Cut:** chute the peeled potatoes into a **Strip cutter** (2) with water piped into its back. Belt
-   the strips away from one front tile and put a pipe on the other for the cutting water.
-3. **Recover starch:** pipe the cutting water into a **Starch cyclone** (3). Belt the starch away, and
-   pipe the clean water from its front back into the cutter's water line.
-4. Sell strips and starch at a **Market stall**. Click a **Pig barn** and pick *potato peel* to feed the
-   peel to the pigs.
+1. **Blanch:** a **Blancher** (Potatoes tab, 4). Pipe steam into its back, chute strips in, and belt the
+   blanched strips away from the front.
+2. **Fry:** chute them into a **Fryer** (5) with refined vegetable oil piped into its back. No oil
+   refinery yet? Click the fryer, pick *Par-fry in beef tallow* and pipe tallow in instead.
+3. **Freeze:** chute the par-fries into a **Spiral freezer** (6). It works with nothing else, slowly.
+   If you have a CO2 compressor, click the freezer, pick *liquid CO2* and pipe it in: about three times
+   faster.
+4. Sell the frozen fries at a **Market stall**.
 
 What to look for:
-- The crop: a bushy mound of leaves, small white-and-yellow flowers just before it's ripe, then the tops
-  yellow and a brown tuber shows at the soil.
-- The steam peeler: a round grey pressure vessel with clamp lugs, a little gauge, and a steam puff at
-  the back (where the peel comes out).
-- The strip cutter: a blue water tank with potatoes in it, a pipe to a square knife grid at the front,
-  and pale strips fanning out.
-- The starch cyclone: three small cones on a blue manifold, with a tray of white starch at the front.
-- New icons: a brown potato (peeled ones are pale yellow) and a fanned bundle of strips.
-- The tab bar now has 18 tabs. I checked it still fits at 1600×900; tell me if it's tight on your Mac.
+- The blancher: a long steel tunnel with a mesh belt, pale strips riding along it and steam puffing out
+  of vents on one side.
+- The fryer: a long kettle of golden oil with dark paddle bars across it, bubbles, a round exhaust stack
+  on top, and golden fries at the front end.
+- The spiral freezer: a white insulated box with a pale-blue drum and a belt spiralling round it,
+  golden fries on the spiral, frost specks, and a chill fan in one corner.
+- New icons: blanched strips are pale, par-fries golden, and frozen fries come as a frosty blue bag
+  with fries in a window.
+- I rendered all three machines in all four facings to check they turn properly.
 
-**L** shows rates; **B** (search "potato") shows the routes.
+**L** shows rates; **B** (search "fries") shows the routes.
 
 ## Your calls
 
-- **The water loop needs a little fresh water.** Each loop loses about 1 water per 8 strips (it leaves with
-  the starch), so the cutter's pipe needs a small fresh supply too. A cyclone takes 16 cutting water a
-  spin and a cutter makes 8, so **the first spin waits for two cuts**, and one cyclone keeps up with two
-  cutters. Should the cyclone take smaller batches?
-- **Potato starch is its own item**, not the wet mill's corn starch. Right now it only sells at a Market
-  stall ($5, corn starch is $6). Should it count as starch for the jet cooker, or go to a buyer (paper
-  mill, a food contract)?
-- **Steam peeling only:** real plants also use abrasive (roller) peelers for small batches. I left it out.
-- **Strips are the interim product.** When the fryer arrives, strips become fries. Then the price of raw
-  strips should probably come down.
-- Prices, times and yields are first guesses.
+- **Strips still sell for $2**, the same as blanched strips. Last night I suggested lowering raw strips
+  once fries existed. I left the price alone: say if you want strips at $1 so the fry line matters more.
+- **No buyer yet for frozen fries** other than the Market stall. A frozen-food order (a town that buys
+  fries by truck or train) would fit well. Want that as a roadmap line?
+- **Two fats, two freezes.** The fryer takes vegetable oil or tallow, and the freezer runs alone or with
+  liquid CO2. Real plants use mechanical (ammonia) refrigeration for spiral freezers and CO2 or nitrogen
+  for tunnel freezers. I put both on one machine to keep the tab short. Should they be separate machines?
+- **No fryer by-products.** Real fryers lose oil and throw off crumbs and fines. I left that out.
+- Prices, times and amounts are first guesses.
 
 ## Still open
 

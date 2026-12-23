@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-23
+
+- **Potato fries** (M13, second part of the potato line), a new research after Potatoes (60 potato strips
+  + 40 planks + 40 bricks, or 120 RP). Three new buildings on the **Potatoes** tab (keys 4 to 6):
+  | Building | Size, price | Recipe | Time |
+  | --- | --- | --- | --- |
+  | **Blancher** | 2×3, $350 | 8 potato strips + 4 steam (back pipe) → 8 **blanched strips** (front belt) | 3 s |
+  | **Fryer** | 2×3, $500 | 8 blanched strips + 2 refined vegetable oil (back pipe) → 8 **par-fried fries**; or 3 beef tallow instead of the oil (click to pick) | 4 s |
+  | **Spiral freezer** | 3×3, $600 | 8 par-fried fries → 8 **frozen fries**; or with 2 liquid CO2 (back pipe) in 3 s (click to pick) | 10 s |
+- The fryer links the potato line to the oil refinery (RBD oil) or to rendering (tallow); the quick freeze
+  uses the CO2 compressor's liquid CO2.
+- Three new items: blanched strips $2, par-fried fries $3, frozen fries $4 (a new icon: a frosty bag with
+  fries in a window). 8 strips ($16) become 8 frozen fries ($32) for 2 oil ($1.80) and a little steam.
+- Drawings: a long steam tunnel with a mesh belt and steam puffs; a fry kettle of golden oil with paddle
+  bars, bubbles and an exhaust stack; a white insulated box with a belt spiralling round a drum.
+- *Know-how* now needs 43 technologies.
+- 657 tests.
+
 ## 2026-12-22
 
 - **Potatoes** (M13, first part of the potato line), a new research after Refining (50 flour + 50 planks
