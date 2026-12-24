@@ -11,11 +11,13 @@ var panel: InfoPanel
 
 var _world: World
 var _label: Label
+var _prices: MarketPrices
 
 
 ## Starts describing buildings in `world`.
 func setup(world: World) -> void:
 	_world = world
+	_prices = MarketPrices.new(world.data)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label = Label.new()
 	_label.add_theme_font_size_override("font_size", 14)
@@ -167,6 +169,9 @@ func _process(_delta: float) -> void:
 			lines.append("Stopped: " + why)
 		if r:
 			lines.append("Busy %d%% lately  ·  at full speed: %s a minute" % [roundi(b.machine.busy * 100), _rates(b, r)])
+			var ml := margin_line(_prices, r, b.def.crafting_speed)
+			if ml != "":
+				lines.append(ml)
 		var pl := power_line(_world, b)
 		if pl != "":
 			lines.append(pl)
@@ -264,6 +269,15 @@ static func _contents(inv: Inventory) -> String:
 	for pair: Array in inv.summary():
 		parts.append("%s × %d" % [pair[0].display_name, pair[1]])
 	return "empty" if parts.is_empty() else ", ".join(parts)
+
+
+## "At market prices: +$6.20 a craft, +$93 a minute flat out" for recipe `r`
+## in a machine of `speed`; "" if the recipe moves no money.
+static func margin_line(prices: MarketPrices, r: RecipeDef, speed: float) -> String:
+	if prices.outputs_value(r) <= 0.0 and prices.inputs_value(r) <= 0.0:
+		return ""
+	return "At market prices: %s a craft, %s a minute flat out" % [
+		RecipeBrowser.money(prices.margin(r), true), RecipeBrowser.money(prices.margin_per_minute(r, speed), true)]
 
 
 ## What machine `b` makes a minute of recipe `r` at full speed ("15 Flour, 5 Bran").

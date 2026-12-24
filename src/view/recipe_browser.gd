@@ -5,10 +5,13 @@ extends PanelContainer
 ## which side the fluids go in and out), and a planner: type how many a minute
 ## you want and it lists every step back to raw inputs, with machines per
 ## step, field tiles for crops, what comes in from outside and what comes out
-## on the side. Reads ProductionPlanner; changes nothing in the world.
+## on the side. Prices come from MarketPrices: what the item sells for, the
+## money each recipe adds per craft, and what a plan adds a minute. Reads
+## ProductionPlanner; changes nothing in the world.
 
 var _world: World
 var _planner: ProductionPlanner
+var _prices: MarketPrices
 var _search: LineEdit
 var _list: ItemList
 var _title: Label
@@ -24,6 +27,7 @@ var _selected: StringName = &""
 func setup(world: World) -> void:
 	_world = world
 	_planner = ProductionPlanner.new(world.data)
+	_prices = MarketPrices.new(world.data)
 	hide()
 	set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -150,17 +154,18 @@ func _refresh() -> void:
 		return
 	_title.text = _name(_selected)
 	var lines := PackedStringArray()
+	lines.append(_price_line(_selected))
 	var crop := _planner.crop_for(_selected)
 	if crop:
 		lines.append("Grows on fields: %d a tile every %d s (more on fertile, moist soil)." % [crop.base_yield, roundi(crop.growth_time)])
 	var makers := _planner.makers(_selected)
 	lines.append("Made by:" if not makers.is_empty() else ("Made by: nothing (a raw input)" if not crop else ""))
 	for r in makers:
-		lines.append("  • %s — %s" % [_where(r), r.describe()])
+		lines.append("  • %s — %s%s" % [_where(r), r.describe(), _margin_text(r)])
 	var users := _planner.users(_selected)
 	lines.append("Used by:" if not users.is_empty() else "Used by: no recipe (sell it, or a contract wants it)")
 	for r in users:
-		lines.append("  • %s — %s" % [_where(r), r.describe()])
+		lines.append("  • %s — %s%s" % [_where(r), r.describe(), _margin_text(r)])
 	lines.append("")
 	_info.text = "\n".join(lines)
 	var alts := _planner.main_makers(_selected)
@@ -215,7 +220,41 @@ func _plan_text(id: StringName, rate: float) -> String:
 		for r in by:
 			parts.append("%s %s/min" % [_name(r), _fmt(by[r])])
 		out.append("Also comes out: " + ", ".join(parts))
+	var v := _prices.plan_value(_planner, steps)
+	if v.product > 0.0 or v.byproducts > 0.0:
+		out.append("At market prices, a minute: inputs %s → %s product + %s by-products = %s added" % [
+			money(v.inputs), money(v.product), money(v.byproducts), money(v.net, true)])
 	return "\n".join(out)
+
+
+## Where `id` sells and for how much, as one line.
+func _price_line(id: StringName) -> String:
+	var p := _prices.sell_price(id)
+	var fluid := _prices.is_fluid(id)
+	var buy := _prices.buy_price(id)
+	if p > 0.0:
+		return ("Sells for %s a unit at a Liquids buyer." if fluid else "Sells for %s each at a Market stall.") % money(p)
+	if buy >= 0.0:
+		return "Nobody buys it; a supply tank sells it for %s a unit." % money(buy)
+	return "Nobody buys it."
+
+
+## "  (+$2.40 a craft)" for recipe `r` at market prices; "" if it moves no money.
+func _margin_text(r: RecipeDef) -> String:
+	if _prices.outputs_value(r) <= 0.0 and _prices.inputs_value(r) <= 0.0:
+		return ""
+	return "  (%s a craft)" % money(_prices.margin(r), true)
+
+
+## Money as "$1.80" (whole dollars drop the cents: "$12"); `signed` adds + or −.
+static func money(v: float, signed := false) -> String:
+	var a := absf(v)
+	var body := ("$%d" % roundi(a)) if (a >= 100.0 or is_equal_approx(a, roundf(a))) else ("$%.2f" % a)
+	if not signed:
+		return ("−" if v < -0.004 else "") + body
+	if absf(v) < 0.005:
+		return "±$0"
+	return ("+" if v > 0.0 else "−") + body
 
 
 static func _fmt(v: float) -> String:
