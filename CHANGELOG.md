@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-24
+
+- **Market prices in the recipe browser (B) and on machine cards.** No roadmap line was free tonight
+  (every open one waits on Blake), so this is a tool for balancing and for players:
+  - Under each item's name: *Sells for $4 each at a Market stall* (or *a unit at a Liquids buyer*, or
+    *Nobody buys it*, or what a supply tank charges).
+  - After every recipe under *Made by* and *Used by*: the money it adds per craft, e.g. *(+$8 a craft)*.
+  - Under every plan: *At market prices, a minute: inputs $95 → $240 product + $45 by-products = +$190 added*.
+  - Hovering a machine adds *At market prices: +$6.20 a craft, +$93 a minute flat out*.
+  - Ingredients are priced at what they would sell for (else what a supply tank charges); water, steam
+    and other unsold streams count as free. Contracts usually pay more than market prices.
+- New `MarketPrices` in `src/sim/`, with a `losing_recipes()` report: 14 recipes sell for less than
+  their ingredients (worst: grinding corn grits into flour, −$10 a craft; breaking whole eggs, −$9.80).
+  No prices changed; the list is in REVIEW.md.
+- Removed two orphaned `.uid` files from `tools/`.
+- 667 tests.
+
 ## 2026-12-23
 
 - **Potato fries** (M13, second part of the potato line), a new research after Potatoes (60 potato strips

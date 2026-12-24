@@ -44,7 +44,7 @@ Controls so far:
 | Potatoes | After **Potatoes** research (Potatoes tab; comes with 20 potatoes to plant with P): chute potatoes into a Steam peeler with steam piped into its back; peeled potatoes come out the front on a belt and potato peel out the back (leave one back tile free for that belt). Chute the peeled potatoes into a Strip cutter with water at its back: potato strips by belt and cutting water by pipe, both at the front. Pipe the cutting water into a Starch cyclone: potato starch comes out the front on a belt, and clean water by pipe that you can run back to the cutter. Click a Pig barn and pick *potato peel* to feed it. Sell strips and starch at a Market stall, or fry the strips (next row) |
 | Potato fries | After **Potato fries** research (Potatoes tab, keys 4–6): chute strips into a Blancher with steam piped into its back; blanched strips come out the front. Chute those into a Fryer with refined vegetable oil (or beef tallow: click the fryer and pick it) piped into its back; par-fried fries come out the front. Chute those into a Spiral freezer: frozen fries come out the front after 10 s, or after 3 s if you click it, pick *liquid CO2* and pipe liquid CO2 into its back. Sell frozen fries at a Market stall for now |
 | Sell only surplus fluid | Put an Overflow valve (Fluids tab) between the pipe and a buyer: it opens above 80% full |
-| Recipe browser and planner (what makes and uses anything; plan a rate per minute: machines, fields, inputs, byproducts) | B |
+| Recipe browser and planner (what makes and uses anything; plan a rate per minute: machines, fields, inputs, byproducts; what it sells for, money each recipe adds per craft, and what a plan adds a minute at market prices) | B |
 | Production stats (made / used per minute, last minute or 10 minutes) | L |
 | Trucks | Build roads and truck stops (Logistics); click a stop to pick its destination and add trucks |
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
@@ -54,6 +54,7 @@ Controls so far:
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
 | Building details, recipe, source item, drill crop | Click a building with nothing in hand (Esc closes the panel) |
+| Is this machine making money? | Hover it: the card shows what its recipe adds per craft and a minute at market prices |
 | Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 

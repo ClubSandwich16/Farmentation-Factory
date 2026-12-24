@@ -1,65 +1,70 @@
-# Night of 2026-12-23: potato fries
+# Night of 2026-12-24: market prices (and the roadmap needs you)
 
-No new comments from you on the design doc. The next open roadmap line was M13's **"Potato fries:
-blancher, fryer, freezer; frozen fries"**, the second half of last night's potato split. It's done in one
-night, so there's no remainder line.
+No new comments from you on the design doc. **Every unchecked roadmap line is now waiting on you:**
 
-(Skipped, as before: *Tune air freight* waits for your "later". *Bad inputs* and *Transport tiers* wait
-for you to pick from the options in the doc. GodotSteam waits for the Steam App ID.)
+- *Tune air freight* (M8): you said "later".
+- *Bad inputs have consequences* (M8): pick from options 1–4 in the doc.
+- *Transport tiers* (M8): pick from options 1–4 in the doc (I lean to 1, belt upkeep by length).
+- *GodotSteam* (M7): needs your Steam App ID.
+
+M9 to M13 are all ticked. So tonight I didn't start new content you hadn't asked for. Instead I built a
+tool that changes no rules and that you can see: **market prices in the recipe browser and on machine
+cards**. It helps players and it helps with balancing. Tell me what's next (ideas at the bottom).
 
 ## What's new
 
-- A **Potato fries** research after Potatoes (60 potato strips + 40 planks + 40 bricks, or 120 RP).
-- Three new buildings on the **Potatoes** tab, keys 4–6:
-  4. **Blancher** (2×3, $350): 8 potato strips + 4 steam (pipe, back) → 8 **blanched strips** (belt,
-     front), 3 s.
-  5. **Fryer** (2×3, $500): 8 blanched strips + 2 **refined vegetable oil** (pipe, back) → 8
-     **par-fried fries**, 4 s. Click it and pick *beef tallow* to fry in 3 tallow from the rendering
-     cooker instead.
-  6. **Spiral freezer** (3×3, $600): 8 par-fries → 8 **frozen fries**. On its own it takes 10 s. Click it
-     and pick *liquid CO2* to freeze in 3 s with 2 liquid CO2 piped into its back.
-- **What it pays:** 8 strips ($16 at a Market stall) become 8 frozen fries ($32) for 2 oil ($1.80) and a
-  little steam. Blanched strips sell for $2 and par-fries for $3, so a half-built line still earns.
+- **Recipe browser (B)**:
+  - Under the item's name: *Sells for $4 each at a Market stall*, *Sells for $0.90 a unit at a Liquids
+    buyer*, *Nobody buys it*, or what a supply tank charges (hexane).
+  - Every recipe under *Made by* and *Used by* ends with the money it adds per craft, e.g.
+    *(+$8 a craft)* or *(−$10 a craft)*.
+  - Every plan ends with *At market prices, a minute: inputs $95 → $240 product + $45 by-products =
+    +$190 added* (that's 60 frozen fries a minute).
+- **Machine hover card**: *At market prices: +$6.20 a craft, +$93 a minute flat out* for the recipe
+  it's running.
+- **How it prices things:** an ingredient is worth what you could sell it for instead, so turning $10
+  of corn into $8 of meal shows −$2. Ingredients nobody buys cost what a supply tank charges, or nothing
+  (water, steam, process streams). Products are worth their Market stall or Liquids buyer price.
+  Contracts usually pay more, so a "losing" step can still be worth it for a contract.
 
 ## How to try it
 
-Press **T** and research **Potato fries** (or load a save with everything unlocked). You need the
-potato front end from last night making strips, a Boiler for steam, and either an oil refinery line
-(for refined vegetable oil) or a rendering cooker (for tallow).
+1. Press **B**, search "frozen fries". Look for the *Sells for* line, the *(+$8 a craft)* after the
+   freezer recipe, and the *At market prices* line under the plan. Change *Plan for* and watch it scale.
+2. Search "corn grits": the plansifter makes +$17 a craft, but the reduction rolls' *Grind grits*
+   loses $10 a craft.
+3. Hover any running machine: the new last-but-one line of the card is the margin.
 
-1. **Blanch:** a **Blancher** (Potatoes tab, 4). Pipe steam into its back, chute strips in, and belt the
-   blanched strips away from the front.
-2. **Fry:** chute them into a **Fryer** (5) with refined vegetable oil piped into its back. No oil
-   refinery yet? Click the fryer, pick *Par-fry in beef tallow* and pipe tallow in instead.
-3. **Freeze:** chute the par-fries into a **Spiral freezer** (6). It works with nothing else, slowly.
-   If you have a CO2 compressor, click the freezer, pick *liquid CO2* and pipe it in: about three times
-   faster.
-4. Sell the frozen fries at a **Market stall**.
+## Your calls: 14 recipes sell for less than their ingredients
 
-What to look for:
-- The blancher: a long steel tunnel with a mesh belt, pale strips riding along it and steam puffing out
-  of vents on one side.
-- The fryer: a long kettle of golden oil with dark paddle bars across it, bubbles, a round exhaust stack
-  on top, and golden fries at the front end.
-- The spiral freezer: a white insulated box with a pale-blue drum and a belt spiralling round it,
-  golden fries on the spiral, frost specks, and a chill fan in one corner.
-- New icons: blanched strips are pale, par-fries golden, and frozen fries come as a frosty blue bag
-  with fries in a window.
-- I rendered all three machines in all four facings to check they turn properly.
+I changed no prices. This is the list, worst first (market prices, per craft):
 
-**L** shows rates; **B** (search "fries") shows the routes.
+| Loses | Recipe | Machine | Why |
+| --- | --- | --- | --- |
+| −$10.00 | Grind grits into corn flour | Reduction roll stand | Grits $5, corn flour $3. **Looks like a price slip**: corn flour at $5 or more would fix it |
+| −$9.80 | Break whole eggs | Egg breaker | 6 eggs ($18) → 12 liquid egg (about $0.60 each) + 1 shell. **Probably a slip**: raise liquid egg to about $1.50 |
+| −$4.00 | Dry germ | Dryer | Germ $3, dried germ $2 |
+| −$3.50 | Press germ | Oil press | Germ $12 in, meal and crude oil $8.50 out |
+| −$3.00 | Dry gluten | Dryer | 2 gluten ($8) → 1 gluten meal ($5) |
+| −$3.00 | Prepress germ flakes | Screw press | Germ press cake is cheap; the extractor earns it back |
+| −$2.00 | Press germ flakes | Screw press | |
+| −$2.00 | Prepress canola flakes | Screw press | The extractor earns it back |
+| −$2.00 | Mix cattle mash / hog mash | Batch mixer | Midway: the pellet mill and screener earn it back |
+| −$1.00 | Crack and dehull soybeans | Cracker-dehuller | Midway |
+| −$1.00 | Sift break stock | Plansifter | Midway: flour pays later |
+| −$1.00 | Burn limestone into quicklime | Lime kiln | Midway: the sugar line earns it back |
+| −$0.40 | Cook offal | Rendering cooker | Close to even |
 
-## Your calls
+The midway steps are fine: a whole chain still earns (the planner's *added* line shows it). The first
+two are real problems: there's no reason to grind grits or break whole eggs. Say the word and I'll
+re-price corn flour and liquid egg. Or tell me a rule, e.g. "every step should add at least 10%".
 
-- **Strips still sell for $2**, the same as blanched strips. Last night I suggested lowering raw strips
-  once fries existed. I left the price alone: say if you want strips at $1 so the fry line matters more.
-- **No buyer yet for frozen fries** other than the Market stall. A frozen-food order (a town that buys
-  fries by truck or train) would fit well. Want that as a roadmap line?
-- **Two fats, two freezes.** The fryer takes vegetable oil or tallow, and the freezer runs alone or with
-  liquid CO2. Real plants use mechanical (ammonia) refrigeration for spiral freezers and CO2 or nitrogen
-  for tunnel freezers. I put both on one machine to keep the tab short. Should they be separate machines?
-- **No fryer by-products.** Real fryers lose oil and throw off crumbs and fines. I left that out.
-- Prices, times and amounts are first guesses.
+## Ideas for what's next (pick any, or add your own)
+
+- **Answer one of the four waiting roadmap lines** above. That's the quickest way to unblock me.
+- A **frozen-food order**: a town that buys frozen fries, cheese and egg powder by truck or train.
+- A **price pass** across all 13 milestones, using tonight's report.
+- **M14**: a new milestone of your choosing (e.g. brewing and malting, a cannery, a juice line).
 
 ## Still open
 
