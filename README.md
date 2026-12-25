@@ -55,6 +55,7 @@ Controls so far:
 | Drop test items on a belt | Hold I over a belt |
 | Building details, recipe, source item, drill crop | Click a building with nothing in hand (Esc closes the panel) |
 | Is this machine making money? | Hover it: the card shows what its recipe adds per craft and a minute at market prices |
+| How long do my planes take? | Hover an airstrip or airport: flight time each way, items a minute flat out, and how long the rest of its air order will take. The contracts map (C) shows how many biplane or cargo-plane flights an air order needs |
 | Belt stress test (10,000+ items) | F8 (fn+F8 on a Mac) |
 | Quick save / quick load | Cmd+S / Cmd+O on Mac (Ctrl on Windows), or F5 / F9 |
 

@@ -158,6 +158,8 @@ func _process(_delta: float) -> void:
 	if c.upgrade != &"":
 		lines.append("Farmer upgrade: " + c.upgrade_text())
 	lines.append("Delivery: " + c.route_text())
+	if c.route == &"air":
+		lines.append("  " + _flights_text(c))
 	if c.town:
 		var where := _world.towns.anchor_of(c.town)
 		if where:
@@ -193,6 +195,20 @@ func _process(_delta: float) -> void:
 		_:
 			_hint.text = HINT_LOCAL
 	_give.disabled = not c.requirements.any(func(a: ItemAmount) -> bool: return _world.pockets.count(a.item) > 0 and cs.still_needed(a.item, c) > 0)
+
+
+## How many flights air contract `c` takes with each kind of plane, e.g.
+## "14 biplane flights or 4 cargo-plane flights".
+func _flights_text(c: ContractDef) -> String:
+	var seen: Array[AircraftDef] = []
+	var parts := PackedStringArray()
+	for b in _world.data.buildings:
+		var craft := b.aircraft as AircraftDef
+		if b.airstrip and craft and not seen.has(craft):
+			seen.append(craft)
+			var n := AirFreight.flights_for(craft, AirFreight.items_in(c))
+			parts.append("%d %s flight%s" % [n, craft.display_name.to_lower().replace(" ", "-"), "" if n == 1 else "s"])
+	return " or ".join(parts)
 
 
 ## The tree of boxes.

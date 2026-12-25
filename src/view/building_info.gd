@@ -380,6 +380,7 @@ func _airstrip_lines(base: PlacedBuilding) -> PackedStringArray:
 	var dest := air.destination_of(base)
 	if c and not planes.is_empty():
 		out.append("Flying for: %s (to %s)%s" % [c.title, (c.town as TownDef).display_name, "" if dest else ", any order"])
+		out.append_array(_air_trip_lines(base, c, craft))
 	elif dest:
 		out.append("Set to fly to %s, which has no open air order" % dest.display_name)
 	out.append("Click it to choose where its planes fly")
@@ -391,6 +392,36 @@ func _airstrip_lines(base: PlacedBuilding) -> PackedStringArray:
 	if not asks.is_empty():
 		out.append("Takes: " + ", ".join(asks))
 	out.append("Feed it with belts and chutes, inserters, or by hand")
+	return out
+
+
+## Trip times and the pace of `base`'s planes on air order `c`: how long a
+## flight takes, what the fleet moves a minute flat out, and how long the
+## rest of the order will take.
+func _air_trip_lines(base: PlacedBuilding, c: ContractDef, craft: AircraftDef) -> PackedStringArray:
+	var out := PackedStringArray()
+	if craft == null or c.town == null:
+		return out
+	var air := _world.air
+	var field := air.airfield_for(c)
+	var town := c.town as TownDef
+	var dist := AirSystem.stand_pos(base, 0).distance_to(AirSystem.centre_of(field)) if field else float(town.distance)
+	var n := 0
+	for p in air.planes_of(base):
+		if p.state != AirSystem.State.BUILDING:
+			n += 1
+	out.append("  %d tiles: %s each way, %s there and back" % [roundi(dist), AirFreight.duration_text(AirFreight.flight_seconds(craft, dist)), AirFreight.duration_text(AirFreight.round_trip_seconds(craft, dist))])
+	if n == 0:
+		out.append("  Each plane will move about %d items a minute flat out" % roundi(AirFreight.items_per_minute(craft, dist)))
+		n = 1
+	else:
+		out.append("  Flat out, %d plane%s move%s about %d items a minute" % [n, "" if n == 1 else "s", "s" if n == 1 else "", roundi(AirFreight.items_per_minute(craft, dist, n))])
+	var left := 0
+	for a in c.requirements:
+		left += _world.contracts.still_needed(a.item, c)
+	if left > 0:
+		var flights := AirFreight.flights_for(craft, left)
+		out.append("  The order needs %d more: %d flight%s, about %s once loaded" % [left, flights, "" if flights == 1 else "s", AirFreight.duration_text(AirFreight.seconds_for(craft, left, dist, n))])
 	return out
 
 
