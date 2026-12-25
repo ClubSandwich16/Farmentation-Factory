@@ -258,6 +258,8 @@ func test_a_plane_with_nowhere_to_go_stays_home_and_says_why():
 	w.step()
 	_finish(&"highmoor_bread")
 	_finish(&"stonecross_airlift")
+	_finish(&"highmoor_cold_chain")
+	_finish(&"stonecross_lab_supplies")
 	assert_null(w.air.contract())
 	assert_true(_until(func() -> bool: return w.air.status(strip).begins_with("Nowhere"), bi.wait_seconds + 1.0))
 	assert_eq(p.state, AirSystem.State.PARKED)

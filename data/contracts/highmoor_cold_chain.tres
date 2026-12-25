@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ContractDef" format=3]
+
+[ext_resource type="Script" path="res://src/sim/item_amount.gd" id="1_ia"]
+[ext_resource type="Script" path="res://src/sim/contract_def.gd" id="5_cd"]
+[ext_resource type="Resource" path="res://data/items/frozen_fries.tres" id="x1"]
+[ext_resource type="Resource" path="res://data/items/cheese.tres" id="x2"]
+[ext_resource type="Resource" path="res://data/items/butter.tres" id="x3"]
+[ext_resource type="Resource" path="res://data/towns/highmoor.tres" id="x8"]
+[ext_resource type="Resource" path="res://data/contracts/highmoor_bread.tres" id="p1"]
+[ext_resource type="Resource" path="res://data/contracts/stonecross_airlift.tres" id="p2"]
+
+[sub_resource type="Resource" id="q0"]
+script = ExtResource("1_ia")
+item = ExtResource("x1")
+amount = 200
+
+[sub_resource type="Resource" id="q1"]
+script = ExtResource("1_ia")
+item = ExtResource("x2")
+amount = 80
+
+[sub_resource type="Resource" id="q2"]
+script = ExtResource("1_ia")
+item = ExtResource("x3")
+amount = 60
+
+[resource]
+script = ExtResource("5_cd")
+id = &"highmoor_cold_chain"
+title = "Cold chain to Highmoor"
+description = "Highmoor's hotels and ski lodges want frozen fries, cheese and butter, and only a plane gets them up the hills cold. 340 items: an airport's cargo planes do it in two waves."
+requirements = Array[ExtResource("1_ia")]([SubResource("q0"), SubResource("q1"), SubResource("q2")])
+reward_money = 32000
+reward_points = 800
+prerequisites = Array[Resource]([ExtResource("p1"), ExtResource("p2")])
+route = &"air"
+town = ExtResource("x8")
