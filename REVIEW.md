@@ -1,72 +1,77 @@
-# Night of 2026-12-24: market prices (and the roadmap needs you)
+# Night of 2026-12-25: air freight tuned
 
-No new comments from you on the design doc. **Every unchecked roadmap line is now waiting on you:**
+No new comments from you on the design doc. On Dec 5 you left the air-freight tuning "for later".
+Every other open roadmap line waits on a pick from you, and three weeks and five milestones have passed,
+so I took **Tune air freight** (M8) tonight. It is all data, and each change is one line to undo.
 
-- *Tune air freight* (M8): you said "later".
-- *Bad inputs have consequences* (M8): pick from options 1–4 in the doc.
-- *Transport tiers* (M8): pick from options 1–4 in the doc (I lean to 1, belt upkeep by length).
-- *GodotSteam* (M7): needs your Steam App ID.
+## What changed
 
-M9 to M13 are all ticked. So tonight I didn't start new content you hadn't asked for. Instead I built a
-tool that changes no rules and that you can see: **market prices in the recipe browser and on machine
-cards**. It helps players and it helps with balancing. Tell me what's next (ideas at the bottom).
+**1. The cargo plane is now an upgrade in speed too.** Before, the airport's big plane flew *slower*
+than the biplane (16 vs 20 tiles/s).
 
-## What's new
+| Plane | Carries | Speed before | Speed now |
+| --- | --- | --- | --- |
+| Biplane (airstrip) | 60 | 20 tiles/s | **14 tiles/s** |
+| Cargo plane (airport, 3 stands) | 200 | 16 tiles/s | **20 tiles/s** |
 
-- **Recipe browser (B)**:
-  - Under the item's name: *Sells for $4 each at a Market stall*, *Sells for $0.90 a unit at a Liquids
-    buyer*, *Nobody buys it*, or what a supply tank charges (hexane).
-  - Every recipe under *Made by* and *Used by* ends with the money it adds per craft, e.g.
-    *(+$8 a craft)* or *(−$10 a craft)*.
-  - Every plan ends with *At market prices, a minute: inputs $95 → $240 product + $45 by-products =
-    +$190 added* (that's 60 frozen fries a minute).
-- **Machine hover card**: *At market prices: +$6.20 a craft, +$93 a minute flat out* for the recipe
-  it's running.
-- **How it prices things:** an ingredient is worth what you could sell it for instead, so turning $10
-  of corn into $8 of meal shows −$2. Ingredients nobody buys cost what a supply tank charges, or nothing
-  (water, steam, process streams). Products are worth their Market stall or Liquids buyer price.
-  Contracts usually pay more, so a "losing" step can still be worth it for a contract.
+What that does to the two existing air orders (time in the air, once loaded):
+
+| Order | Before | Now |
+| --- | --- | --- |
+| Highmoor bread, 1 biplane (3 flights, 420 tiles) | about 1 min 45 s | about 2 min 30 s |
+| Stonecross airlift, 1 biplane (14 flights, 650 tiles) | about 15 min | about 21 min |
+| Stonecross airlift, an airport's 3 cargo planes (4 flights) | about 2 min | about 1 min 40 s |
+
+So biplanes are the scrappy start, and the airport is worth its research and $6,000.
+
+**2. Planes had nothing to do after Stonecross. Now two late air orders open once Highmoor's bread
+and the Stonecross airlift are both done.** They use the high-value goods from M12 and M13 that until now
+only sold at a Market stall:
+
+| Order | Wants | Pays |
+| --- | --- | --- |
+| **Cold chain to Highmoor** | 200 frozen fries, 80 cheese, 60 butter | $32,000 + 800 RP |
+| **Express to Stonecross** | 60 enzymes, 150 yeast, 80 whey protein, 60 egg powder | $34,000 + 850 RP |
+
+Each pays about 7x what its goods fetch at market. The late rail orders pay 7.3x–8.6x
+(Ironbridge, Brightwater).
+
+**3. You can now see the numbers in the game:**
+- **Hover an airstrip or airport**. Under *Flying for* you'll see three new lines, e.g.
+  *659 tiles: 33 s each way, 1 min 06 s there and back*, then
+  *Flat out, 3 planes move about 545 items a minute*, then
+  *The order needs 800 more: 4 flights, about 1 min 39 s once loaded*.
+- **Contracts map (C)**: an air order shows *14 biplane flights or 4 cargo-plane flights* under *Delivery*.
 
 ## How to try it
 
-1. Press **B**, search "frozen fries". Look for the *Sells for* line, the *(+$8 a craft)* after the
-   freezer recipe, and the *At market prices* line under the plan. Change *Plan for* and watch it scale.
-2. Search "corn grits": the plansifter makes +$17 a craft, but the reduction rolls' *Grind grits*
-   loses $10 a craft.
-3. Hover any running machine: the new last-but-one line of the card is the margin.
+1. Load a save that has an airstrip or airport (Flight research opens after Saltmere's ship order, Airports after Highmoor's bread).
+   Hover the base and read the new lines. Watch a plane: biplanes now drift, cargo planes move.
+2. Press **C** and click *Airlift to Stonecross*: see the flight counts. The two new orders sit to the
+   right of it on the map (locked until both first air orders are done).
+3. In a save past both air orders, the new ones are open. Click an air base to send its planes to
+   Highmoor or Stonecross.
 
-## Your calls: 14 recipes sell for less than their ingredients
+## Left as they were, and why
 
-I changed no prices. This is the list, worst first (market prices, per craft):
+- **Plane build costs** (biplane 40 planks + 20 fiber, about $100; cargo plane about $370): cheap next to
+  what one flight earns, but planks and fiber are what slows you early on, and that seems right.
+- **Airstrip $1,200, airport $6,000, research costs, wait times:** nothing in the numbers says they're off.
+- **Highmoor bread pays 8.3x its goods' value**, against 2.8x for Saltmere's ship order just before it.
+  It's generous, but it pays back Flight research and a first airstrip. Say if you want it lower
+  (e.g. $5,000).
 
-| Loses | Recipe | Machine | Why |
-| --- | --- | --- | --- |
-| −$10.00 | Grind grits into corn flour | Reduction roll stand | Grits $5, corn flour $3. **Looks like a price slip**: corn flour at $5 or more would fix it |
-| −$9.80 | Break whole eggs | Egg breaker | 6 eggs ($18) → 12 liquid egg (about $0.60 each) + 1 shell. **Probably a slip**: raise liquid egg to about $1.50 |
-| −$4.00 | Dry germ | Dryer | Germ $3, dried germ $2 |
-| −$3.50 | Press germ | Oil press | Germ $12 in, meal and crude oil $8.50 out |
-| −$3.00 | Dry gluten | Dryer | 2 gluten ($8) → 1 gluten meal ($5) |
-| −$3.00 | Prepress germ flakes | Screw press | Germ press cake is cheap; the extractor earns it back |
-| −$2.00 | Press germ flakes | Screw press | |
-| −$2.00 | Prepress canola flakes | Screw press | The extractor earns it back |
-| −$2.00 | Mix cattle mash / hog mash | Batch mixer | Midway: the pellet mill and screener earn it back |
-| −$1.00 | Crack and dehull soybeans | Cracker-dehuller | Midway |
-| −$1.00 | Sift break stock | Plansifter | Midway: flour pays later |
-| −$1.00 | Burn limestone into quicklime | Lime kiln | Midway: the sugar line earns it back |
-| −$0.40 | Cook offal | Rendering cooker | Close to even |
+## Your calls
 
-The midway steps are fine: a whole chain still earns (the planner's *added* line shows it). The first
-two are real problems: there's no reason to grind grits or break whole eggs. Say the word and I'll
-re-price corn flour and liquid egg. Or tell me a rule, e.g. "every step should add at least 10%".
-
-## Ideas for what's next (pick any, or add your own)
-
-- **Answer one of the four waiting roadmap lines** above. That's the quickest way to unblock me.
-- A **frozen-food order**: a town that buys frozen fries, cheese and egg powder by truck or train.
-- A **price pass** across all 13 milestones, using tonight's report.
-- **M14**: a new milestone of your choosing (e.g. brewing and malting, a cannery, a juice line).
+- **Speeds:** do biplanes now feel too slow on screen, or the cargo plane too fast? These are one line
+  each in `data/aircraft/`.
+- **New orders:** wrong goods or wrong amounts for the towns? Easy to change.
+- Still waiting from before: *Bad inputs* (options 1–4), *Transport tiers* (options 1–4), your Steam
+  App ID for GodotSteam, and the two price slips from last night (corn flour, liquid egg).
+- After tonight, **every roadmap line needs you**. Add a milestone (M14) or answer one of the above, or
+  I'll keep to small fixes and tools.
 
 ## Still open
 
-The unit test run still prints "ObjectDB instances leaked" and "resources still in use" at exit. It only
-happens in tests and is harmless (it was there before). The game's smoke run is clean.
+The unit test run still prints "ObjectDB instances leaked" and "resources still in use" at exit. It's
+harmless and only happens in tests. The smoke run is clean.

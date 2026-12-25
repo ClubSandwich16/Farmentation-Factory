@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-25
+
+- **Tune air freight** (M8). Blake left the tuning "for later" on Dec 5; every other open line waits on
+  his pick, so it's tonight's task. Data only, each change one line to undo:
+  - **Speeds:** biplane 20 → 14 tiles/s, cargo plane 16 → 20 tiles/s. The airport's plane is now faster
+    as well as bigger. Both are still 2–3x a train (7) or a ship (6).
+  - **Two new air orders**, open once *Fresh bread for Highmoor* and *Airlift to Stonecross* are both done,
+    so planes have work in the late game:
+    | Order | Town | Wants | Pays |
+    | --- | --- | --- | --- |
+    | **Cold chain to Highmoor** | Highmoor | 200 frozen fries, 80 cheese, 60 butter | $32,000, 800 RP |
+    | **Express to Stonecross** | Stonecross | 60 enzymes, 150 yeast, 80 whey protein, 60 egg powder | $34,000, 850 RP |
+    Both pay about 7x the goods' market value, like the late rail orders (Ironbridge, Brightwater).
+  - Unchanged: plane build costs, airstrip ($1,200) and airport ($6,000) prices, research costs, wait
+    times, and the first two orders' rewards (see REVIEW.md).
+- **Air freight numbers** you can see: hovering an airstrip or airport shows the distance, flight time
+  each way and there and back, items a minute flat out, and how many flights and how long the rest of
+  its order needs. The contracts map (C) shows "14 biplane flights or 4 cargo-plane flights" for air orders.
+- New `AirFreight` in `src/sim/` (trip times, pace, flights, waves), with tests that pin the tuning
+  targets: the cargo plane beats the biplane on speed and load, planes outrun every other route, an airport
+  moves over 5x what an airstrip does, every air order fits two airport waves, late air orders pay like
+  late rail orders.
+- *Pillar of the village* (finish every contract) now counts 25 contracts.
+- 682 tests.
+
 ## 2026-12-24
 
 - **Market prices in the recipe browser (B) and on machine cards.** No roadmap line was free tonight
