@@ -3,13 +3,18 @@ extends Node2D
 ## Draws what changes on crafting machines every frame: a progress bar while
 ## crafting, a swatch of the product it's set to make, and a blinking red
 ## "full" sign when a product can't get out (a co-product jam), and a yellow
-## sign when it is stopped mid-craft for want of turning power.
+## sign when it is stopped mid-craft for want of turning power. `flash`
+## rings one machine for a few seconds (the stopped-machines list uses it).
 
 const BAR_BG := Color(0, 0, 0, 0.45)
 const BAR_FG := Color(0.45, 0.9, 0.45)
 const JAM := Color(0.9, 0.25, 0.2)
+## How long `flash` rings a machine, in seconds.
+const FLASH_SECONDS := 3.0
 
 var _world: World
+var _flash: PlacedBuilding
+var _flash_until := 0.0
 
 
 ## Starts drawing the machines of `world`.
@@ -21,6 +26,12 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+## Rings machine `b` with a pulsing outline for a few seconds.
+func flash(b: PlacedBuilding) -> void:
+	_flash = b
+	_flash_until = Time.get_ticks_msec() / 1000.0 + FLASH_SECONDS
+
+
 func _draw() -> void:
 	if _world == null:
 		return
@@ -28,6 +39,11 @@ func _draw() -> void:
 	var size := get_viewport_rect().size / cam.zoom
 	var view := Rect2(cam.get_screen_center_position() - size * 0.5, size).grow(TileGrid.TILE_SIZE * 3)
 	var ts := float(TileGrid.TILE_SIZE)
+	var now := Time.get_ticks_msec() / 1000.0
+	if _flash and now < _flash_until and _world.buildings.buildings.get(_flash.uid) == _flash:
+		var fr := Rect2(TileGrid.tile_to_world(_flash.origin), Vector2(_flash.size()) * ts)
+		var pulse := 0.5 + 0.5 * sin(now * 8.0)
+		draw_rect(fr.grow(4.0 + 4.0 * pulse), Color(1.0, 0.9, 0.3, 0.35 + 0.5 * pulse), false, 3.0)
 	for b: PlacedBuilding in _world.buildings.buildings.values():
 		if b.machine == null:
 			continue

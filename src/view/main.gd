@@ -39,6 +39,9 @@ var _steam: SteamBridge
 var _contracts_panel: ContractsPanel
 var _stats_panel: StatsPanel
 var _recipes: RecipeBrowser
+var _stopped_panel: StoppedPanel
+var _stopped_button: Button
+var _stopped_clock := 0.0
 
 ## The running game world (simulation state).
 var world: World
@@ -175,6 +178,22 @@ func _ready() -> void:
 	_recipes = RecipeBrowser.new()
 	$UI.add_child(_recipes)
 	_recipes.setup(world)
+	_stopped_panel = StoppedPanel.new()
+	$UI.add_child(_stopped_panel)
+	_stopped_panel.setup(world)
+	_stopped_panel.show_requested.connect(_show_machine)
+	# Under the ⚙ button: how many machines are stopped, when any are.
+	_stopped_button = Button.new()
+	_stopped_button.focus_mode = Control.FOCUS_NONE
+	_stopped_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_stopped_button.offset_left = -16 - 140
+	_stopped_button.offset_right = -16
+	_stopped_button.offset_top = 288
+	_stopped_button.offset_bottom = 318
+	_stopped_button.tooltip_text = "Machines that stood still for a few seconds, and why"
+	_stopped_button.pressed.connect(_stopped_panel.toggle)
+	_stopped_button.hide()
+	$UI.add_child(_stopped_button)
 	var ach_panel := AchievementsPanel.new()
 	$UI.add_child(ach_panel)
 	ach_panel.setup(world)
@@ -213,9 +232,23 @@ func _open_menu() -> void:
 	$UI.add_child(menu)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	# WASD / arrows walk the farmer (the sim moves them on its next ticks).
 	world.player.move_input = Input.get_vector("pan_left", "pan_right", "pan_up", "pan_down")
+	_stopped_clock += delta
+	if _stopped_clock >= 1.0:
+		_stopped_clock = 0.0
+		var n := MachineReport.count_stopped(world)
+		_stopped_button.text = "⚠ %d stopped (X)" % n
+		# Hidden with the rest of the HUD while the title screen is up.
+		_stopped_button.visible = n > 0 and _toolbar.visible
+
+
+## Moves the camera to machine `b` and rings it.
+func _show_machine(b: PlacedBuilding) -> void:
+	_camera.free_look = true
+	_camera.position = TileGrid.tile_to_world(b.origin) + Vector2(b.size()) * TileGrid.TILE_SIZE * 0.5
+	_machine_view.flash(b)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -252,6 +285,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			and (event as InputEventKey).physical_keycode == KEY_B and not (event as InputEventKey).is_command_or_control_pressed() \
 			and not (_recipes.visible and _recipes.get_viewport().gui_get_focus_owner() is LineEdit):
 		_recipes.toggle()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).physical_keycode == KEY_X and not (event as InputEventKey).is_command_or_control_pressed() \
+			and not (_recipes.visible and _recipes.get_viewport().gui_get_focus_owner() is LineEdit):
+		_stopped_panel.toggle()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stress_test"):
 		stress_test()
