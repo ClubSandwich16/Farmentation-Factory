@@ -1,5 +1,21 @@
 # Changelog
 
+## 2026-12-26
+
+- **Stopped-machines list (X).** Every open roadmap line still waits on Blake, so tonight is a tool that
+  changes no rules: in a big factory it was hard to find the one fryer that ran out of oil.
+  - Press **X** (or click the new **⚠ N stopped (X)** button under Settings, shown only while something is
+    stopped) for a list of every machine that has stood still for 3 s or more, grouped by building and
+    reason: e.g. *2× Grinder · Starved — Waiting for Wheat*, *Grinder · Backed up — Output full: Flour is
+    backing up*.
+  - Most urgent first: contaminated, then no power (hand mills nobody cranks), then backed up, then
+    starved; bigger groups first within each.
+  - **Show** moves the camera to the next machine of that group and rings it in yellow for 3 s. Walking
+    snaps the camera back to the farmer.
+- New `MachineReport` in `src/sim/`; `MachineSystem.idle_kind()` (an `Idle` enum beside `idle_reason()`)
+  and a per-machine idle timer (`MachineState.idle_ticks`, not saved, so no save-format change).
+- 688 tests (6 new).
+
 ## 2026-12-25
 
 - **Tune air freight** (M8). Blake left the tuning "for later" on Dec 5; every other open line waits on

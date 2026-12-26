@@ -1,75 +1,55 @@
-# Night of 2026-12-25: air freight tuned
+# Night of 2026-12-26: stopped-machines list (X)
 
-No new comments from you on the design doc. On Dec 5 you left the air-freight tuning "for later".
-Every other open roadmap line waits on a pick from you, and three weeks and five milestones have passed,
-so I took **Tune air freight** (M8) tonight. It is all data, and each change is one line to undo.
+You left no new comments on the design doc. **Every unchecked roadmap line still needs a pick from you**
+(see *Your calls* below). So tonight I built a tool that changes no rules and that you can see: a list of
+every machine that has stopped, and why, with a button that takes you there.
 
-## What changed
+## What's new
 
-**1. The cargo plane is now an upgrade in speed too.** Before, the airport's big plane flew *slower*
-than the biplane (16 vs 20 tiles/s).
+- **Press X** (or click the new **⚠ N stopped (X)** button under *Settings*). The button only shows while
+  something is stopped. A panel on the left lists every machine that has stood still for **3 seconds or
+  more**. Machines of one kind stopped for the same reason share a line:
 
-| Plane | Carries | Speed before | Speed now |
-| --- | --- | --- | --- |
-| Biplane (airstrip) | 60 | 20 tiles/s | **14 tiles/s** |
-| Cargo plane (airport, 3 stands) | 200 | 16 tiles/s | **20 tiles/s** |
+  | Badge | Kind | Example line |
+  | --- | --- | --- |
+  | green | Contaminated | *Fermenter · Contaminated* / Contaminated: click it and press Clean |
+  | yellow | No power | *Hand mill · No power* / Needs turning (crank it or join it to a water wheel) |
+  | red | Backed up | *Grinder · Backed up* / Output full: Flour is backing up |
+  | blue | Starved | *2× Grinder · Starved* / Waiting for Wheat |
 
-What that does to the two existing air orders (time in the air, once loaded):
-
-| Order | Before | Now |
-| --- | --- | --- |
-| Highmoor bread, 1 biplane (3 flights, 420 tiles) | about 1 min 45 s | about 2 min 30 s |
-| Stonecross airlift, 1 biplane (14 flights, 650 tiles) | about 15 min | about 21 min |
-| Stonecross airlift, an airport's 3 cargo planes (4 flights) | about 2 min | about 1 min 40 s |
-
-So biplanes are the scrappy start, and the airport is worth its research and $6,000.
-
-**2. Planes had nothing to do after Stonecross. Now two late air orders open once Highmoor's bread
-and the Stonecross airlift are both done.** They use the high-value goods from M12 and M13 that until now
-only sold at a Market stall:
-
-| Order | Wants | Pays |
-| --- | --- | --- |
-| **Cold chain to Highmoor** | 200 frozen fries, 80 cheese, 60 butter | $32,000 + 800 RP |
-| **Express to Stonecross** | 60 enzymes, 150 yeast, 80 whey protein, 60 egg powder | $34,000 + 850 RP |
-
-Each pays about 7x what its goods fetch at market. The late rail orders pay 7.3x–8.6x
-(Ironbridge, Brightwater).
-
-**3. You can now see the numbers in the game:**
-- **Hover an airstrip or airport**. Under *Flying for* you'll see three new lines, e.g.
-  *659 tiles: 33 s each way, 1 min 06 s there and back*, then
-  *Flat out, 3 planes move about 545 items a minute*, then
-  *The order needs 800 more: 4 flights, about 1 min 39 s once loaded*.
-- **Contracts map (C)**: an air order shows *14 biplane flights or 4 cargo-plane flights* under *Delivery*.
+  It lists them in that order (the ones that need you first), with bigger groups first inside each kind.
+  It updates once a second while open.
+- **Show** moves the camera to the machine and rings it in yellow for 3 seconds. Press it again to go to
+  the next machine in that group. Walk (WASD) to bring the camera back to the farmer.
+- The reasons are the same words as the hover card's *Stopped:* line. Nothing about how machines work
+  has changed.
 
 ## How to try it
 
-1. Load a save that has an airstrip or airport (Flight research opens after Saltmere's ship order, Airports after Highmoor's bread).
-   Hover the base and read the new lines. Watch a plane: biplanes now drift, cargo planes move.
-2. Press **C** and click *Airlift to Stonecross*: see the flight counts. The two new orders sit to the
-   right of it on the map (locked until both first air orders are done).
-3. In a save past both air orders, the new ones are open. Click an air base to send its planes to
-   Highmoor or Stonecross.
+1. Load a big save. Press **X**. Click **Show** on a line, look at the yellow ring, then press **Show**
+   again to step through the rest of that group.
+2. Or in a new game: place two grinders and leave them empty. After 3 seconds, **⚠ 2 stopped (X)**
+   appears under Settings. Click it to see *2× Grinder · Starved: Waiting for Wheat*. Drop wheat in one
+   and watch it leave the list.
 
-## Left as they were, and why
+## Worth your eye
 
-- **Plane build costs** (biplane 40 planks + 20 fiber, about $100; cargo plane about $370): cheap next to
-  what one flight earns, but planks and fiber are what slows you early on, and that seems right.
-- **Airstrip $1,200, airport $6,000, research costs, wait times:** nothing in the numbers says they're off.
-- **Highmoor bread pays 8.3x its goods' value**, against 2.8x for Saltmere's ship order just before it.
-  It's generous, but it pays back Flight research and a first airstrip. Say if you want it lower
-  (e.g. $5,000).
+- **3 seconds** is the cut-off for "stopped". A machine fed slowly by a chute that waits 4 s between
+  crafts will come and go from the list. If that's noisy in a real factory, I can raise it to 10 s or
+  show only machines that were idle most of the last half-minute. It's one constant
+  (`MachineReport.STOPPED_AFTER_TICKS`).
+- **Key X**: it was free and easy to reach. Say if you'd rather have another key.
+- Machines you placed but haven't hooked up yet show as *Starved*. I think that's right (it's a to-do
+  list), but tell me if you'd want a way to hide them.
 
-## Your calls
+## Your calls (unchanged, and they block the roadmap)
 
-- **Speeds:** do biplanes now feel too slow on screen, or the cargo plane too fast? These are one line
-  each in `data/aircraft/`.
-- **New orders:** wrong goods or wrong amounts for the towns? Easy to change.
-- Still waiting from before: *Bad inputs* (options 1–4), *Transport tiers* (options 1–4), your Steam
-  App ID for GodotSteam, and the two price slips from last night (corn flour, liquid egg).
-- After tonight, **every roadmap line needs you**. Add a milestone (M14) or answer one of the above, or
-  I'll keep to small fixes and tools.
+- *Bad inputs have consequences* (M8): pick from options 1–4 in the doc.
+- *Transport tiers* (M8): pick from options 1–4 in the doc (I lean to 1, belt upkeep by length).
+- *GodotSteam* (M7): needs your Steam App ID.
+- The two price slips from Dec 24: corn flour ($3, less than the grits it's ground from) and liquid egg
+  (breaking eggs loses $9.80 a craft). Say the word and I'll re-price them.
+- Or add a new milestone (M14). Until then I'll keep to tools and fixes like tonight's.
 
 ## Still open
 
