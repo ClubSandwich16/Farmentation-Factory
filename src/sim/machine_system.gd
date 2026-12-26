@@ -94,29 +94,53 @@ func tick(_world: World) -> void:
 		_step(b)
 		var worked := m.progress != was or (was_crafting and not m.crafting)
 		m.busy += ((1.0 if worked else 0.0) - m.busy) * BUSY_RATE
+		m.idle_ticks = 0 if worked else m.idle_ticks + 1
+
+
+## Why a machine can stand still, as a kind (see `idle_kind`).
+enum Idle {
+	WORKING, ## It is working (or nothing stops it).
+	NO_RECIPE, ## It has nothing to make.
+	CONTAMINATED, ## Bacteria got in; it waits to be cleaned.
+	NO_POWER, ## Mid-craft, but nothing turns it.
+	BACKED_UP, ## A product can't get out.
+	STARVED, ## An ingredient is missing.
+}
 
 
 ## Why machine `b` isn't working right now, in words, or "" if it is.
 func idle_reason(b: PlacedBuilding) -> String:
+	return _idle(b)[1]
+
+
+## Why machine `b` isn't working right now, as an `Idle` kind.
+func idle_kind(b: PlacedBuilding) -> Idle:
+	return _idle(b)[0]
+
+
+## [Idle kind, reason in words] for machine `b`.
+func _idle(b: PlacedBuilding) -> Array:
 	var m := b.machine
 	if m == null:
-		return ""
+		return [Idle.WORKING, ""]
 	var r := m.recipe if m.recipe else recipe_for(b)
 	if r == null:
-		return "No recipe"
+		return [Idle.NO_RECIPE, "No recipe"]
 	if m.contaminated:
-		return "Contaminated: click it and press Clean"
+		return [Idle.CONTAMINATED, "Contaminated: click it and press Clean"]
 	if m.crafting:
-		return "Needs turning (crank it or join it to a water wheel)" if power and power.factor(b) <= 0.0 else ""
+		if power and power.factor(b) <= 0.0:
+			return [Idle.NO_POWER, "Needs turning (crank it or join it to a water wheel)"]
+		return [Idle.WORKING, ""]
 	for a in r.outputs:
 		if m.output.space_for(a.item) < a.amount:
-			return "Output full: %s is backing up" % a.item.display_name
+			return [Idle.BACKED_UP, "Output full: %s is backing up" % a.item.display_name]
 	var fout := r.fluid_out()
 	if fout and m.fluid_out + fout.amount > fout.amount * FLUID_BUFFER_CRAFTS + 0.0001:
-		return "%s can't get out: pipe it away from the front" % fout.fluid.display_name
+		return [Idle.BACKED_UP, "%s can't get out: pipe it away from the front" % fout.fluid.display_name]
 	var side := r.fluid_side_out()
 	if side and m.fluid_side + side.amount > side.amount * FLUID_BUFFER_CRAFTS + 0.0001:
-		return "%s can't get out: pipe it away from the left side" % side.fluid.display_name
+		return [Idle.BACKED_UP, "%s can't get out: pipe it away from the left side" % side.fluid.display_name]
 	var lacking := PackedStringArray()
 	for a in r.inputs:
 		if m.input.count(a.item) < a.amount:
@@ -128,8 +152,8 @@ func idle_reason(b: PlacedBuilding) -> String:
 	if fin2 and m.fluid_in2 < fin2.amount - 0.0001:
 		lacking.append(fin2.fluid.display_name + " (right side)")
 	if not lacking.is_empty():
-		return "Waiting for " + ", ".join(lacking)
-	return ""
+		return [Idle.STARVED, "Waiting for " + ", ".join(lacking)]
+	return [Idle.WORKING, ""]
 
 
 ## How many crafts a minute machine `b` makes of recipe `r` when it never waits.

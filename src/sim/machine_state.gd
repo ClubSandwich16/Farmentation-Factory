@@ -23,6 +23,8 @@ var fluid_in2 := 0.0
 ## How busy it has been lately: 0 (idle) to 1 (working every tick), a moving
 ## average over roughly the last half minute. Not saved.
 var busy := 0.0
+## Ticks in a row it has stood still (0 while it works). Not saved.
+var idle_ticks := 0
 ## True when bacteria have got in: the machine stops until it's cleaned.
 var contaminated := false
 ## Crafts finished since it was last cleaned (contamination gets likelier).
