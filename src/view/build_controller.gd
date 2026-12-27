@@ -8,6 +8,11 @@ extends Node2D
 ## click/drag place (or till with the hoe), right click remove a building or
 ## field (right drag still pans), Q or Esc put it away. With nothing in hand,
 ## hold the left button on trees, stone or clay to gather them.
+##
+## Copy and paste (nothing in hand): Q over a building picks up the same
+## building, facing and setting (the pipette); Shift+right-click copies a
+## building's setting and Shift+left-click (or drag) pastes it onto others.
+## BuildingSettings in the sim decides what can be pasted where.
 
 ## Emitted when the chosen building changes; `def` is null when none.
 ## Emitted when the player tries to crank a machine from too far away.
@@ -29,6 +34,8 @@ signal out_of_reach
 signal locked(def: BuildingDef, needs: ResearchDef)
 ## Emitted when a train is clicked with nothing in hand.
 signal train_clicked(t: TrainSystem.Train)
+## A line for the player about copy and paste (`bad` for a warning).
+signal notice(text: String, bad: bool)
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
@@ -44,6 +51,8 @@ const CLICK_SLOP := 6.0
 const CRANK_REACH := 2.5
 ## Seconds between items picked off a belt while F is held.
 const PICKUP_EVERY := 0.12
+const PASTE_OK := Color(0.45, 1.0, 0.5, 0.95)
+const PASTE_NO := Color(1.0, 0.4, 0.35, 0.9)
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
@@ -67,6 +76,17 @@ var _last_painted := Vector2i(1 << 30, 1 << 30)
 ## The belt placed most recently in this drag, so it can turn to follow the drag.
 var _drag_belt: PlacedBuilding = null
 var _right_press_pos: Variant = null
+## The setting copied with Shift+right-click, pasted with Shift+left-click.
+var clip: BuildingSettings = null
+## The setting picked up with the pipette (Q): new buildings get it.
+var _pipette: BuildingSettings = null
+## True while Shift+left-dragging to paste the clip.
+var _pasting := false
+## Buildings pasted onto in this drag (uid -> true), so each counts once.
+var _pasted: Dictionary[int, bool] = {}
+## How many buildings this drag changed, and whether one refused.
+var _paste_count := 0
+var _paste_refused := false
 
 
 ## Connects build mode to a world.
@@ -94,6 +114,7 @@ func select(def: BuildingDef) -> void:
 	if def != null:
 		set_hoe(false)
 		set_planter(null)
+	_pipette = null
 	selected = def
 	_painting = false
 	selection_changed.emit(selected)
@@ -155,6 +176,8 @@ func _process(delta: float) -> void:
 				sound.emit(&"pick")
 		if _gathering:
 			_world.gathering.start(_world, _cursor_tile)
+		if _pasting:
+			_paste_at_cursor()
 		if _painting:
 			if hoe:
 				if _reach():
@@ -209,6 +232,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("tool_hoe"):
 		set_hoe(not hoe)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("build_clear") and not (selected or hoe or planter) \
+			and (event as InputEventKey).physical_keycode != KEY_ESCAPE and _pipette_pick():
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("build_clear") and (selected or hoe or planter):
 		select(null)
 		set_hoe(false)
@@ -220,7 +246,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_mouse_button(mb: InputEventMouseButton) -> void:
 	if mb.button_index == MOUSE_BUTTON_LEFT:
-		if mb.pressed and hoe:
+		if mb.pressed and mb.shift_pressed and clip and selected == null and not hoe and not planter:
+			# Nothing in hand: Shift+click or drag pastes the copied setting.
+			_pasting = true
+			_pasted.clear()
+			_paste_count = 0
+			_paste_refused = false
+			_paste_at_cursor()
+			get_viewport().set_input_as_handled()
+		elif mb.pressed and hoe:
 			_painting = true
 			if _reach():
 				_world.till(_cursor_tile)
@@ -253,6 +287,9 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_try_place()
 			get_viewport().set_input_as_handled()
 		elif not mb.pressed:
+			if _pasting:
+				_pasting = false
+				_report_paste()
 			_painting = false
 			_harvesting = false
 			if _gathering:
@@ -263,7 +300,10 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 		if mb.pressed:
 			_right_press_pos = mb.position
 		elif _right_press_pos != null:
-			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
+			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP and mb.shift_pressed:
+				if selected == null and not hoe and not planter:
+					_copy_at_cursor()
+			elif mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
 				var train := _world.trains.train_at(_cursor_tile)
 				if train:
 					_world.remove_train(train)  # Trains come off before the rail under them.
@@ -351,6 +391,8 @@ func _try_place() -> void:
 	var b := _world.place(selected, ghost_origin(), _ghost_facing())
 	if b:
 		sound.emit(&"place")
+		if _pipette and _pipette.def == selected:
+			_pipette.paste(_world, b)
 	if selected.is_belt():
 		_drag_belt = b
 
@@ -414,7 +456,13 @@ func _draw() -> void:
 		var b := _world.buildings.building_at(_cursor_tile)
 		if b:
 			var r := Rect2(TileGrid.tile_to_world(b.origin), Vector2(b.size()) * ts)
-			draw_rect(r, HOVER_OUTLINE, false, 2.0 / zoom)
+			var outline := HOVER_OUTLINE
+			var width := 2.0
+			if clip and Input.is_key_pressed(KEY_SHIFT):
+				# Holding Shift with a copied setting: green where it would paste.
+				outline = PASTE_OK if clip.can_paste(_world, b) else PASTE_NO
+				width = 3.0
+			draw_rect(r, outline, false, width / zoom)
 			if b.def.is_inserter():
 				BuildingPainter.draw_inserter_flow(self, b.origin, b.facing, zoom)
 		if _world.gathering.target != null:
@@ -436,6 +484,70 @@ func _draw() -> void:
 	if selected.is_inserter():
 		BuildingPainter.draw_inserter_flow(self, origin, f, zoom)
 	draw_rect(rect, OUTLINE_OK if ok else OUTLINE_BLOCKED, false, 2.0 / zoom)
+
+
+## The pipette (Q, nothing in hand): picks up the building under the cursor
+## with its facing and setting. Returns false if there is nothing to pick.
+func _pipette_pick() -> bool:
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null or not b.def.player_built or b.def.train_part != &"":
+		return false
+	if not _world.research.is_building_unlocked(b.def):
+		locked.emit(b.def, _world.research.gate_of_building(b.def))
+		return true
+	var copied := BuildingSettings.copy_from(_world, b)
+	select(b.def)
+	_pipette = copied
+	if b.def.rotatable:
+		facing = b.facing
+	selection_changed.emit(selected)  # Again, so the hint can show the setting.
+	return true
+
+
+## What the pipetted building in hand will be set to, e.g. "Mill corn", or "".
+func pipette_text() -> String:
+	if _pipette == null or _pipette.def != selected:
+		return ""
+	var line := _pipette.describe(_world)
+	return line.substr(line.find(": ") + 2)
+
+
+## Shift+right-click with nothing in hand: copies the building's setting.
+func _copy_at_cursor() -> void:
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null:
+		return
+	var s := BuildingSettings.copy_from(_world, b)
+	if s == null:
+		notice.emit("%s has no setting to copy" % b.def.display_name, true)
+		return
+	clip = s
+	sound.emit(&"pick")
+	notice.emit("Copied %s  ·  Shift+click or drag over others to paste" % s.describe(_world), false)
+
+
+## Pastes the clip onto the building under the cursor, once per building a drag.
+func _paste_at_cursor() -> void:
+	var b := _world.buildings.building_at(_cursor_tile)
+	if b == null or _pasted.has(b.uid):
+		return
+	_pasted[b.uid] = true
+	match clip.paste(_world, b):
+		BuildingSettings.Paste.PASTED:
+			_paste_count += 1
+			sound.emit(&"place")
+		BuildingSettings.Paste.NO:
+			_paste_refused = true
+
+
+## After a paste click or drag: says what changed.
+func _report_paste() -> void:
+	if _paste_count > 0:
+		notice.emit("Pasted %s onto %d building(s)" % [clip.describe(_world), _paste_count], false)
+	elif _paste_refused:
+		notice.emit("Can't paste %s there" % clip.describe(_world), true)
+	elif not _pasted.is_empty():
+		notice.emit("Already set: %s" % clip.describe(_world), false)
 
 
 ## A ring that fills as the next gathered item comes off the tile.

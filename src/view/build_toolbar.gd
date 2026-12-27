@@ -139,6 +139,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_selection_changed(def: BuildingDef) -> void:
+	if def and not _defs.has(def):
+		# Picked from the world with the pipette (Q): show its tab.
+		for i in GameData.CATEGORIES.size():
+			if GameData.CATEGORIES[i][0] == def.category:
+				set_tab(i)  # Calls back here with the def now in the row.
+				return
 	for i in _buttons.size():
 		_buttons[i].set_pressed_no_signal(_defs[i] == def)
 	_hoe_button.set_pressed_no_signal(controller.hoe)
@@ -149,7 +155,8 @@ func _on_selection_changed(def: BuildingDef) -> void:
 	elif controller.hoe:
 		_hint.text = HINT_HOE
 	elif def:
-		_hint.text = HINT_BUILDING % def.display_name
+		var setting := controller.pipette_text()
+		_hint.text = HINT_BUILDING % (def.display_name + ("" if setting == "" else " (%s)" % setting))
 	else:
 		_hint.text = HINT_IDLE % ("1–%d" % _buttons.size() if _buttons.size() <= 9 else "1–9, 0")
 
