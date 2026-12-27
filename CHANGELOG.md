@@ -1,5 +1,22 @@
 # Changelog
 
+## 2026-12-27
+
+- **Copy and paste for buildings.** Every open roadmap line still waits on Blake, so tonight is another
+  tool that changes no rules: setting up twenty fermenters meant twenty panel clicks.
+  - **Pipette:** with nothing in hand, press **Q** over a building to pick up the same building, facing
+    and setting (recipe, source item, crop, plane town or truck destination). The menu jumps to its tab
+    and the hint shows the setting, e.g. *Grinder (Mill corn)*. Every one you place gets it.
+  - **Copy settings:** **Shift+right-click** a building (a toast says what was copied).
+    **Paste:** **Shift+left-click**, or drag over a row of them. Holding Shift rings the building under
+    the cursor green where the setting fits and red where it doesn't.
+  - Recipes paste onto any machine that can run them (a hand mill's *Mill corn* onto a grinder), only
+    once researched. Trucks are never sent to their own stop.
+  - Pasting a new recipe works exactly like picking it in the panel: a craft under way is lost and
+    unneeded ingredients move to the output.
+- New `BuildingSettings` in `src/sim/` (copy, can_paste, paste, describe). No save-format change.
+- 697 tests (9 new).
+
 ## 2026-12-26
 
 - **Stopped-machines list (X).** Every open roadmap line still waits on Blake, so tonight is a tool that

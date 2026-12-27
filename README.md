@@ -51,6 +51,8 @@ Controls so far:
 | Trains | Rail tab: lay rail, put a Locomotive on it (R to turn), Cargo wagons right behind; click the train, Go |
 | Contracts | C opens the contracts map: pick a contract, hand items over from your inventory. Or feed a Contract board (Storage tab) with a belt and chute. Truck contracts: send trucks to the town's depot. Train contracts: put the town's goods yard in a train's schedule. Sea contracts: build a Shipyard (Logistics tab, after Shipbuilding research) on a shore facing water that reaches the sea, R to turn it toward the water; feed it planks to build its ship, then the goods; the ship sails them to the town's quay. Air contracts: build an Airstrip (Logistics tab, after Flight research) anywhere on open land; feed it planks and fiber to build its biplane, then the goods; planes fly them straight to the town's airfield (click a base to choose which town its planes serve). Later an Airport (after Airports research) keeps three big cargo planes, built one at a time from planks, fiber and bricks |
 | Leave build mode / put the hoe away | Q or Esc |
+| Pick up a building like this one (pipette) | Q over a building with nothing in hand: same building, same facing, same recipe or setting; place as usual |
+| Copy and paste settings (recipe, source item, drill crop, plane town, truck destination) | Shift+right-click a building to copy; Shift+left-click or drag over others to paste. Hold Shift to see where it fits: green ring yes, red no. Recipes also paste across machines that share them (hand mill → grinder) |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
