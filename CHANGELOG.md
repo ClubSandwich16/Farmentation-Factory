@@ -1,5 +1,24 @@
 # Changelog
 
+## 2026-12-28
+
+- **Blueprints: copy a group of buildings and build it again.** Every open roadmap line still waits on
+  Blake, so tonight is another tool that changes no rules, the next step after last night's copy and
+  paste: a working line can now be repeated in one click instead of building it piece by piece.
+  - **Ctrl+C** (Cmd+C on a Mac) with nothing in hand, then **drag** over the buildings. Everything the box
+    touches is copied (outlined in blue as you drag) with its facing and setting (recipe, source item,
+    crop, plane town, truck destination). Contents, fields and trains are not copied.
+  - You now hold the group as a ghost centred on the cursor: green where a building fits and the money
+    lasts, red where not. **Click** to build it (it stays in hand for more copies), **R / Shift+R** to turn
+    it a quarter turn, **Q / Esc** to put it away, **Ctrl/Cmd+V** to pick the last one up again.
+  - It builds through the normal placement rules and prices, and builds what it can: the toast says e.g.
+    *Built 9 of 12 ($830) · 2 in the way, 1 not paid for*.
+  - A truck stop that sends trucks to another stop in the same group: the copy sends to the copy. A stop
+    outside the group stays the destination.
+- New `Blueprint` in `src/sim/` (capture, rotated, fits, place, describe). Not saved, so no save-format
+  change.
+- 710 tests (13 new).
+
 ## 2026-12-27
 
 - **Copy and paste for buildings.** Every open roadmap line still waits on Blake, so tonight is another

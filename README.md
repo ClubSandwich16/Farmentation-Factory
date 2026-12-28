@@ -53,6 +53,7 @@ Controls so far:
 | Leave build mode / put the hoe away | Q or Esc |
 | Pick up a building like this one (pipette) | Q over a building with nothing in hand: same building, same facing, same recipe or setting; place as usual |
 | Copy and paste settings (recipe, source item, drill crop, plane town, truck destination) | Shift+right-click a building to copy; Shift+left-click or drag over others to paste. Hold Shift to see where it fits: green ring yes, red no. Recipes also paste across machines that share them (hand mill → grinder) |
+| Copy a group of buildings (blueprint) | Ctrl+C (Cmd+C on Mac), then drag over them: you hold a copy with the same facings and settings. Click to build it (green fits, red doesn't), R / Shift+R to turn it, Q or Esc to put it away; Ctrl/Cmd+V picks the last one up again |
 | Pause / resume | Space |
 | Game speed | + / − (0.5x, 1x, 2x, 4x) |
 | Drop test items on a belt | Hold I over a belt |
