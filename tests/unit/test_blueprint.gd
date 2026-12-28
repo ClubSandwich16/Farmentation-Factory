@@ -75,6 +75,7 @@ func test_the_box_shrinks_to_the_buildings_found():
 	var b := _place(w, &"belt", Vector2i(5, 5))
 	var bp := Blueprint.capture(w, Rect2i(Vector2i(0, 0), Vector2i(10, 10)))
 	assert_eq(bp.size, Vector2i.ONE)
+	assert_eq(bp.source, Vector2i(5, 5), "it remembers where it came from")
 	assert_eq(bp.entries[0].offset, Vector2i.ZERO)
 	assert_eq(bp.entries[0].def, b.def)
 

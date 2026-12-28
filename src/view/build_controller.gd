@@ -13,6 +13,10 @@ extends Node2D
 ## building, facing and setting (the pipette); Shift+right-click copies a
 ## building's setting and Shift+left-click (or drag) pastes it onto others.
 ## BuildingSettings in the sim decides what can be pasted where.
+##
+## Blueprints (nothing in hand): Ctrl/Cmd+C, then drag over buildings to copy
+## the group; click to build a copy (R turns it), Q or Esc puts it away, and
+## Ctrl/Cmd+V picks the last one up again. Blueprint in the sim does the work.
 
 ## Emitted when the chosen building changes; `def` is null when none.
 ## Emitted when the player tries to crank a machine from too far away.
@@ -36,6 +40,8 @@ signal locked(def: BuildingDef, needs: ResearchDef)
 signal train_clicked(t: TrainSystem.Train)
 ## A line for the player about copy and paste (`bad` for a warning).
 signal notice(text: String, bad: bool)
+## Emitted when a blueprint is picked up or put away, or area copy starts or ends.
+signal blueprint_changed
 
 const GHOST_OK := Color(0.8, 1.0, 0.8, 0.7)
 const GHOST_BLOCKED := Color(1.0, 0.45, 0.4, 0.6)
@@ -53,6 +59,8 @@ const CRANK_REACH := 2.5
 const PICKUP_EVERY := 0.12
 const PASTE_OK := Color(0.45, 1.0, 0.5, 0.95)
 const PASTE_NO := Color(1.0, 0.4, 0.35, 0.9)
+const AREA_FILL := Color(0.4, 0.75, 1.0, 0.15)
+const AREA_LINE := Color(0.5, 0.85, 1.0, 0.95)
 
 var selected: BuildingDef = null
 var facing := Facing.NORTH
@@ -87,6 +95,16 @@ var _pasted: Dictionary[int, bool] = {}
 ## How many buildings this drag changed, and whether one refused.
 var _paste_count := 0
 var _paste_refused := false
+## True after Ctrl/Cmd+C, until a drag copies an area (or Q/Esc).
+var selecting_area := false
+## Where the area drag started, or null before the button goes down.
+var _area_start: Variant = null
+## What the area drag would copy now (refreshed as the cursor moves).
+var _area_preview: Blueprint = null
+## The blueprint in hand (already turned the way it will be built), or null.
+var blueprint: Blueprint = null
+## The last blueprint copied, for Ctrl/Cmd+V.
+var last_blueprint: Blueprint = null
 
 
 ## Connects build mode to a world.
@@ -114,6 +132,7 @@ func select(def: BuildingDef) -> void:
 	if def != null:
 		set_hoe(false)
 		set_planter(null)
+		_drop_blueprint()
 	_pipette = null
 	selected = def
 	_painting = false
@@ -128,6 +147,7 @@ func set_hoe(active: bool) -> void:
 	if active:
 		select(null)
 		set_planter(null)
+		_drop_blueprint()
 	hoe = active
 	_painting = false
 	hoe_changed.emit(hoe)
@@ -141,6 +161,7 @@ func set_planter(crop: CropDef) -> void:
 	if crop != null:
 		select(null)
 		set_hoe(false)
+		_drop_blueprint()
 	planter = crop
 	_painting = false
 	planter_changed.emit(planter)
@@ -178,6 +199,8 @@ func _process(delta: float) -> void:
 			_world.gathering.start(_world, _cursor_tile)
 		if _pasting:
 			_paste_at_cursor()
+		if selecting_area and _area_start != null:
+			_area_preview = Blueprint.capture(_world, _area_rect())
 		if _painting:
 			if hoe:
 				if _reach():
@@ -193,6 +216,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _world == null:
+		return
+	if _blueprint_input(event):
+		get_viewport().set_input_as_handled()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key := event as InputEventKey
@@ -301,7 +327,7 @@ func _on_mouse_button(mb: InputEventMouseButton) -> void:
 			_right_press_pos = mb.position
 		elif _right_press_pos != null:
 			if mb.position.distance_to(_right_press_pos) <= CLICK_SLOP and mb.shift_pressed:
-				if selected == null and not hoe and not planter:
+				if selected == null and not hoe and not planter and not _blueprint_mode():
 					_copy_at_cursor()
 			elif mb.position.distance_to(_right_press_pos) <= CLICK_SLOP:
 				var train := _world.trains.train_at(_cursor_tile)
@@ -451,6 +477,12 @@ func _draw() -> void:
 		draw_rect(r, HOE_OK if can else GHOST_BLOCKED * Color(1, 1, 1, 0.5))
 		draw_rect(r, OUTLINE_OK if can else OUTLINE_BLOCKED, false, 2.0 / zoom)
 		return
+	if selecting_area:
+		_draw_area(zoom)
+		return
+	if blueprint:
+		_draw_blueprint(zoom)
+		return
 	if selected == null:
 		# Outline the building under the cursor so it's clear what a right click removes.
 		var b := _world.buildings.building_at(_cursor_tile)
@@ -567,3 +599,164 @@ func _draw_tunnels() -> void:
 func _draw_tunnel(from: Vector2i, to: Vector2i, color: Color) -> void:
 	var zoom := get_viewport().get_camera_2d().zoom.x
 	draw_dashed_line(TileGrid.tile_center(from), TileGrid.tile_center(to), color, 3.0 / zoom, 6.0)
+
+
+## True while copying an area or holding a blueprint.
+func _blueprint_mode() -> bool:
+	return selecting_area or blueprint != null
+
+
+## Keys and clicks for blueprints. Returns true if `event` was used.
+func _blueprint_input(event: InputEvent) -> bool:
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key := event as InputEventKey
+		if key.is_command_or_control_pressed() and key.physical_keycode == KEY_C:
+			start_area_copy()
+			return true
+		if key.is_command_or_control_pressed() and key.physical_keycode == KEY_V:
+			if last_blueprint == null:
+				notice.emit("No blueprint yet  ·  Ctrl/Cmd+C, then drag over buildings to copy them", true)
+			else:
+				hold_blueprint(last_blueprint)
+			return true
+	if not _blueprint_mode():
+		return false
+	if event.is_action_pressed("build_clear"):
+		_drop_blueprint()
+		return true
+	if blueprint and event.is_action_pressed("build_rotate"):
+		blueprint = blueprint.rotated(-1 if (event as InputEventKey).shift_pressed else 1)
+		queue_redraw()
+		return true
+	if event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := event as InputEventMouseButton
+		if selecting_area:
+			if mb.pressed:
+				_area_start = _cursor_tile
+				_area_preview = Blueprint.capture(_world, _area_rect())
+			elif _area_start != null:
+				_finish_area_copy()
+			return true
+		if blueprint and mb.pressed:
+			_place_blueprint()
+			return true
+		return blueprint != null  # The release of a placing click.
+	return false
+
+
+## Ctrl/Cmd+C: empties the hand and waits for a drag over the buildings to copy.
+func start_area_copy() -> void:
+	select(null)
+	set_hoe(false)
+	set_planter(null)
+	blueprint = null
+	selecting_area = true
+	_area_start = null
+	_area_preview = null
+	blueprint_changed.emit()
+	queue_redraw()
+
+
+## Picks up `bp` to build copies of it.
+func hold_blueprint(bp: Blueprint) -> void:
+	select(null)
+	set_hoe(false)
+	set_planter(null)
+	selecting_area = false
+	_area_start = null
+	blueprint = bp
+	blueprint_changed.emit()
+	notice.emit("Blueprint: %s  ·  Click to build  ·  R to turn" % bp.describe(), false)
+	queue_redraw()
+
+
+## Puts the blueprint away and stops any area copy.
+func _drop_blueprint() -> void:
+	if not _blueprint_mode():
+		return
+	selecting_area = false
+	_area_start = null
+	_area_preview = null
+	blueprint = null
+	blueprint_changed.emit()
+	queue_redraw()
+
+
+## The tiles between where the area drag started and the cursor.
+func _area_rect() -> Rect2i:
+	var a: Vector2i = _area_start if _area_start != null else _cursor_tile
+	var lo := Vector2i(mini(a.x, _cursor_tile.x), mini(a.y, _cursor_tile.y))
+	var hi := Vector2i(maxi(a.x, _cursor_tile.x), maxi(a.y, _cursor_tile.y))
+	return Rect2i(lo, hi - lo + Vector2i.ONE)
+
+
+func _finish_area_copy() -> void:
+	var bp := Blueprint.capture(_world, _area_rect())
+	_area_start = null
+	_area_preview = null
+	if bp == null:
+		notice.emit("Nothing to copy there  ·  drag over your buildings (Q or Esc to stop)", true)
+		queue_redraw()
+		return
+	last_blueprint = bp
+	sound.emit(&"pick")
+	hold_blueprint(bp)
+
+
+## Top-left tile the blueprint would be built at: its middle under the cursor.
+func blueprint_origin() -> Vector2i:
+	return _cursor_tile - (blueprint.size - Vector2i.ONE) / 2
+
+
+func _place_blueprint() -> void:
+	var res := blueprint.place(_world, blueprint_origin())
+	var n := blueprint.entries.size()
+	if res.placed.is_empty():
+		if res.unaffordable > 0:
+			cant_afford.emit(blueprint.total_price())
+		else:
+			notice.emit("No room here for any of it", true)
+		return
+	sound.emit(&"place")
+	if res.placed.size() == n:
+		notice.emit("Built %d building%s ($%s)" % [n, "" if n == 1 else "s", Blueprint._money(res.spent)], false)
+		return
+	var why := PackedStringArray()
+	if res.blocked > 0:
+		why.append("%d in the way" % res.blocked)
+	if res.unaffordable > 0:
+		why.append("%d not paid for" % res.unaffordable)
+	notice.emit("Built %d of %d ($%s)  ·  %s" % [res.placed.size(), n, Blueprint._money(res.spent), ", ".join(why)], true)
+
+
+## The area being dragged, with the buildings it would copy outlined.
+func _draw_area(zoom: float) -> void:
+	var ts := float(TileGrid.TILE_SIZE)
+	var r := _area_rect()
+	var rect := Rect2(TileGrid.tile_to_world(r.position), Vector2(r.size) * ts)
+	draw_rect(rect, AREA_FILL)
+	draw_rect(rect, AREA_LINE, false, 2.0 / zoom)
+	if _area_start == null or _area_preview == null:
+		return
+	var box := _area_preview.source
+	for e in _area_preview.entries:
+		var er := Rect2(TileGrid.tile_to_world(box + e.offset), Vector2(e.size()) * ts)
+		draw_rect(er, AREA_LINE, false, 2.0 / zoom)
+
+
+## The blueprint's ghost: green where each building fits (and money lasts), red where not.
+func _draw_blueprint(zoom: float) -> void:
+	var ts := float(TileGrid.TILE_SIZE)
+	var origin := blueprint_origin()
+	var money := _world.economy.money
+	for i in blueprint.entries.size():
+		var e := blueprint.entries[i]
+		var ok := blueprint.fits(_world, i, origin) and money >= e.def.price
+		if ok:
+			money -= e.def.price
+		var rect := Rect2(TileGrid.tile_to_world(origin + e.offset), Vector2(e.size()) * ts)
+		BuildingPainter.draw(self, e.def, rect, e.facing, GHOST_OK if ok else GHOST_BLOCKED, true)
+		if not ok:
+			draw_rect(rect, OUTLINE_BLOCKED, false, 2.0 / zoom)
+	var box := Rect2(TileGrid.tile_to_world(origin), Vector2(blueprint.size) * ts)
+	draw_rect(box, AREA_LINE, false, 2.0 / zoom)

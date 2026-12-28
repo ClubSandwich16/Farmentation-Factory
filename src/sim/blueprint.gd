@@ -47,6 +47,8 @@ class Result:
 var entries: Array[Entry] = []
 ## The group's width and height in tiles.
 var size := Vector2i.ZERO
+## Where the group's top-left tile was when it was copied.
+var source := Vector2i.ZERO
 
 
 ## Copies every player-built building that touches `area` (tiles). Returns
@@ -66,6 +68,7 @@ static func capture(world: World, area: Rect2i) -> Blueprint:
 		box = box.merge(Rect2i(b.origin, b.size()))
 	var bp := Blueprint.new()
 	bp.size = box.size
+	bp.source = box.position
 	var index_of: Dictionary[int, int] = {}
 	for b in found:
 		var e := Entry.new()

@@ -9,6 +9,8 @@ extends Control
 const HINT_IDLE := "WASD  walk   ·   %s  build   ·   Tab  next tab   ·   H  hoe   ·   P  plant   ·   E  craft   ·   Click a building  details   ·   Hold on trees/stone  gather"
 const HINT_PLANT := "Planting %s   ·   Click/drag on fields  plant   ·   P / R  switch crop   ·   Q / Esc  done"
 const HINT_HOE := "Hoe   ·   Click/drag  till fields   ·   Right-click  untill   ·   O  soil overlay   ·   Q / Esc  done"
+const HINT_AREA := "Copy an area   ·   Drag over buildings  copy them   ·   Q / Esc  cancel"
+const HINT_BLUEPRINT := "Blueprint: %s   ·   Click  build   ·   R  turn   ·   Q / Esc  done   ·   Ctrl/Cmd+V  pick up again"
 const HINT_BUILDING := "%s   ·   Click/drag  place   ·   R  rotate   ·   Right-click  remove   ·   Q / Esc  done"
 
 var _data: GameData
@@ -93,6 +95,7 @@ func setup(data: GameData) -> void:
 	controller.selection_changed.connect(_on_selection_changed)
 	controller.hoe_changed.connect(func(_on: bool) -> void: _on_selection_changed(controller.selected))
 	controller.planter_changed.connect(func(_c: CropDef) -> void: _on_selection_changed(controller.selected))
+	controller.blueprint_changed.connect(func() -> void: _on_selection_changed(controller.selected))
 	set_tab(0)
 
 
@@ -150,7 +153,11 @@ func _on_selection_changed(def: BuildingDef) -> void:
 	_hoe_button.set_pressed_no_signal(controller.hoe)
 	_plant_button.set_pressed_no_signal(controller.planter != null)
 	_plant_button.text = "P  Plant" + (": " + controller.planter.display_name if controller.planter else "")
-	if controller.planter:
+	if controller.selecting_area:
+		_hint.text = HINT_AREA
+	elif controller.blueprint:
+		_hint.text = HINT_BLUEPRINT % controller.blueprint.describe()
+	elif controller.planter:
 		_hint.text = HINT_PLANT % controller.planter.display_name
 	elif controller.hoe:
 		_hint.text = HINT_HOE
